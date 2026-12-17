@@ -320,7 +320,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       if (a.status === 'Keldi') { if (a.late > 0) c.late++; else c.came++; }
       else if (a.status === 'Kechikmoqda') c.late++;
       else if (a.status === 'Kelmadi') c.absent++;
-      else if (a.status === 'Dam olish') c.off++;
+      else if (a.status === 'Dam olish' || a.status === 'Ta\u2018tilda' || a.status === "Ta'tilda") c.off++;
       else c.wait++;
     });
     return c;
@@ -341,7 +341,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var lateLine = (D.attToday || []).filter(function (a) { return a.status === 'Kechikmoqda' || (a.status === 'Keldi' && a.late > 0); })
       .map(function (a) { return esc(a.name.split(' ')[0]) + (a.status === 'Keldi' ? ' ' + esc(a.arr) + ' da keldi (' + a.late + ' daq)' : ' kechikmoqda'); }).join(', ');
     var attCard = '<section class="card big"><div class="sec-h"><h2>Bugungi davomat</h2><button class="icon-btn small" style="width:auto;padding:0 4px;font-weight:600;color:var(--ink)" data-act="tab" data-tab="att">Batafsil</button></div>' +
-      (work ? tiles(c) + (lateLine ? '<div class="small muted">' + lateLine + '</div>' : '') : '<div class="small muted">Bugun ish kuni emas.</div>') + '</section>';
+      (work ? tiles(c) + (lateLine ? '<div class="small muted">' + lateLine + '</div>' : '') : '<div class="small muted">Bugun ish kuni emas.</div>') + leaveLine() + '</section>';
     var rev = D.tasks.filter(function (t) { return t.status === 'Tekshiruvda' && t.canReview && !t.by; }).sort(sortOpen);
     var ext = D.tasks.filter(function (t) { return t.extPending && openWork(t); });
     var pend = D.pending || [];
@@ -368,6 +368,11 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         return '<button class="check" data-act="mine" data-id="' + esc(m.id) + '"><span class="box" aria-hidden="true"></span><span class="grow">' + esc(m.text) + '</span><span class="xs" style="' + (m.due && m.due < now() ? 'color:var(--red)' : 'color:var(--muted)') + '">' + (m.due ? esc(when(m.due)) : 'muddatsiz') + '</span><span class="sr">yakunlandi deb belgilash</span></button>';
       }).join('') + '</div>' : emptyBox('Yakunlanmagan ishingiz yo\u2018q. Botda \u00abMening ishlarim\u00bb orqali qo\u2018shasiz.')) +
       '</main>';
+  }
+  function onLeave(a) { return a.status === "Ta'tilda"; }
+  function leaveLine() {
+    var l = (D.attToday || []).filter(onLeave);
+    return l.length ? '<div class="small" style="color:var(--blue)">\ud83c\udfd6 Ta\u2018tilda: ' + l.map(function (a) { return esc(a.name.split(' ')[0]) + ' (' + esc(a.reason.split(' \u00b7 ')[0]) + ')'; }).join(', ') + '</div>' : '';
   }
   function extReason(t) { var m = String(t.ext || '').match(/\d{2}:\d{2}:\s*(.*)$/); return m ? '\u00ab' + m[1] + '\u00bb' : ''; }
 
@@ -397,10 +402,11 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   // ---------- rahbar: davomat ----------
   function attView() {
     var list = D.attToday || [], c = attCounts();
-    var chipOf = { 'Keldi': 'c-green', 'Kechikmoqda': 'c-amber', 'Kelmadi': 'c-red', 'Javob bermadi': 'c-gray', 'Kutilmoqda': 'c-gray', 'Dam olish': 'c-gray' };
+    var chipOf = { 'Keldi': 'c-green', 'Kechikmoqda': 'c-amber', 'Kelmadi': 'c-red', 'Javob bermadi': 'c-gray', 'Kutilmoqda': 'c-gray', 'Dam olish': 'c-gray', "Ta'tilda": 'c-blue' };
     var rows = list.map(function (a) {
       var det = esc(a.pos || '');
       if (a.status === 'Keldi') det += ' \u00b7 ' + esc(a.arr) + ' da keldi' + (a.late > 0 ? ' (' + a.late + ' daq kechikish)' : '');
+      else if (onLeave(a)) det += ' \u00b7 ' + esc(a.reason);
       else if (a.reason) det += ' \u00b7 \u00ab' + esc(a.reason) + '\u00bb';
       else if (a.status === 'Kutilmoqda' && a.start) det += ' \u00b7 ish ' + esc(a.start) + ' da';
       var label = a.status === 'Keldi' && a.late > 0 ? 'Kechikdi' : a.status === 'Javob bermadi' ? 'Javobsiz' : a.status;
@@ -415,17 +421,22 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   // ---------- hodim / Ish boshqaruvchi: bugun ----------
   function attBlock() {
     var sh = D.me.shift, a = D.att;
-    if (!sh) return '<section class="card big"><div class="ttl">Bugun dam olish kuningiz</div><div class="small muted">Davomat so\u2018ralmaydi.</div></section>';
+    var lv = D.me.leave;
+    if (lv) return '<section class="card big"><div style="display:flex;align-items:center;gap:12px"><div class="av c-blue" style="width:44px;height:44px;font-size:20px" aria-hidden="true">\ud83c\udfd6</div>' +
+      '<div class="grow"><div style="font-weight:600">Siz ta\u2018tildasiz</div><div class="small muted">' + esc(lv.from === lv.to ? lv.from : lv.from + ' \u2013 ' + lv.to) + ' \u00b7 ' + esc(lv.type) + '</div></div></div>' +
+      '<div class="small muted">Bu kunlarda davomat so\u2018ralmaydi va yangi vazifa berilmaydi. Yaxshi dam oling!</div></section>';
+    var nl = D.me.nextLeave ? '<div class="small" style="color:var(--blue)">\ud83c\udfd6 Keyingi ta\u2018tilingiz: ' + esc(D.me.nextLeave.from === D.me.nextLeave.to ? D.me.nextLeave.from : D.me.nextLeave.from + ' \u2013 ' + D.me.nextLeave.to) + '</div>' : '';
+    if (!sh) return '<section class="card big"><div class="ttl">Bugun dam olish kuningiz</div><div class="small muted">Davomat so\u2018ralmaydi.</div>' + nl + '</section>';
     var ask = '<div class="btns" style="flex-direction:column"><button class="btn pri lg" data-act="attCame">Ha, keldim</button>' +
       '<div class="btns"><button class="btn" data-act="attLate">Kechikyapman</button><button class="btn danger" data-act="attAbs">Bugun ishga borolmayman</button></div></div>';
-    if (!a || a.status === 'So\u2018raldi' || a.status === "So'raldi") return '<section class="card big"><h2 class="ttl" style="margin:0;font-size:16px">Bugun ishga keldingizmi?</h2>' + ask + '</section>';
+    if (!a || a.status === 'So\u2018raldi' || a.status === "So'raldi") return '<section class="card big"><h2 class="ttl" style="margin:0;font-size:16px">Bugun ishga keldingizmi?</h2>' + ask + nl + '</section>';
     var line, cls = 'c-green', again = '', ic = I.ok;
     if (a.status === 'Keldi') line = 'Keldingiz \u00b7 ' + esc(a.arr) + (a.late > 0 ? ' \u2014 ' + a.late + ' daqiqa kechikish' : ' \u2014 o\u2018z vaqtida'), cls = a.late > 0 ? 'c-amber' : 'c-green';
     else if (a.status === 'Kechikmoqda') { line = 'Kechikishingiz yozildi: \u00ab' + esc(a.reason) + '\u00bb'; cls = 'c-amber'; ic = I.clock; again = '<button class="btn pri" data-act="attCame">Yetib keldim</button>'; }
     else if (a.status === 'Kelmadi') { line = 'Bugun kelmasligingiz yozildi: \u00ab' + esc(a.reason) + '\u00bb'; cls = 'c-red'; ic = I.x; }
     else { line = 'Davomatga javob bermadingiz'; cls = 'c-gray'; again = ask; ic = I.clock; }
     return '<section class="card big"><div style="display:flex;align-items:center;gap:12px"><div class="av ' + cls + '" style="width:44px;height:44px">' + ic + '</div>' +
-      '<div class="grow"><div style="font-weight:600">' + line + '</div><div class="small muted">Rahbarga yuborildi</div></div></div>' + again + '</section>';
+      '<div class="grow"><div style="font-weight:600">' + line + '</div><div class="small muted">Rahbarga yuborildi</div></div></div>' + again + nl + '</section>';
   }
   function empQuick(t) {
     if (t.status === 'Yangi') return '<div class="btns"><button class="btn" data-act="start" data-id="' + esc(t.id) + '">Boshlash</button><button class="btn pri" data-act="handoff" data-flow="dn" data-id="' + esc(t.id) + '">Bajarildi</button></div>';
@@ -436,7 +447,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var mine = D.tasks.filter(function (t) { return t.mine && isOpen(t); });
     var work = mine.filter(openWork).sort(sortOpen), rev = mine.filter(function (t) { return t.status === 'Tekshiruvda'; });
     var sh = D.me.shift;
-    var h = header(esc(greet()) + ', ' + esc(String(D.me.name).split(' ')[0]), todayLine() + (sh ? ' \u00b7 ish vaqti ' + esc(sh[0]) + '\u2013' + esc(sh[1]) : ''));
+    var h = header(esc(greet()) + ', ' + esc(String(D.me.name).split(' ')[0]), todayLine() + (D.me.leave ? ' \u00b7 ta\u2018tildasiz' : sh ? ' \u00b7 ish vaqti ' + esc(sh[0]) + '\u2013' + esc(sh[1]) : ''));
     var body = attBlock();
     if (D.me.role === 'ib') {
       var toCheck = D.tasks.filter(function (t) { return t.canReview && t.status === 'Tekshiruvda'; }).sort(sortOpen);
@@ -516,6 +527,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<main class="main flat" style="padding-bottom:calc(150px + var(--safe))">' +
       '<section class="sec"><h2 class="ttl" style="margin:0">Kimga</h2>' + (people.length ? '<div class="pchips">' + people.map(function (p) {
         var on = f.sids.indexOf(p.sid) >= 0;
+        if (p.leave) return '<button class="pchip" disabled style="opacity:.6" aria-disabled="true">\ud83c\udfd6 ' + esc(p.name) + '<small>ta\u2018tilda, ' + esc(p.leave.slice(0, 5)) + ' gacha</small></button>';
         return '<button class="pchip' + (on ? ' on' : '') + '" data-act="pick" data-sid="' + esc(p.sid) + '" aria-pressed="' + on + '">' + esc(p.name) + '<small>' + esc(p.pos) + '</small></button>';
       }).join('') + '</div>' : emptyBox('Vazifa beriladigan faol hodim yo\u2018q.')) +
       (D.me.role === 'ib' ? '<div class="xs muted">Siz buxgalter, stajor buxgalter va operatorlarga vazifa bera olasiz.</div>' : '') + '</section>' +
