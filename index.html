@@ -150,7 +150,7 @@ label.lb{font-size:15px;font-weight:600}
 .sheet{width:100%;max-width:560px;background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + var(--safe));display:flex;flex-direction:column;gap:12px}
 .sheet h3{margin:0;font-size:17px}
 .opt{min-height:48px;border-radius:12px;border:1px solid var(--input);background:var(--card);font-size:15px;font-weight:600;text-align:left;padding:0 14px}
-.viewer{position:fixed;inset:0;z-index:30;background:rgba(10,13,20,.94);display:flex;flex-direction:column}
+.viewer{position:fixed;inset:0;z-index:30;background:#0B0E15;display:flex;flex-direction:column}
 .viewer .vb{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;color:#fff;font-size:14px}
 .viewer .vb button{color:#fff}
 .viewer .vi{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto;padding:8px}
@@ -165,6 +165,14 @@ label.lb{font-size:15px;font-weight:600}
 @media (prefers-reduced-motion:reduce){.spin,.busy{animation:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .big-av{width:56px;height:56px;font-size:20px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.note .tx{font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.note .act{display:flex;gap:4px;justify-content:flex-end;margin:-4px -6px -6px 0}
+.note .act button{height:36px;padding:0 10px;border:0;background:transparent;font-size:13px;font-weight:600;color:var(--gray);border-radius:8px}
+.note .act button.d{color:var(--red)}
+.nthumb{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:left;width:100%;font:inherit;color:inherit}
+.nthumb img{width:56px;height:56px;border-radius:8px;object-fit:cover;flex:none}
+.lock{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -184,7 +192,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   var app = document.getElementById('app'), fpick = document.getElementById('fpick');
   var D = null, loadedAt = 0;
   var S = { tab: null, stack: [], filter: {}, q: '', form: null, sub: null, sheet: null, busy: false, toast: null, error: null, fatal: null,
-    files: {}, viewer: null, attDay: null, report: {}, repPeriod: 'week', pickFor: null, leaveForm: null };
+    files: {}, viewer: null, attDay: null, report: {}, repPeriod: 'week', pickFor: null, leaveForm: null, noteForm: null };
 
   // ---------- yordamchilar ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -258,6 +266,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     img: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2457C5" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>',
     xls: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1E7B4F" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13l5 5M14 13l-5 5"/></svg>',
     pdf: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 14h6M9 17h4"/></svg>',
+    lock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
     doc: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3A4352" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>'
   };
 
@@ -520,7 +529,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     function row(s) {
       var x = s.stats || {}, tag = s.leave ? '<span class="chip c-blue">Ta\u2018tilda</span>' : x.od ? '<span class="chip c-red">' + x.od + ' kechikkan</span>' : '';
       return '<button class="li" data-act="staffOpen" data-sid="' + esc(s.sid) + '"><div class="av">' + initial(s.name) + '</div><div class="grow"><div class="nm">' + esc(s.name) + '</div>' +
-        '<div class="xs">' + esc(s.pos || '\u2014') + ' \u00b7 ochiq ' + (x.open || 0) + (x.rev ? ' \u00b7 tekshiruvda ' + x.rev : '') + '</div></div>' + tag + '<span style="color:#A7A399;display:flex">' + I.next + '</span></button>';
+        '<div class="xs">' + esc(s.pos || '\u2014') + ' \u00b7 ochiq ' + (x.open || 0) + (x.rev ? ' \u00b7 tekshiruvda ' + x.rev : '') + (s.notes && s.notes.length ? ' \u00b7 \ud83d\udcdd ' + s.notes.length : '') + '</div></div>' + tag + '<span style="color:#A7A399;display:flex">' + I.next + '</span></button>';
     }
     var pendHtml = pend.map(function (s) {
       return '<div class="card"><div class="row"><span class="chip c-gray">Yangi hodim</span></div><div class="ttl">' + esc(s.name) + (s.pos ? ' \u00b7 ' + esc(s.pos) : '') + '</div>' +
@@ -531,6 +540,50 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       (pend.length ? sect('Tasdiqlash kutilmoqda', cnt(pend.length), pendHtml) : '') +
       sect('Faol hodimlar', '', act.length ? '<div class="list">' + act.map(row).join('') + '</div>' : emptyCard('Hali faol hodim yo\u2018q. Hodimlar botda /start bosib ro\u2018yxatdan o\u2018tadi.')) +
       (off.length ? sect('Faol emas', '', '<div class="list">' + off.map(row).join('') + '</div>') : '') + '</main>';
+  }
+  // ---------- shaxsiy qaydlar (faqat rahbar) ----------
+  var NTYPES = [['Oddiy', '\ud83d\udccc', 'c-gray'], ['Yaxshi ish', '\ud83d\udc4d', 'c-green'], ['E\'tibor', '\u26a0\ufe0f', 'c-amber']];
+  function ntype(t) { for (var i = 0; i < NTYPES.length; i++) if (NTYPES[i][0] === t) return NTYPES[i]; return NTYPES[0]; }
+  function ntLabel(t) { return t === 'E\'tibor' ? 'E\u2018tibor' : t; }
+  function isoDay(dmyText) { var p = String(dmyText || '').split('.'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : ''; }
+  function addDaysIso(n) { return dmy(now() + n * 86400000).split('.').reverse().join('-'); }
+  function noteForm(sid, n) {
+    return { sid: sid, nid: n ? n.id : null, text: n ? n.text : '', type: n ? Math.max(0, NTYPES.findIndex(function (x) { return x[0] === n.type; })) : 0,
+      rmode: n && n.remind ? 'date' : 'none', rdate: n && n.remind ? isoDay(n.remind) : '', remindWas: n ? n.remind : '', file: null, hadFile: !!(n && n.file), dropFile: false };
+  }
+  function noteFormView(f) {
+    var today = dmy(now()).split('.').reverse().join('-');
+    var fileRowHtml = f.file ? fileRow(f.file, 'nFileDel') : (f.hadFile && !f.dropFile ? '<div class="frow"><div class="badge c-gray">FAYL</div><div class="grow"><div class="nm">Avvalgi fayl saqlanadi</div></div><button class="ib" data-act="nFileDrop" aria-label="Faylni olib tashlash" style="color:var(--muted)">' + I.x + '</button></div>' :
+      '<button class="dash s" data-act="pickNote">' + I.clip + 'Rasm yoki fayl biriktirish</button>');
+    return '<div class="card" style="gap:12px">' +
+      '<label class="sr" for="ntx">Qayd matni</label><textarea id="ntx" rows="4" data-in="nText" maxlength="2000" placeholder="Hodim haqida qaydingiz">' + esc(f.text) + '</textarea>' +
+      '<div class="seg">' + NTYPES.map(function (x, i) { return '<button class="' + (f.type === i ? 'on' : '') + '" data-act="nType" data-v="' + i + '" aria-pressed="' + (f.type === i) + '">' + x[1] + ' ' + ntLabel(x[0]) + '</button>'; }).join('') + '</div>' +
+      '<div class="kv"><span>Eslatish</span></div><div class="pills">' + [['none', 'Kerak emas'], ['7', '1 haftadan keyin'], ['30', '1 oydan keyin'], ['date', 'Sana tanlash']].map(function (x) {
+        return '<button class="pill' + (f.rmode === x[0] ? ' on' : '') + '" style="min-height:40px" data-act="nRem" data-v="' + x[0] + '" aria-pressed="' + (f.rmode === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      (f.rmode === 'date' ? '<input type="date" data-nf="rdate" aria-label="Eslatish sanasi" value="' + esc(f.rdate) + '" min="' + (f.remindWas ? '' : today) + '">' : '') +
+      fileRowHtml +
+      '<div class="btns"><button class="btn h44" data-act="nCancel">Bekor</button><button class="btn p h44" data-act="nSave">Saqlash</button></div></div>';
+  }
+  function notesSection(s) {
+    var list = s.notes || [], f = S.noteForm && S.noteForm.sid === s.sid ? S.noteForm : null;
+    var cards = list.map(function (n) {
+      if (f && f.nid === n.id) return noteFormView(f);
+      var tp = ntype(n.type), file = '';
+      if (n.file) {
+        var key = fileKey(n.id, 'fn', 0), fx = S.files[key], img = n.file.t === 'photo' || /\.(jpe?g|png|webp|heic)$/i.test(n.file.name || '');
+        if (img && !fx) loadFile(n.id, 'fn', 0);
+        file = '<button class="nthumb" data-act="' + (img ? 'nView' : 'nSend') + '" data-id="' + esc(n.id) + '">' +
+          (img ? (fx && fx.src ? '<img src="' + fx.src + '" alt="">' : '<div class="badge c-blue">' + (fx && fx.err ? 'JPG' : '<div class="spin" style="width:18px;height:18px"></div>') + '</div>') : '<div class="badge ' + badgeCls({ name: n.file.name }) + '">' + esc((ext(n.file.name) || 'FAYL').toUpperCase().slice(0, 4)) + '</div>') +
+          '<span class="grow"><span class="nm" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(n.file.name || (img ? 'Rasm' : 'Fayl')) + '</span><span class="xs">' + (img ? 'kattalashtirish' : 'bot suhbatida ochish') + '</span></span></button>';
+      }
+      return '<div class="note"><div class="btw"><span class="chip ' + tp[2] + '">' + tp[1] + ' ' + ntLabel(tp[0]) + '</span><span class="xs">' + esc(n.id) + ' \u00b7 ' + (n.date ? esc(dm(n.date) + '.' + P(n.date).y) : '') + '</span></div>' +
+        (n.text ? '<div class="tx">' + esc(n.text) + '</div>' : '') + file +
+        (n.remind ? '<div class="xs" style="color:' + (n.reminded ? 'var(--muted)' : 'var(--blue)') + '">\u23f0 ' + esc(n.remind) + (n.reminded ? ' \u00b7 eslatildi' : ' kuni eslatiladi') + '</div>' : '') +
+        '<div class="act"><button data-act="nEdit" data-id="' + esc(n.id) + '">Tahrirlash</button><button class="d" data-act="nDelAsk" data-id="' + esc(n.id) + '">O\u2018chirish</button></div></div>';
+    }).join('');
+    var add = f && !f.nid ? noteFormView(f) : '<button class="dash s" data-act="nAdd" data-sid="' + esc(s.sid) + '">' + I.plus + 'Qayd qo\u2018shish</button>';
+    return sect('Shaxsiy qaydlar' + (list.length ? ' <span class="xs">(' + list.length + ')</span>' : ''), '<span class="lock">' + I.lock + 'faqat sizga ko\u2018rinadi</span>',
+      add + (cards || (f ? '' : '<div class="meta">Hali qayd yo\u2018q. Qaydlar hodimga ham, Ish boshqaruvchiga ham ko\u2018rinmaydi.</div>')));
   }
   function staffProfile(sid) {
     var s = staffSid(sid);
@@ -559,6 +612,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         '<div class="card" style="gap:4px"><div class="nm">Davomat</div><div class="meta">keldi ' + (a.came || 0) + '/' + (a.days || 0) + ' \u00b7 kechikdi ' + (a.late || 0) + ' marta' + (a.lateMin ? ' (' + a.lateMin + ' daq)' : '') + ' \u00b7 kelmadi ' + (a.absent || 0) + ' \u00b7 javobsiz ' + (a.noans || 0) + '</div>' +
         (x.ret ? '<div class="meta">Qaytarilgan vazifalar: ' + x.ret + '</div>' : '') + '</div>') +
       sect('Ta\u2018tillar', '', (lv ? '<div class="list">' + lv + '</div>' : (f ? '' : '<div class="meta">Belgilangan ta\u2018til yo\u2018q.</div>')) + form) +
+      notesSection(s) +
       (s.status === 'Faol' ? '<div class="btns"><button class="btn h44" data-act="staffTasks" data-name="' + esc(s.name) + '">Vazifalari</button><button class="btn p h44" data-act="newFor" data-sid="' + esc(s.sid) + '"' + (s.leave ? ' disabled' : '') + '>Vazifa berish</button></div>' : '') +
       '</main>';
   }
@@ -583,6 +637,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
           return '<button class="card" data-act="staffOpen" data-sid="' + esc(x.sid) + '"><div class="btw"><div><div class="nm">' + esc(x.name) + '</div><div class="xs">' + esc(x.pos) + '</div></div>' +
             (x.leave ? '<span class="chip c-blue">Ta\u2018tilda</span>' : k.od ? '<span class="chip c-red">' + k.od + ' kechikkan</span>' : '') + '</div>' +
             '<div class="meta">berildi ' + k.given + ' \u00b7 topshirdi ' + k.sub + ' \u00b7 o\u2018z vaqtida ' + (k.onTime == null ? '\u2014' : k.onTime + '%') + ' \u00b7 qaytarildi ' + k.ret + '</div>' +
+            (x.notes && x.notes.n ? '<div class="xs">\ud83d\udcdd Qaydlar: ' + x.notes.n + (x.notes.good ? ' \u00b7 \ud83d\udc4d ' + x.notes.good : '') + (x.notes.warn ? ' \u00b7 \u26a0\ufe0f ' + x.notes.warn : '') + '</div>' : '') +
             '<div class="xs">Davomat: keldi ' + a.came + '/' + a.days + ' \u00b7 kechikdi ' + a.late + (a.lateMin ? ' (' + a.lateMin + ' daq)' : '') + ' \u00b7 kelmadi ' + a.absent + ' \u00b7 javobsiz ' + a.noans + '</div></button>';
         }).join('') : emptyCard('Faol hodim yo\u2018q'));
     }
@@ -783,6 +838,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<button class="opt" data-act="absSend" data-v="Kasal">Kasalman</button><button class="opt" data-act="absSend" data-v="Ta\u2018til yoki ruxsat olingan">Ta\u2018til / ruxsat olganman</button>' +
       '<textarea rows="2" data-in="sheetText" placeholder="Boshqa sabab">' + esc(s.text || '') + '</textarea>' +
       '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn p h44" data-act="absSend">Yuborish</button></div>';
+    if (s.kind === 'noteDel') inner = '<h3>' + esc(s.id) + ' qaydini o\u2018chirasizmi?</h3><div class="meta">Matni va fayli butunlay o\u2018chiriladi, qaytarib bo\u2018lmaydi.</div>' +
+      '<div class="btns"><button class="btn h44" data-act="sheetClose">Yo\u2018q</button><button class="btn h44 d" data-act="nDel">O\u2018chirish</button></div>';
     return '<div class="shade" data-act="shade"><div class="sheet" role="dialog" aria-modal="true">' + inner + '</div></div>';
   }
   function viewerView() {
@@ -866,12 +923,13 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     fpick.value = '';
     if (!files.length) return;
     if (target === 'sub') { var bad = files.filter(function (f) { return !okType(f); }); if (bad.length) { toast(bad[0].name + ' \u2014 faqat rasm, PDF yoki Excel fayl qabul qilinadi', true); render(); return; } }
-    if (target === 'new') files = files.slice(0, 1);
+    if (target === 'new' || target === 'note') files = files.slice(0, 1);
     S.busy = true; render();
     Promise.all(files.map(readFile)).then(function (list) {
       S.busy = false;
       if (target === 'sub' && S.sub) S.sub.files = S.sub.files.concat(list).slice(0, 5);
       if (target === 'new' && S.form) S.form.file = list[0];
+      if (target === 'note' && S.noteForm) { S.noteForm.file = list[0]; S.noteForm.dropFile = false; }
       render();
     }).catch(function (e) { S.busy = false; toast(e.message || 'Faylni o\u2018qib bo\u2018lmadi', true); render(); });
   });
@@ -899,7 +957,28 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     viewClose: function () { S.viewer = null; render(); },
     ext: function (el) { run('ext', { id: attr(el, 'id'), decision: attr(el, 'v') }); },
     staffDo: function (el) { run('staff', { sid: attr(el, 'sid'), decision: attr(el, 'v') }); },
-    staffOpen: function (el) { S.leaveForm = null; push({ type: 'staff', sid: attr(el, 'sid') }); },
+    staffOpen: function (el) { S.leaveForm = null; S.noteForm = null; push({ type: 'staff', sid: attr(el, 'sid') }); },
+    nAdd: function (el) { S.noteForm = noteForm(attr(el, 'sid'), null); render(); var t = document.getElementById('ntx'); if (t) t.focus(); },
+    nEdit: function (el) { var tp = top(), s = tp && staffSid(tp.sid), n = s && (s.notes || []).filter(function (x) { return x.id === attr(el, 'id'); })[0]; if (n) { S.noteForm = noteForm(s.sid, n); render(); } },
+    nCancel: function () { S.noteForm = null; render(); },
+    nType: function (el) { S.noteForm.type = +attr(el, 'v'); render(); },
+    nRem: function (el) { var f = S.noteForm, v = attr(el, 'v'); f.rmode = v; if (v === 'date' && !f.rdate) f.rdate = addDaysIso(1); render(); },
+    pickNote: function () { S.pickFor = 'note'; fpick.multiple = false; fpick.click(); },
+    nFileDel: function () { S.noteForm.file = null; render(); },
+    nFileDrop: function () { S.noteForm.dropFile = true; render(); },
+    nSave: function () {
+      var f = S.noteForm, remind = f.rmode === '7' ? addDaysIso(7) : f.rmode === '30' ? addDaysIso(30) : f.rmode === 'date' ? f.rdate : '';
+      if (!f.text.trim() && !f.file && !(f.hadFile && !f.dropFile)) { toast('Qayd matnini yozing', true); return render(); }
+      if (f.rmode === 'date' && !f.rdate) { toast('Eslatish sanasini tanlang', true); return render(); }
+      var body = { text: f.text, type: f.type, remind: remind, file: f.file ? { name: f.file.name, mime: f.file.mime, b64: f.file.b64 } : null };
+      if (f.nid) { body.nid = f.nid; body.remindWas = f.remindWas ? isoDay(f.remindWas) : ''; body.dropFile = f.dropFile; if (body.remindWas && remind === body.remindWas) body.remind = f.remindWas; }
+      else body.sid = f.sid;
+      run(f.nid ? 'note_edit' : 'note_add', body, function () { S.noteForm = null; });
+    },
+    nDelAsk: function (el) { S.sheet = { kind: 'noteDel', id: attr(el, 'id') }; render(); },
+    nDel: function () { var id = S.sheet.id; run('note_del', { nid: id }, function () { if (S.noteForm && S.noteForm.nid === id) S.noteForm = null; }); },
+    nView: function (el) { var id = attr(el, 'id'); loadFile(id, 'fn', 0); S.viewer = { key: fileKey(id, 'fn', 0), name: 'Qayd ' + id }; render(); },
+    nSend: function (el) { run('note_send', { nid: attr(el, 'id') }); },
     staffTasks: function (el) { S.q = attr(el, 'name'); S.filter.tasks = 'all'; S.tab = 'tasks'; S.stack = []; render(); window.scrollTo(0, 0); },
     newFor: function (el) { S.form = newForm(attr(el, 'sid')); push({ type: 'new' }); },
     leaveForm: function (el) { var d = dmy(now()).split('.').reverse().join('-'); S.leaveForm = { sid: attr(el, 'sid'), from: d, to: d, type: 0 }; render(); },
@@ -954,10 +1033,13 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   });
   document.addEventListener('input', function (ev) {
     var t = ev.target, k = t.getAttribute && t.getAttribute('data-in'), lf = t.getAttribute && t.getAttribute('data-lf');
+    var nf = t.getAttribute && t.getAttribute('data-nf');
+    if (nf && S.noteForm) { S.noteForm[nf] = t.value; return; }
     if (lf && S.leaveForm) { S.leaveForm[lf] = t.value; if (lf === 'from' && (!S.leaveForm.to || S.leaveForm.to < t.value)) { S.leaveForm.to = t.value; render(); } return; }
     if (!k) return;
     if (k === 'q') { S.q = t.value; render(); return; }
     if (k === 'sheetText') { if (S.sheet) S.sheet.text = t.value; return; }
+    if (k === 'nText') { if (S.noteForm) S.noteForm.text = t.value; return; }
     if (k === 'subNote') { if (S.sub) { var was = !!S.sub.note.trim(); S.sub.note = t.value; if (D.me.textProof && was !== !!t.value.trim()) render(); } return; }
     if (S.form) {
       var before = !!((S.form.sids.length || S.form.self) && S.form.text.trim());
@@ -965,7 +1047,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       if (k === 'dueAt' || before !== !!((S.form.sids.length || S.form.self) && S.form.text.trim())) render();
     }
   });
-  document.addEventListener('change', function (ev) { var t = ev.target, lf = t.getAttribute && t.getAttribute('data-lf'); if (lf && S.leaveForm) S.leaveForm[lf] = t.value; });
+  document.addEventListener('change', function (ev) { var t = ev.target, lf = t.getAttribute && t.getAttribute('data-lf'), nf = t.getAttribute && t.getAttribute('data-nf'); if (lf && S.leaveForm) S.leaveForm[lf] = t.value; if (nf && S.noteForm) S.noteForm[nf] = t.value; });
 
   // ---------- ishga tushirish ----------
   if (!tg || !tg.initData) { S.fatal = 'Bu ilova Telegram\u2018dagi @' + BOT + ' boti ichida ochiladi.'; render(); return; }
