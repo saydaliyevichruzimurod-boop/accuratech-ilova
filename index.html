@@ -167,8 +167,8 @@ label.lb{font-size:15px;font-weight:600}
 .big-av{width:56px;height:56px;font-size:20px}
 .note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .note .tx{font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
-.note .act{display:flex;gap:4px;justify-content:flex-end;margin:-4px -6px -6px 0}
-.note .act button{height:36px;padding:0 10px;border:0;background:transparent;font-size:13px;font-weight:600;color:var(--gray);border-radius:8px}
+.note .act{display:flex;flex-wrap:wrap;gap:0 2px;justify-content:flex-end;margin:-4px -6px -6px 0}
+.note .act button{height:36px;padding:0 8px;white-space:nowrap;border:0;background:transparent;font-size:13px;font-weight:600;color:var(--gray);border-radius:8px}
 .note .act button.d{color:var(--red)}
 .nthumb{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:left;width:100%;font:inherit;color:inherit}
 .nthumb img{width:56px;height:56px;border-radius:8px;object-fit:cover;flex:none}
@@ -194,7 +194,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   var app = document.getElementById('app'), fpick = document.getElementById('fpick');
   var D = null, loadedAt = 0;
   var S = { tab: null, stack: [], filter: {}, q: '', form: null, sub: null, sheet: null, busy: false, toast: null, error: null, fatal: null,
-    files: {}, viewer: null, attDay: null, report: {}, repPeriod: 'week', pickFor: null, leaveForm: null, noteForm: null, staffSeg: 'staff', clientForm: null, cq: '' };
+    files: {}, viewer: null, attDay: null, report: {}, repPeriod: 'week', pickFor: null, leaveForm: null, noteForm: null, staffSeg: 'staff', clientForm: null, cq: '', recForm: null };
 
   // ---------- yordamchilar ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -483,7 +483,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       return '<button class="fc' + (cur === d[0] ? ' on' : '') + '" data-act="filter" data-scope="' + scope + '" data-v="' + d[0] + '" aria-pressed="' + (cur === d[0]) + '">' + d[1] + ' <span>' + list.filter(F[d[0]]).length + '</span></button>';
     }).join('') + '</div>';
     var search = withSearch ? '<label class="search">' + I.search + '<input type="search" data-in="q" placeholder="Vazifa yoki hodim nomi" aria-label="Qidirish" value="' + esc(S.q) + '"></label>' : '';
-    return wtop(title, '<span class="meta">' + list.filter(isOpen).length + ' ta ochiq</span>', search + chips) +
+    var recBtn = scope === 'tasks' && D.me.role === 'rahbar' ? '<button class="fc" style="height:32px" data-act="recOpen">\ud83d\udd01 Takroriy' + (D.recur && D.recur.length ? ' <span>' + D.recur.length + '</span>' : '') + '</button>' : '';
+    return wtop(title, recBtn ? '<div class="row" style="gap:10px"><span class="meta">' + list.filter(isOpen).length + ' ta ochiq</span>' + recBtn + '</div>' : '<span class="meta">' + list.filter(isOpen).length + ' ta ochiq</span>', search + chips) +
       '<main class="main flat">' + (shown.length ? shown.map(function (t) { return taskCard(t, whoLine(t)); }).join('') : emptyCard(q ? 'Topilmadi' : 'Bu bo\u2018limda vazifa yo\u2018q')) + '</main>';
   }
 
@@ -586,8 +587,59 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<div class="tile c-green"><b>' + (x.done30 || 0) + '</b><span>Qabul (30 kun)</span></div><div class="tile c-gray"><b>' + (x.onTime30 == null ? '\u2014' : x.onTime30 + '%') + '</b><span>O\u2018z vaqtida</span></div></div>' +
       '<div class="btns">' + (offC ? '' : '<button class="btn p h44" data-act="clientTask" data-cid="' + esc(cid) + '">Vazifa berish</button>') + '<button class="btn h44" data-act="clientEdit" data-cid="' + esc(cid) + '">Tahrirlash</button></div>' +
       sect('Vazifalar', '<span class="meta">' + tasks.length + ' ta</span>', tasks.length ? tasks.map(function (t) { return taskCard(t, first(t.emp)); }).join('') : emptyCard('Ochiq vazifa yo\u2018q' + (x.total ? ' (yopilganlari 14 kundan eski)' : ''))) +
+      recSection(cid) +
       '<button class="btn h44 ' + (offC ? '' : 'd') + '" style="flex:none" data-act="clientToggle" data-cid="' + esc(cid) + '">' + (offC ? 'Faollashtirish' : 'Faolsizlantirish') + '</button>' +
       '</main>';
+  }
+  // ---------- takroriy vazifalar (rahbar) ----------
+  var PERIODS = [['m', 'Har oy'], ['q', 'Har chorak'], ['w', 'Har hafta']];
+  var WD = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
+  function recCard(r) {
+    var paused = r.status !== 'Faol', pc = r.pri === 'Yuqori' ? 'color:var(--red)' : r.pri === 'Past' ? 'color:var(--green)' : '';
+    return '<div class="note"><div class="btw"><span class="chip ' + (paused ? 'c-gray' : 'c-blue') + '">' + (paused ? '\u23f8 To\u2018xtatilgan' : '\ud83d\udd01 ' + esc(PERIODS.filter(function (x) { return x[0] === r.period; })[0][1])) + '</span><span class="xs">' + esc(r.rid) + (r.lastTask ? ' \u00b7 oxirgisi ' + esc(r.lastTask) : '') + '</span></div>' +
+      '<div class="ttl">' + esc(r.text) + '</div>' +
+      '<div class="meta">' + esc(r.when) + '</div>' +
+      '<div class="xs">' + esc(first(r.emp)) + (r.client ? ' \u00b7 ' + esc(r.client) : '') + ' \u00b7 <span style="' + pc + '">' + esc(priName(r.pri)) + '</span></div>' +
+      (r.next ? '<div class="xs" style="color:var(--blue)">\u23ed ' + esc(dmy(r.next) + ' ' + hm(r.next)) + ' \u2014 \u00ab' + esc(r.preview) + '\u00bb</div>' : '') +
+      '<div class="act"><button data-act="recRun" data-rid="' + esc(r.rid) + '">Hozir yaratish</button><button data-act="recToggle" data-rid="' + esc(r.rid) + '">' + (paused ? 'Yoqish' : 'To\u2018xtatish') + '</button>' +
+      '<button data-act="recEdit" data-rid="' + esc(r.rid) + '">Tahrirlash</button><button class="d" data-act="recDelAsk" data-rid="' + esc(r.rid) + '">O\u2018chirish</button></div></div>';
+  }
+  function recFormView(f) {
+    var staff = (D.staffAll || []).filter(function (x) { return x.status === 'Faol'; }), cls = D.clients || [];
+    function dayPick(key) {
+      if (f.period === 'w') return '<div class="pills">' + [1, 2, 3, 4, 5, 6].map(function (d) { return '<button class="pill' + (+f[key] === d ? ' on' : '') + '" style="min-height:38px" data-act="rfDay" data-k="' + key + '" data-v="' + d + '">' + WD[d].slice(0, 2) + '</button>'; }).join('') + '</div>';
+      return '<select data-rf="' + key + '">' + Array.apply(null, Array(31)).map(function (_, i) { return '<option value="' + (i + 1) + '"' + (+f[key] === i + 1 ? ' selected' : '') + '>' + (i + 1) + '-kuni</option>'; }).join('') + '</select>';
+    }
+    return '<div class="card" style="gap:12px">' +
+      '<label class="kv"><span>Vazifa matni</span><textarea rows="3" data-rf="text" maxlength="2000" placeholder="Masalan: QQS hisoboti \u2014 {o\u2018tgan oy}">' + esc(f.text) + '</textarea></label>' +
+      '<div class="pills">' + ['{oy}', '{o\u2018tgan oy}', '{o\u2018tgan chorak}'].map(function (x) { return '<button class="pill" style="min-height:34px;font-size:13px" data-act="rfIns" data-v="' + esc(x) + '">+ ' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<div class="xs">{oy} \u2014 joriy oy (\u00abdekabr 2026\u00bb), {o\u2018tgan oy} va {o\u2018tgan chorak} \u2014 vazifa yaratilgan kunga qarab almashtiriladi.</div>' +
+      '<label class="kv"><span>Hodim</span><select data-rf="sid"><option value="">\u2014 tanlang \u2014</option>' + staff.map(function (x) { return '<option value="' + esc(x.sid) + '"' + (f.sid === x.sid ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label>' +
+      (cls.length ? '<label class="kv"><span>Mijoz</span><select data-rf="cid"><option value="">Mijozsiz</option>' + cls.map(function (c) { return '<option value="' + esc(c.cid) + '"' + (f.cid === c.cid ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></label>' : '') +
+      '<div class="seg">' + PERIODS.map(function (x) { return '<button class="' + (f.period === x[0] ? 'on' : '') + '" data-act="rfPer" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="kv"><span>' + (f.period === 'w' ? 'Qaysi kuni yaratiladi' : f.period === 'q' ? 'Yanvar, aprel, iyul, oktabrning qaysi kuni yaratiladi' : 'Har oyning qaysi kuni yaratiladi') + '</span></div>' + dayPick('day') +
+      '<div class="kv"><span>Muddati (soat 18:00)' + (f.period === 'w' ? '' : ' \u2014 yaratish kunidan kichik bo\u2018lsa, keyingi oyning o\u2018sha kuni') + '</span></div>' + dayPick('due') +
+      '<div class="seg">' + [['3', 'Past'], ['2', 'O\u2018rtacha'], ['1', 'Yuqori']].map(function (x) { return '<button class="' + (f.pri === x[0] ? 'on' + (x[0] === '1' ? ' hi' : '') : '') + '" data-act="rfPri" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="xs">Hodimning ish kunida soat 9:00 dan keyin yaratiladi. Bayram, dam olish yoki ta\u2018til kunlari ish kunigacha kutadi.</div>' +
+      '<div class="btns"><button class="btn h44" data-act="rfCancel">Bekor</button><button class="btn p h44" data-act="rfSave">Saqlash</button></div></div>';
+  }
+  function recForm(r, preset) {
+    var priK = { 'Yuqori': '1', "O'rta": '2', 'Past': '3' };
+    if (r) return { rid: r.rid, text: r.text, sid: r.sid, cid: r.cid, period: r.period, day: r.day, due: r.due, pri: priK[r.pri] || '2' };
+    var c = preset && preset.cid ? clientById(preset.cid) : null;
+    return { rid: null, text: '', sid: c && c.sid ? c.sid : '', cid: c ? c.cid : '', period: 'm', day: 1, due: 15, pri: '2' };
+  }
+  function recSection(cid) {
+    var list = (D.recur || []).filter(function (r) { return r.cid === cid; }), f = S.recForm && S.recForm.inClient === cid ? S.recForm : null;
+    return sect('Takroriy vazifalar', '<span class="meta">' + list.length + ' ta</span>', (f ? recFormView(f) : '<button class="dash s" data-act="recNewFor" data-cid="' + esc(cid) + '">' + I.plus + 'Takroriy vazifa qo\u2018shish</button>') +
+      list.map(function (r) { return S.recForm && S.recForm.rid === r.rid ? recFormView(S.recForm) : recCard(r); }).join(''));
+  }
+  function recurView() {
+    var list = D.recur || [], f = S.recForm && !S.recForm.inClient ? S.recForm : null;
+    return backBar('Takroriy vazifalar') + '<main class="main gap16" style="padding-bottom:40px">' +
+      '<div class="info">' + I.info + '<span>Belgilangan kuni o\u2018zi yaratiladi va hodimga yuboriladi. Bu oyning yaratish kuni o\u2018tib ketgan bo\u2018lsa, keyingi oydan boshlanadi \u2014 kerak bo\u2018lsa \u00abHozir yaratish\u00bbni bosing.</span></div>' +
+      (f && !f.rid ? recFormView(f) : '<button class="dash s" data-act="recNew">' + I.plus + 'Takroriy vazifa qo\u2018shish</button>') +
+      (list.length ? list.map(function (r) { return f && f.rid === r.rid ? recFormView(f) : recCard(r); }).join('') : emptyCard('Hali takroriy vazifa yo\u2018q. Masalan: har oyning 1-kuni \u00abQQS hisoboti \u2014 {o\u2018tgan oy}\u00bb, muddati 15-kuni.')) + '</main>';
   }
   function staffView() {
     if (S.staffSeg === 'clients') return clientsView();
@@ -926,6 +978,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<button class="opt" data-act="absSend" data-v="Kasal">Kasalman</button><button class="opt" data-act="absSend" data-v="Ta\u2018til yoki ruxsat olingan">Ta\u2018til / ruxsat olganman</button>' +
       '<textarea rows="2" data-in="sheetText" placeholder="Boshqa sabab">' + esc(s.text || '') + '</textarea>' +
       '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn p h44" data-act="absSend">Yuborish</button></div>';
+    if (s.kind === 'recDel') inner = '<h3>' + esc(s.rid) + ' takroriy vazifasini o\u2018chirasizmi?</h3><div class="meta">Oldin yaratilgan vazifalar qoladi, faqat keyingilari yaratilmaydi.</div>' +
+      '<div class="btns"><button class="btn h44" data-act="sheetClose">Yo\u2018q</button><button class="btn h44 d" data-act="recDel">O\u2018chirish</button></div>';
     if (s.kind === 'taskClient') inner = '<h3>' + esc(s.id) + ' \u2014 mijoz</h3><div style="display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow:auto">' +
       '<button class="opt" data-act="tcSet" data-cid="">Mijozsiz</button>' + (D.clients || []).map(function (c) { return '<button class="opt" data-act="tcSet" data-cid="' + esc(c.cid) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
       '<button class="btn h44" style="flex:none" data-act="sheetClose">Bekor</button>';
@@ -960,6 +1014,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (tp && tp.type === 'submit') return submitView();
     if (tp && tp.type === 'staff') return staffProfile(tp.sid);
     if (tp && tp.type === 'client') return clientProfile(tp.cid);
+    if (tp && tp.type === 'recur') return recurView();
     var r = D.me.role, v;
     if (r === 'rahbar') v = S.tab === 'tasks' ? tasksView('tasks', 'Vazifalar', D.tasks, true) : S.tab === 'att' ? attView() : S.tab === 'staff' ? staffView() : S.tab === 'report' ? reportView() : homeView();
     else v = S.tab === 'my' ? myTasksView() : S.tab === 'given' ? tasksView('given', 'Men bergan vazifalar', D.tasks.filter(function (t) { return t.canReview; }), false) : S.tab === 'res' ? resultsView() : todayView();
@@ -1050,6 +1105,27 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     ext: function (el) { run('ext', { id: attr(el, 'id'), decision: attr(el, 'v') }); },
     staffDo: function (el) { run('staff', { sid: attr(el, 'sid'), decision: attr(el, 'v') }); },
     staffOpen: function (el) { S.leaveForm = null; S.noteForm = null; push({ type: 'staff', sid: attr(el, 'sid') }); },
+    recOpen: function () { S.recForm = null; push({ type: 'recur' }); },
+    recNew: function () { S.recForm = recForm(null); render(); },
+    recNewFor: function (el) { S.recForm = recForm(null, { cid: attr(el, 'cid') }); S.recForm.inClient = attr(el, 'cid'); render(); },
+    recEdit: function (el) { var r = (D.recur || []).filter(function (x) { return x.rid === attr(el, 'rid'); })[0]; if (!r) return; var tp = top(); S.recForm = recForm(r); if (tp && tp.type === 'client') S.recForm.inClient = tp.cid; render(); },
+    rfPer: function (el) { var f = S.recForm, v = attr(el, 'v'); if (v === 'w' && f.period !== 'w') { f.day = 1; f.due = 5; } else if (v !== 'w' && f.period === 'w') { f.day = 1; f.due = 15; } f.period = v; render(); },
+    rfDay: function (el) { S.recForm[attr(el, 'k')] = +attr(el, 'v'); render(); },
+    rfPri: function (el) { S.recForm.pri = attr(el, 'v'); render(); },
+    rfIns: function (el) { var f = S.recForm, v = attr(el, 'v').replace('\u2018', "'"); f.text = (f.text ? f.text.replace(/\s+$/, '') + ' ' : '') + v; render(); },
+    rfCancel: function () { S.recForm = null; render(); },
+    rfSave: function () {
+      var f = S.recForm;
+      if (!f.text.trim()) { toast('Vazifa matnini yozing', true); return render(); }
+      if (!f.sid) { toast('Hodimni tanlang', true); return render(); }
+      var body = { text: f.text, sid: f.sid, cid: f.cid, period: f.period, day: +f.day, due: +f.due, pri: f.pri };
+      if (f.rid) body.rid = f.rid;
+      run(f.rid ? 'rec_edit' : 'rec_add', body, function () { S.recForm = null; });
+    },
+    recRun: function (el) { run('rec_run', { rid: attr(el, 'rid') }); },
+    recToggle: function (el) { run('rec_toggle', { rid: attr(el, 'rid') }); },
+    recDelAsk: function (el) { S.sheet = { kind: 'recDel', rid: attr(el, 'rid') }; render(); },
+    recDel: function () { run('rec_del', { rid: S.sheet.rid }); },
     seg: function (el) { S.staffSeg = attr(el, 'v'); S.clientForm = null; render(); window.scrollTo(0, 0); },
     clientOpen: function (el) { S.clientForm = null; push({ type: 'client', cid: attr(el, 'cid') }); },
     clientNew: function () { S.clientForm = { cid: null, name: '', type: 'MChJ', inn: '', sid: '', phone: '', note: '' }; render(); var i = app.querySelector('[data-cf=name]'); if (i) i.focus(); },
@@ -1145,6 +1221,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   });
   document.addEventListener('input', function (ev) {
     var t = ev.target, k = t.getAttribute && t.getAttribute('data-in'), lf = t.getAttribute && t.getAttribute('data-lf');
+    var rf = t.getAttribute && t.getAttribute('data-rf');
+    if (rf && S.recForm) { S.recForm[rf] = t.value; return; }
     var cf = t.getAttribute && t.getAttribute('data-cf');
     if (cf && S.clientForm) { S.clientForm[cf] = t.value; return; }
     var nf = t.getAttribute && t.getAttribute('data-nf');
@@ -1167,6 +1245,12 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   document.addEventListener('change', function (ev) {
     var nc = ev.target.getAttribute && ev.target.getAttribute('data-nc');
     if (nc && S.form) { setNewClient(ev.target.value); render(); return; }
+    var rfc = ev.target.getAttribute && ev.target.getAttribute('data-rf');
+    if (rfc && S.recForm) {
+      S.recForm[rfc] = ev.target.value;
+      if (rfc === 'cid' && !S.recForm.sid) { var cc = clientById(ev.target.value); if (cc && cc.sid) { S.recForm.sid = cc.sid; render(); } }
+      return;
+    }
     var cfc = ev.target.getAttribute && ev.target.getAttribute('data-cf');
     if (cfc && S.clientForm) S.clientForm[cfc] = ev.target.value;
   });
