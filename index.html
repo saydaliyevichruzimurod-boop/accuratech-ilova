@@ -326,6 +326,16 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       render();
     }).catch(function () { S.busy = false; haptic('error'); toast('Internetga ulanib bo\u2018lmadi', true); render(); });
   }
+  // Excel fayllar ilovada ochilmaydi — server ularni rahbarning bot chatiga yuboradi
+  function fileReq(action, extra) {
+    if (S.busy) return;
+    S.busy = true; S.sheet = null; render();
+    call(action, extra).then(function (res) {
+      S.busy = false;
+      if (res && res.ok) { haptic('success'); toast(res.msg || 'Botga yuborildi'); } else { haptic('error'); toast((res && res.msg) || 'Bajarib bo\u2018lmadi', true); }
+      render();
+    }).catch(function () { S.busy = false; haptic('error'); toast('Internetga ulanib bo\u2018lmadi', true); render(); });
+  }
   var toastTimer = null;
   function toast(msg, err) { S.toast = { msg: msg, err: !!err }; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = null; render(); }, err ? 4000 : 2600); }
 
@@ -530,7 +540,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
           var fut = d.d > m.today, cls = d.s === 'g' ? 'k-g' : d.s === 'y' ? 'k-y' : d.s === 'r' ? 'k-r' : 'k-n';
           return '<button class="' + cls + (dmy(selMs) === d.date ? ' k-t' : '') + '"' + (fut ? ' disabled style="opacity:.55"' : ' data-act="calDay" data-date="' + d.date + '"') + ' aria-label="' + d.d + '-' + OY[mo - 1] + '">' + d.d + '</button>';
         }).join('') + '</div>' +
-        '<div class="leg"><span><i style="background:#CDEBD8;border:1px solid var(--green)"></i>Hammasi vaqtida</span><span><i style="background:#E0A800"></i>Kechikish bor</span><span><i style="background:var(--red)"></i>Kelmagan bor</span></div></section>';
+        '<div class="leg"><span><i style="background:#CDEBD8;border:1px solid var(--green)"></i>Hammasi vaqtida</span><span><i style="background:#E0A800"></i>Kechikish bor</span><span><i style="background:var(--red)"></i>Kelmagan bor</span></div>' +
+        '<button class="btn h44" style="flex:none" data-act="tabelAsk">\ud83d\udcc4 Excel tabel</button></section>';
     }
     return wtop('Davomat', refBtn(), '<div class="datesw"><button class="ib" data-act="attPrev" aria-label="Oldingi kun">' + I.prev + '</button><span>' + esc(label) + '</span>' +
       '<button class="ib" data-act="attNext" aria-label="Keyingi kun"' + (isToday ? ' disabled style="color:#A7A399"' : '') + '>' + I.next + '</button></div>') +
@@ -854,7 +865,10 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
             '<div class="xs">Davomat: keldi ' + a.came + '/' + a.days + ' \u00b7 kechikdi ' + a.late + (a.lateMin ? ' (' + a.lateMin + ' daq)' : '') + ' \u00b7 kelmadi ' + a.absent + ' \u00b7 javobsiz ' + a.noans + '</div></button>';
         }).join('') : emptyCard('Faol hodim yo\u2018q'));
     }
-    return wtop('Hisobot', '<div class="row" style="gap:4px"><button class="fc" style="height:32px" data-act="kpiOpen">\ud83c\udfc5 Ball</button>' + refBtn() + '</div>', seg) + '<main class="main gap16">' + body + '<div class="xs" style="text-align:center">O\u2018z vaqtida = muddati bor va muddatigacha topshirilgan vazifalar ulushi.</div></main>';
+    return wtop('Hisobot', '<div class="row" style="gap:4px"><button class="fc" style="height:32px" data-act="kpiOpen">\ud83c\udfc5 Ball</button>' + refBtn() + '</div>', seg) + '<main class="main gap16">' + body +
+      sect('Excel fayllar', '', '<div class="card" style="gap:10px"><div class="btns"><button class="btn h44" data-act="tabelAsk">\ud83d\udcc4 Davomat tabeli</button><button class="btn h44" data-act="backupDo">\ud83d\udcbe Zaxira nusxa</button></div>' +
+        '<span class="xs">Fayl bot chatiga keladi. Zaxira nusxa har shanba kechqurun o\u2018zi ham yuboriladi.</span></div>') +
+      '<div class="xs" style="text-align:center">O\u2018z vaqtida = muddati bor va muddatigacha topshirilgan vazifalar ulushi.</div></main>';
   }
 
   // ---------- HODIM: bugun ----------
@@ -1126,6 +1140,13 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<button class="opt" data-act="absSend" data-v="Kasal">Kasalman</button><button class="opt" data-act="absSend" data-v="Ta\u2018til yoki ruxsat olingan">Ta\u2018til / ruxsat olganman</button>' +
       '<textarea rows="2" data-in="sheetText" placeholder="Boshqa sabab">' + esc(s.text || '') + '</textarea>' +
       '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn p h44" data-act="absSend">Yuborish</button></div>';
+    if (s.kind === 'tabel') {
+      var tp = P(now()), py = tp.mo === 1 ? tp.y - 1 : tp.y, pm = tp.mo === 1 ? 12 : tp.mo - 1, cap = function (x) { return x.charAt(0).toUpperCase() + x.slice(1); };
+      inner = '<h3>Davomat tabeli (Excel)</h3><div style="display:flex;flex-direction:column;gap:8px">' +
+        '<button class="opt" data-act="tabelDo" data-y="' + py + '" data-mo="' + pm + '">' + cap(OY[pm - 1]) + ' ' + py + '</button>' +
+        '<button class="opt" data-act="tabelDo" data-y="' + tp.y + '" data-mo="' + tp.mo + '">' + cap(OY[tp.mo - 1]) + ' ' + tp.y + ' <span class="xs">hozirgacha</span></button></div>' +
+        '<div class="xs">Fayl bot chatiga keladi: kunma-kun belgilar, jami ko\u2018rsatkichlar va batafsil ro\u2018yxat.</div><button class="btn h44" style="flex:none" data-act="sheetClose">Bekor</button>';
+    }
     if (s.kind === 'move' || s.kind === 'moveAll') {
       var cand = s.kind === 'move' ? (D.assignable || []).filter(function (p) { return p.name !== s.emp; }) : (D.staffAll || []).filter(function (p) { return p.status === 'Faol' && p.sid !== s.sid; }).map(function (p) { return { sid: p.sid, name: p.name, pos: p.pos, leave: p.leave ? p.leave.to : '' }; });
       inner = '<h3>' + (s.kind === 'move' ? esc(s.id) + ' kimga o\u2018tkazilsin?' : 'Ochiq vazifalari kimga o\u2018tkazilsin?') + '</h3><div style="display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow:auto">' +
@@ -1379,6 +1400,9 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     moveDo: function (el) { run('task_move', { id: S.sheet.id, to: attr(el, 'sid') }); },
     moveAllAsk: function (el) { S.sheet = { kind: 'moveAll', sid: attr(el, 'sid') }; render(); },
     moveAllDo: function (el) { run('tasks_move', { sid: S.sheet.sid, to: attr(el, 'sid') }); },
+    tabelAsk: function () { S.sheet = { kind: 'tabel' }; render(); },
+    tabelDo: function (el) { fileReq('tabel', { y: +attr(el, 'y'), mo: +attr(el, 'mo') }); },
+    backupDo: function () { fileReq('backup'); },
     kpiOpen: function () { var p = P(now()); S.kpiM = { y: p.y, mo: p.mo }; S.kpiData = {}; push({ type: 'kpi' }); },
     kpiPrev: function () { var m = S.kpiM; S.kpiM = m.mo === 1 ? { y: m.y - 1, mo: 12 } : { y: m.y, mo: m.mo - 1 }; render(); },
     kpiNext: function () { var m = S.kpiM, p = P(now()); if (m.y === p.y && m.mo === p.mo) return; S.kpiM = m.mo === 12 ? { y: m.y + 1, mo: 1 } : { y: m.y, mo: m.mo + 1 }; render(); },
