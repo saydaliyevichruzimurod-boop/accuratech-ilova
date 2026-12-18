@@ -201,7 +201,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   var app = document.getElementById('app'), fpick = document.getElementById('fpick');
   var D = null, loadedAt = 0;
   var S = { tab: null, stack: [], filter: {}, q: '', form: null, sub: null, sheet: null, busy: false, toast: null, error: null, fatal: null,
-    files: {}, viewer: null, attDay: null, report: {}, repPeriod: 'week', pickFor: null, leaveForm: null, noteForm: null, staffSeg: 'staff', clientForm: null, cq: '', recForm: null, tplForm: null };
+    files: {}, viewer: null, attDay: null, report: {}, repPeriod: 'week', pickFor: null, leaveForm: null, noteForm: null, staffSeg: 'staff', clientForm: null, cq: '', recForm: null, tplForm: null, kpiM: null, kpiData: {} };
 
   // ---------- yordamchilar ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -768,6 +768,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<div class="kv"><span>Telefon</span><b>' + (s.phone ? '<a href="tel:' + esc(s.phone) + '" style="text-decoration:none">' + esc(s.phone) + '</a>' : '\u2014') + '</b></div>' +
       '<div class="kv"><span>Telegram</span><b>' + esc(s.user || '\u2014') + '</b></div>' +
       '<div class="kv" style="grid-column:span 2"><span>Ish tartibi</span><b>' + esc(s.sched || '\u2014') + '</b></div></div></section>' +
+      (s.kpi ? sect('Oylik ball', '', kpiCard(s.kpi.curTitle + ' (hozirgacha)', s.kpi.cur) + kpiCard(s.kpi.prevTitle, s.kpi.prev)) : '') +
       sect('Oxirgi 30 kun', '', '<div class="tiles t4" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="tile c-blue"><b>' + (x.open || 0) + '</b><span>Ochiq</span></div><div class="tile c-red"><b>' + (x.od || 0) + '</b><span>Kechikkan</span></div>' +
         '<div class="tile c-green"><b>' + (x.sub || 0) + '</b><span>Topshirgan</span></div><div class="tile c-gray"><b>' + (x.onTime == null ? '\u2014' : x.onTime + '%') + '</b><span>O\u2018z vaqtida</span></div></div>' +
         '<div class="card" style="gap:4px"><div class="nm">Davomat</div><div class="meta">keldi ' + (a.came || 0) + '/' + (a.days || 0) + ' \u00b7 kechikdi ' + (a.late || 0) + ' marta' + (a.lateMin ? ' (' + a.lateMin + ' daq)' : '') + ' \u00b7 kelmadi ' + (a.absent || 0) + ' \u00b7 javobsiz ' + (a.noans || 0) + '</div>' +
@@ -779,6 +780,47 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   }
 
   // ---------- RAHBAR: hisobot ----------
+  function kpiCls(v) { return v == null ? 'c-gray' : v >= 90 ? 'c-green' : v >= 75 ? 'c-blue' : v >= 60 ? 'c-amber' : 'c-red'; }
+  function kpiChip(k) { return k && k.score != null ? '<span class="chip ' + kpiCls(k.score) + '" title="Oylik ball">' + k.score + ' \u00b7 ' + esc(k.grade) + '</span>' : ''; }
+  function kpiParts(k) {
+    var p = k.parts || {}, n = k.n || {}, rows = [];
+    if (p.onTime != null) rows.push(['O\u2018z vaqtida topshirish', p.onTime, n.onTime + '/' + n.withDue]);
+    if (p.quality != null) rows.push(['Qaytarilmagan', p.quality, (n.sub - n.ret) + '/' + n.sub]);
+    if (p.att != null) rows.push(['Davomat', p.att, 'kechikdi ' + n.late + ', kelmadi ' + n.absent + ', javobsiz ' + n.noans]);
+    if (p.od != null) rows.push(['Hozirgi kechikishlar', p.od, n.od ? n.od + ' ta' : 'yo\u2018q']);
+    return rows.map(function (r) {
+      return '<div style="display:flex;flex-direction:column;gap:3px"><div class="btw xs"><span>' + r[0] + '</span><span>' + esc(r[2]) + '</span></div>' + bar(r[1], r[1] >= 75 ? 'var(--green)' : r[1] >= 60 ? 'var(--amber)' : 'var(--red)') + '</div>';
+    }).join('');
+  }
+  function kpiCard(title, k) {
+    if (!k || k.score == null) return '<div class="card" style="gap:4px"><div class="nm">' + esc(title) + '</div><div class="meta">Ma\u2018lumot yetarli emas</div></div>';
+    return '<div class="card" style="gap:10px"><div class="btw"><div class="nm">' + esc(title) + '</div><span class="chip ' + kpiCls(k.score) + '" style="font-size:14px;padding:4px 12px">' + k.score + ' \u00b7 ' + esc(k.grade) + '</span></div>' + kpiParts(k) + '</div>';
+  }
+  function loadKpi(y, mo) {
+    var key = y + '-' + mo;
+    if (S.kpiData[key] && !S.kpiData[key].err) return;
+    S.kpiData[key] = { loading: true };
+    call('kpi', { y: y, mo: mo }).then(function (r) { S.kpiData[key] = r && r.ok ? r : { err: (r && r.msg) || 'Olinmadi' }; render(); })
+      .catch(function () { S.kpiData[key] = { err: 'Internetga ulanib bo\u2018lmadi' }; render(); });
+  }
+  function kpiView() {
+    var p = P(now()), m = S.kpiM || { y: p.y, mo: p.mo }, key = m.y + '-' + m.mo, d = S.kpiData[key];
+    if (!d) loadKpi(m.y, m.mo);
+    var isCur = m.y === p.y && m.mo === p.mo;
+    var sw = '<div class="datesw"><button class="ib" data-act="kpiPrev" aria-label="Oldingi oy">' + I.prev + '</button><span>' + OY[m.mo - 1].charAt(0).toUpperCase() + OY[m.mo - 1].slice(1) + ' ' + m.y + (isCur ? ' \u00b7 hozirgacha' : '') + '</span>' +
+      '<button class="ib" data-act="kpiNext" aria-label="Keyingi oy"' + (isCur ? ' disabled style="color:#A7A399"' : '') + '>' + I.next + '</button></div>';
+    var body;
+    if (!d || d.loading) body = spinCard();
+    else if (d.err) body = emptyCard(esc(d.err));
+    else body = d.list.length ? d.list.map(function (x, i) {
+      var k = x.kpi, medal = k.score == null ? '' : i === 0 ? '\ud83e\udd47 ' : i === 1 ? '\ud83e\udd48 ' : i === 2 ? '\ud83e\udd49 ' : '';
+      return '<button class="card" data-act="staffOpen" data-sid="' + esc(x.sid) + '"><div class="btw"><div><div class="nm">' + medal + esc(x.name) + '</div><div class="xs">' + esc(x.pos) + '</div></div>' +
+        (k.score != null ? '<span class="chip ' + kpiCls(k.score) + '" style="font-size:14px;padding:4px 12px">' + k.score + ' \u00b7 ' + esc(k.grade) + '</span>' : '<span class="xs">ma\u2018lumot yetarli emas</span>') + '</div>' + (k.score != null ? kpiParts(k) : '') + '</button>';
+    }).join('') : emptyCard('Faol hodim yo\u2018q');
+    var w = d && d.weights;
+    return backBar('Oylik ball') + '<main class="main gap16" style="padding-bottom:40px">' + sw + body +
+      (w ? '<div class="xs" style="text-align:center">Ball: o\u2018z vaqtida topshirish ' + w.onTime + '%, qaytarilmaganlar ' + w.quality + '%, davomat ' + w.att + '%' + (isCur ? ', hozirgi kechikishlar ' + w.od + '%' : '') + '. 90+ A\u2018lo, 75+ Yaxshi, 60+ O\u2018rtacha. Ma\u2018lumot bo\u2018lmagan qism hisobga olinmaydi.</div>' : '') + '</main>';
+  }
   function reportView() {
     var p = S.repPeriod, r = S.report[p];
     var seg = '<div class="seg">' + [['day', 'Bugun'], ['week', 'Hafta'], ['month', 'Oy']].map(function (x) {
@@ -800,13 +842,13 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         sect('Hodimlar bo\u2018yicha', '', r.rows.length ? r.rows.map(function (x) {
           var k = x.tasks, a = x.att;
           return '<button class="card" data-act="staffOpen" data-sid="' + esc(x.sid) + '"><div class="btw"><div><div class="nm">' + esc(x.name) + '</div><div class="xs">' + esc(x.pos) + '</div></div>' +
-            (x.leave ? '<span class="chip c-blue">Ta\u2018tilda</span>' : k.od ? '<span class="chip c-red">' + k.od + ' kechikkan</span>' : '') + '</div>' +
+            '<div class="row" style="gap:6px">' + (x.leave ? '<span class="chip c-blue">Ta\u2018tilda</span>' : k.od ? '<span class="chip c-red">' + k.od + ' kechikkan</span>' : '') + kpiChip(x.kpi) + '</div></div>' +
             '<div class="meta">berildi ' + k.given + ' \u00b7 topshirdi ' + k.sub + ' \u00b7 o\u2018z vaqtida ' + (k.onTime == null ? '\u2014' : k.onTime + '%') + ' \u00b7 qaytarildi ' + k.ret + '</div>' +
             (x.notes && x.notes.n ? '<div class="xs">\ud83d\udcdd Qaydlar: ' + x.notes.n + (x.notes.good ? ' \u00b7 \ud83d\udc4d ' + x.notes.good : '') + (x.notes.warn ? ' \u00b7 \u26a0\ufe0f ' + x.notes.warn : '') + '</div>' : '') +
             '<div class="xs">Davomat: keldi ' + a.came + '/' + a.days + ' \u00b7 kechikdi ' + a.late + (a.lateMin ? ' (' + a.lateMin + ' daq)' : '') + ' \u00b7 kelmadi ' + a.absent + ' \u00b7 javobsiz ' + a.noans + '</div></button>';
         }).join('') : emptyCard('Faol hodim yo\u2018q'));
     }
-    return wtop('Hisobot', refBtn(), seg) + '<main class="main gap16">' + body + '<div class="xs" style="text-align:center">O\u2018z vaqtida = muddati bor va muddatigacha topshirilgan vazifalar ulushi.</div></main>';
+    return wtop('Hisobot', '<div class="row" style="gap:4px"><button class="fc" style="height:32px" data-act="kpiOpen">\ud83c\udfc5 Ball</button>' + refBtn() + '</div>', seg) + '<main class="main gap16">' + body + '<div class="xs" style="text-align:center">O\u2018z vaqtida = muddati bor va muddatigacha topshirilgan vazifalar ulushi.</div></main>';
   }
 
   // ---------- HODIM: bugun ----------
@@ -864,7 +906,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var m = D.myStats;
     if (!m) return wtop('Natijalarim') + '<main class="main gap16">' + emptyCard('Ma\u2018lumot yo\u2018q') + '</main>';
     var x = m.tasks, a = m.att;
-    return wtop('Natijalarim', '<span class="meta">' + esc(m.month) + '</span>') + '<main class="main gap16">' +
+    return wtop('Natijalarim', '<span class="meta">' + esc(m.month) + '</span>') + '<main class="main gap16">' + (m.kpi ? kpiCard('Oylik ball (hozirgacha)', m.kpi) : '') +
       '<div class="tiles t4" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="tile c-amber"><b>' + x.sub + '</b><span>Topshirdim</span></div><div class="tile c-green"><b>' + x.acc + '</b><span>Qabul qilindi</span></div>' +
       '<div class="tile c-gray"><b>' + (x.onTime == null ? '\u2014' : x.onTime + '%') + '</b><span>O\u2018z vaqtida</span></div><div class="tile c-red"><b>' + x.ret + '</b><span>Qaytarildi</span></div></div>' +
       '<section class="card" style="gap:10px"><div class="sh"><h2>Davomat</h2><span class="meta">' + esc(m.month) + '</span></div>' +
@@ -1095,6 +1137,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (tp && tp.type === 'client') return clientProfile(tp.cid);
     if (tp && tp.type === 'recur') return recurView();
     if (tp && tp.type === 'tpl') return tplView();
+    if (tp && tp.type === 'kpi') return kpiView();
     var r = D.me.role, v;
     if (r === 'rahbar') v = S.tab === 'tasks' ? tasksView('tasks', 'Vazifalar', D.tasks, true) : S.tab === 'att' ? attView() : S.tab === 'staff' ? staffView() : S.tab === 'report' ? reportView() : homeView();
     else v = S.tab === 'my' ? myTasksView() : S.tab === 'given' ? tasksView('given', 'Men bergan vazifalar', D.tasks.filter(function (t) { return t.canReview; }), false) : S.tab === 'res' ? resultsView() : todayView();
@@ -1286,6 +1329,9 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       run('leave_add', { sid: f.sid, from: f.from, to: f.to || f.from, type: f.type }, function () { S.leaveForm = null; });
     },
     leaveCancel: function (el) { run('leave_cancel', { lid: attr(el, 'lid') }); },
+    kpiOpen: function () { var p = P(now()); S.kpiM = { y: p.y, mo: p.mo }; S.kpiData = {}; push({ type: 'kpi' }); },
+    kpiPrev: function () { var m = S.kpiM; S.kpiM = m.mo === 1 ? { y: m.y - 1, mo: 12 } : { y: m.y, mo: m.mo - 1 }; render(); },
+    kpiNext: function () { var m = S.kpiM, p = P(now()); if (m.y === p.y && m.mo === p.mo) return; S.kpiM = m.mo === 12 ? { y: m.y + 1, mo: 1 } : { y: m.y, mo: m.mo + 1 }; render(); },
     repPeriod: function (el) { S.repPeriod = attr(el, 'v'); loadReport(); render(); },
     repReload: function () { S.report[S.repPeriod] = null; loadReport(); render(); },
     calDay: function (el) { var p = attr(el, 'date').split('.'), ms = Date.UTC(+p[2], +p[1] - 1, +p[0], 12) - TZ; if (dayNo(ms) === dayNo(now())) { S.attDay = null; render(); } else loadAttDay(ms); },
