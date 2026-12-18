@@ -5,149 +5,186 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Accuratech Ish markazi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#F4F3EF;--card:#FFFFFF;--ink:#171D2A;--muted:#5D5F6B;--line:#E5E2DA;--line2:#EFECE6;--input:#CFCAC0;
---hdr:#171D2A;--hdr-ink:#ECE8DF;--hdr-muted:#C8C2B4;--pri:#171D2A;--on-pri:#ECE8DF;--chip-on:#171D2A;--on-chip:#ECE8DF;
---blue:#2457C5;--blue-bg:#E6EEFB;--amber:#8A5A00;--amber-bg:#FFF4D6;--red:#B42318;--red-bg:#FDE7E7;--green:#1E7B4F;--green-bg:#E3F3EA;
---gray:#3A4352;--gray-bg:#EFECE6;--shadow:0 6px 16px rgba(23,29,42,.22);--safe:env(safe-area-inset-bottom,0px)}
-html.dark{--bg:#10141D;--card:#1B2130;--ink:#ECE8DF;--muted:#A8A69F;--line:#2B3244;--line2:#252C3C;--input:#3B4357;
---hdr:#0B0F17;--pri:#D6D1C6;--on-pri:#171D2A;--chip-on:#D6D1C6;--on-chip:#171D2A;
---blue:#94B4FF;--blue-bg:#1E2B4A;--amber:#F2C25B;--amber-bg:#3A2F12;--red:#FF8F86;--red-bg:#3F1F1F;--green:#74D3A3;--green-bg:#183826;
---gray:#CDD0D8;--gray-bg:#272E3E;--shadow:0 6px 16px rgba(0,0,0,.45)}
+:root{--bg:#F4F3EF;--card:#FFFFFF;--ink:#171D2A;--muted:#5D5F6B;--line:#E5E2DA;--line2:#EFECE6;--input:#CFCAC0;--navy:#171D2A;--on-navy:#ECE8DF;--navy-muted:#C8C2B4;--tint:#ECE8DF;
+--blue:#2457C5;--blue-bg:#E6EEFB;--amber:#8A5A00;--amber-bg:#FFF4D6;--red:#B42318;--red-bg:#FDE7E7;--green:#1E7B4F;--green-bg:#E3F3EA;--gray:#3A4352;--gray-bg:#EFECE6;
+--safe:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;-webkit-text-size-adjust:100%}
-button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;color-scheme:light}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:var(--ink)}
 .wrap{max-width:560px;margin:0 auto;min-height:100vh;position:relative}
-.hdr{background:var(--hdr);color:var(--hdr-ink);padding:18px 20px 56px}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.hdr{background:var(--navy);color:#fff;padding:20px 20px 56px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .brand img.em{width:40px;height:40px}
 .brand .wm{display:flex;flex-direction:column;gap:4px}
 .brand img.wd{width:116px;height:15px;display:block}
-.brand span{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--hdr-muted)}
-.hdr h1{margin:0;font-size:23px;font-weight:700;line-height:1.25}
-.hdr .sub{font-size:14px;color:var(--hdr-muted);margin-top:4px}
-.hdr .row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.icon-btn{width:44px;height:44px;border:0;border-radius:12px;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:inherit;flex:none}
-.hdr .icon-btn{color:var(--hdr-muted);margin:-8px -10px 0 0}
-.main{padding:0 16px calc(150px + var(--safe));display:flex;flex-direction:column;gap:20px}
+.brand span{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--navy-muted)}
+.hdr .row{display:flex;justify-content:space-between;align-items:flex-start}
+.hdr h1{margin:0;font-size:24px;font-weight:700;line-height:1.25}
+.hdr .sub{font-size:14px;color:var(--navy-muted)}
+.hdr .ref{width:44px;height:44px;margin:-6px -10px 0 0;border:0;background:transparent;color:var(--navy-muted);display:flex;align-items:center;justify-content:center}
+.wtop{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:16px 16px 12px;display:flex;flex-direction:column;gap:12px}
+.wtop .t{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px}
+.wtop h1{margin:0;font-size:22px;font-weight:700}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);height:56px;padding:0 8px;display:flex;align-items:center;gap:4px}
+.bar h1{margin:0;flex:1;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;color:var(--ink);flex:none;border-radius:12px}
+.main{padding:0 16px calc(148px + var(--safe));display:flex;flex-direction:column;gap:20px}
 .main.lift{margin-top:-40px}
-.main.flat{padding-top:12px}
-.topbar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:14px 16px 12px;display:flex;flex-direction:column;gap:12px}
-.topbar .t{display:flex;justify-content:space-between;align-items:center}
-.topbar h1{margin:0;font-size:21px;font-weight:700}
-.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);height:56px;padding:0 6px;display:flex;align-items:center;gap:4px}
-.bar h1{margin:0;flex:1;font-size:16px;font-weight:600}
+.main.flat{padding-top:12px;gap:8px}
+.main.gap16{gap:16px;padding-top:16px}
 .sec{display:flex;flex-direction:column;gap:8px}
-.sec-h{display:flex;justify-content:space-between;align-items:center;margin:0}
-.sec-h h2{margin:0;font-size:15px;font-weight:600}
-.count{font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--amber-bg);color:var(--amber)}
-.muted{color:var(--muted)}
-.small{font-size:13px}
-.xs{font-size:12px}
+.sh{display:flex;justify-content:space-between;align-items:center}
+.sh h2{margin:0;font-size:15px;font-weight:600}
+.lnk{border:0;background:transparent;font-size:13px;font-weight:500;color:var(--ink);padding:6px 0;min-height:32px}
+.cnt{font-size:12px;font-weight:600;color:var(--amber);background:var(--amber-bg);padding:2px 10px;border-radius:999px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
-a.card,button.card{text-align:left;color:inherit;text-decoration:none;width:100%;font:inherit}
 .card.big{border-radius:16px;padding:16px;gap:12px}
-.card.warn{border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
+.card.od{border-color:#F3C7C3}
+button.card{text-align:left;width:100%;font:inherit;color:inherit}
+.chip{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.c-blue{color:var(--blue);background:var(--blue-bg)}.c-amber{color:var(--amber);background:var(--amber-bg)}.c-red{color:var(--red);background:var(--red-bg)}
+.c-green{color:var(--green);background:var(--green-bg)}.c-gray{color:var(--gray);background:var(--gray-bg)}
+.row{display:flex;align-items:center;gap:8px}
+.btw{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ttl{font-size:15px;font-weight:600;line-height:1.35;word-break:break-word}
+.meta{font-size:13px;color:var(--muted)}
+.xs{font-size:12px;color:var(--muted)}
+.id{font-size:12px;color:var(--muted)}
 .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.chip{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
-.c-blue{color:var(--blue);background:var(--blue-bg)}.c-amber{color:var(--amber);background:var(--amber-bg)}
-.c-red{color:var(--red);background:var(--red-bg)}.c-green{color:var(--green);background:var(--green-bg)}.c-gray{color:var(--gray);background:var(--gray-bg)}
-.prog{display:flex;align-items:center;gap:8px}
-.prog .tr{flex:1;height:6px;border-radius:3px;background:var(--line2);overflow:hidden}
-.prog .tr i{display:block;height:6px}
-.prog b{font-size:12px;width:34px;text-align:right}
+.pb{display:flex;align-items:center;gap:8px}
+.pb .tr{flex:1;height:6px;border-radius:3px;background:var(--line2);overflow:hidden}
+.pb .tr i{display:block;height:6px}
+.pb b{font-size:12px;font-weight:600;color:var(--gray);min-width:34px;text-align:right}
 .btns{display:flex;gap:8px}
-.btn{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--input);background:var(--card);font-size:14px;font-weight:600;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--ink)}
-.btn.pri{background:var(--pri);color:var(--on-pri);border-color:var(--pri)}
-.btn.danger{color:var(--red)}
-.btn.lg{min-height:48px;font-size:15px}
-.btn:disabled{opacity:.55}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.tile{border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px}
-.tile b{font-size:21px;line-height:1.1}
-.tile span{font-size:11px;font-weight:600}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.btn{flex:1;height:40px;border-radius:10px;border:1px solid var(--input);background:var(--card);font-size:14px;font-weight:600;color:var(--navy);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}
+.btn.p{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.d{color:var(--red)}
+.btn.h44{height:44px;border-radius:12px}
+.btn.h48{height:48px;border-radius:12px;font-size:15px}
+.btn:disabled{opacity:.5}
+.btn.off{background:var(--line);border-color:var(--line);color:var(--muted);opacity:1}
+.card>.btn,.sec>.btn,.in>.btn,.sheet>.btn,.big>.btn,.card>div>.btn.h48,.center>.btn{flex:none}
+.tiles{display:grid;gap:8px}
+.tile{border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-size:22px;font-weight:700;line-height:1.15}
+.tile span{font-size:12px;font-weight:500}
+.tiles.t4 .tile{padding:10px}.tiles.t4 .tile b{font-size:20px}.tiles.t4 .tile span{font-size:11px;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.fchip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid var(--input);background:var(--card);color:var(--gray)}
-.fchip.on{background:var(--chip-on);border-color:var(--chip-on);color:var(--on-chip)}
+.fc{flex:none;height:36px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid var(--input);background:var(--card);color:var(--gray)}
+.fc.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.fc span{opacity:.75}
 .search{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
-.search input{flex:1;border:0;background:transparent;outline:none;font-size:14px;min-width:0}
+.search input{flex:1;border:0;background:transparent;font-size:14px;outline:none;min-width:0}
 .list{background:var(--card);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column}
 .li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line2)}
 .li:last-child{border-bottom:0}
-.av{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;background:var(--gray-bg);color:var(--ink)}
+button.li{width:100%;background:transparent;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;color:inherit}
+.av{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--navy);background:var(--tint)}
 .grow{flex:1;min-width:0}
-.av.c-green{background:var(--green-bg)}.av.c-amber{background:var(--amber-bg)}.av.c-red{background:var(--red-bg)}
-.check{display:flex;gap:12px;align-items:center;min-height:52px;padding:6px 14px;border-bottom:1px solid var(--line2);font-size:14px;width:100%;background:transparent;border-left:0;border-right:0;border-top:0;text-align:left}
-.check:last-child{border-bottom:0}
-.box{width:22px;height:22px;border-radius:6px;border:2px solid var(--input);flex:none}
-.empty{text-align:center;padding:28px 12px;color:var(--muted);font-size:14px}
+.nm{font-size:14px;font-weight:600}
+.chk{display:flex;gap:12px;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:14px;width:100%;background:transparent;border-left:0;border-right:0;border-top:0;text-align:left}
+.chk:last-child{border-bottom:0}
+.box{width:20px;height:20px;border-radius:5px;border:2px solid var(--input);flex:none;background:var(--card)}
+.empty{text-align:center;padding:24px 12px;color:var(--muted);font-size:14px}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:grid;padding-bottom:var(--safe)}
-.nav button{height:62px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:var(--muted)}
-.nav button.on{color:var(--ink);font-weight:700}
-.fab{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:528px;bottom:calc(74px + var(--safe));z-index:9;height:48px;border-radius:14px;border:0;background:var(--pri);color:var(--on-pri);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:var(--shadow)}
+.nav button{height:64px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;color:var(--muted)}
+.nav button.on{color:var(--navy);font-weight:600}
+.fab{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:528px;bottom:calc(76px + var(--safe));z-index:9;height:48px;border-radius:14px;border:0;background:var(--navy);color:var(--on-navy);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 16px rgba(23,29,42,.25)}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(20px + var(--safe))}
+.foot .in{max-width:528px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.hint{font-size:12px;color:var(--muted);text-align:center}
+.hint.r{color:var(--red)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .kv{display:flex;flex-direction:column;gap:2px}
 .kv span{font-size:12px;color:var(--muted)}
 .kv b{font-size:14px;font-weight:600}
-.note{font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
-.desc{margin:0;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
-.footbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(14px + var(--safe))}
-.footbar .in{max-width:528px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
-.hint{font-size:12px;color:var(--muted);text-align:center}
-textarea,input[type=datetime-local]{width:100%;border:1px solid var(--input);border-radius:12px;padding:12px;font-size:15px;background:var(--card);color:var(--ink)}
-textarea{resize:none;line-height:1.45}
-label.l{font-size:15px;font-weight:600}
+textarea,input[type=date],input[type=datetime-local],select{width:100%;border:1px solid var(--input);border-radius:12px;padding:12px;font-size:14px;line-height:1.45;background:var(--card);color:var(--ink)}
+textarea{resize:none}
+label.lb{font-size:15px;font-weight:600}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--line2);border-radius:12px;padding:4px}
-.seg button{min-height:40px;border-radius:9px;border:0;background:transparent;font-size:14px;font-weight:600;color:var(--muted)}
+.seg button{height:40px;border-radius:9px;border:0;background:transparent;font-size:14px;font-weight:600;color:var(--muted)}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(23,29,42,.15)}
 .seg button.on.hi{background:var(--red);color:#fff}
-.pchips{display:flex;flex-wrap:wrap;gap:8px}
-.pchip{min-height:44px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;border:1px solid var(--input);background:var(--card)}
-.pchip small{font-size:12px;font-weight:500;color:var(--muted);margin-left:4px}
-.pchip.on{background:var(--chip-on);border-color:var(--chip-on);color:var(--on-chip)}
-.pchip.on small{color:inherit;opacity:.8}
-.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.dgrid button{min-height:44px;border-radius:12px;font-size:14px;font-weight:600;border:1px solid var(--input);background:var(--card)}
-.dgrid button.on{background:var(--chip-on);border-color:var(--chip-on);color:var(--on-chip)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{min-height:44px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;border:1px solid var(--input);background:var(--card);color:var(--ink)}
+.pill small{font-size:12px;font-weight:500;color:var(--muted);margin-left:4px}
+.pill.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.pill.on small{color:var(--navy-muted)}
+.pill:disabled{opacity:.55}
+.dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dg button{height:44px;border-radius:12px;font-size:14px;font-weight:600;border:1px solid var(--input);background:var(--card);color:var(--ink)}
+.dg button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.dash{height:52px;border-radius:12px;border:1.5px dashed #A7A399;background:var(--card);color:var(--navy);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.dash.s{height:44px}
+.info{display:flex;gap:10px;align-items:flex-start;background:var(--tint);border-radius:12px;padding:12px;font-size:13px;line-height:1.45;color:var(--navy)}
+.frow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px 10px 12px}
+.badge{width:40px;height:40px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.pv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pv button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:inherit;min-width:0}
+.pv .th{height:72px;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pv .th img{width:100%;height:100%;object-fit:cover}
+.pv span{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quote{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;line-height:1.45;color:var(--gray);white-space:pre-wrap;word-break:break-word}
+.tl{list-style:none;margin:0;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;gap:14px}
+.tl li{display:flex;gap:12px}
+.tl i{width:10px;height:10px;margin-top:5px;border-radius:50%;flex:none}
+.tl b{font-size:14px;font-weight:600;display:block}
+.datesw{display:flex;align-items:center;justify-content:space-between;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.datesw span{font-size:14px;font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal button{height:34px;border-radius:8px;border:0;font-size:12px;font-weight:600;padding:0}
+.k-g{background:#CDEBD8;color:#14532F}.k-y{background:#E0A800;color:#171D2A}.k-r{background:var(--red);color:#fff}.k-n{background:var(--bg);color:#6A6C77}
+.k-t{outline:2px solid var(--navy);outline-offset:1px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.leg span{display:flex;align-items:center;gap:6px}
+.leg i{width:10px;height:10px;border-radius:3px}
 .shade{position:fixed;inset:0;z-index:20;background:rgba(10,13,20,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet{width:100%;max-width:560px;background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + var(--safe));display:flex;flex-direction:column;gap:12px}
 .sheet h3{margin:0;font-size:17px}
 .opt{min-height:48px;border-radius:12px;border:1px solid var(--input);background:var(--card);font-size:15px;font-weight:600;text-align:left;padding:0 14px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));z-index:30;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:12px 16px;border-radius:12px;font-size:14px;font-weight:500;max-width:calc(100% - 32px);box-shadow:var(--shadow);text-align:center}
+.viewer{position:fixed;inset:0;z-index:30;background:rgba(10,13,20,.94);display:flex;flex-direction:column}
+.viewer .vb{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;color:#fff;font-size:14px}
+.viewer .vb button{color:#fff}
+.viewer .vi{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto;padding:8px}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));z-index:40;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:12px 16px;border-radius:12px;font-size:14px;font-weight:500;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(23,29,42,.2);text-align:center}
 .toast.err{background:var(--red);color:#fff;border-color:var(--red)}
 .center{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
-.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--ink);animation:sp 0.9s linear infinite}
+.spin{width:32px;height:32px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--navy);animation:sp .9s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}}
-.busy{position:fixed;top:0;left:0;right:0;height:3px;z-index:40;background:linear-gradient(90deg,transparent,var(--ink),transparent);background-size:200% 100%;animation:bz 1s linear infinite}
+.busy{position:fixed;top:0;left:0;right:0;height:3px;z-index:41;background:linear-gradient(90deg,transparent,var(--navy),transparent);background-size:200% 100%;animation:bz 1s linear infinite}
 @keyframes bz{from{background-position:200% 0}to{background-position:-200% 0}}
-.tl{display:flex;flex-direction:column;gap:12px}
-.tl div{display:flex;gap:10px}
-.tl i{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none;background:var(--muted)}
+@media (prefers-reduced-motion:reduce){.spin,.busy{animation:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.big-av{width:56px;height:56px;font-size:20px}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<input type="file" id="fpick" class="sr" multiple accept="image/*,.pdf,.xls,.xlsx,.xlsm,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-hidden="true" tabindex="-1">
 <script>
 var LOGO_EMBLEM='data:image/png;base64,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';
 var LOGO_WORD='data:image/png;base64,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';
 
 (function () {
   'use strict';
-  // Apps Script ilova API manzili (Web app /exec). Sinov uchun window.ACCURATECH_API bilan almashtiriladi.
-  var API_URL = window.ACCURATECH_API || 'https://script.google.com/macros/s/AKfycbyCbgLeJEtUHos7eETcYyJklVU88_C3LlnsubXUGShx-MLUmraqNsMrdmd-KiTo4n_DaQ/exec?api=1';
+  var API_URL = window.ACCURATECH_API || 'https://script.google.com/macros/s/AKfycbyCbgLeJEtUHos7eETcYyJklVU88_C3LInsubXUGShx-MLUmraqNsMrdmd-KiTo4n_DaQ/exec';
   var BOT = 'AccuratechTasks_bot';
   var TZ = 5 * 3600000;
+  var MAX_FILE = 10 * 1024 * 1024;
   var tg = window.Telegram && window.Telegram.WebApp;
-  var app = document.getElementById('app');
+  var app = document.getElementById('app'), fpick = document.getElementById('fpick');
   var D = null, loadedAt = 0;
-  var S = { tab: null, stack: [], filter: {}, q: '', form: null, sheet: null, busy: false, toast: null, error: null, fatal: null };
+  var S = { tab: null, stack: [], filter: {}, q: '', form: null, sub: null, sheet: null, busy: false, toast: null, error: null, fatal: null,
+    files: {}, viewer: null, attDay: null, report: {}, repPeriod: 'week', pickFor: null, leaveForm: null };
 
   // ---------- yordamchilar ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -156,8 +193,10 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function hm(ms) { var p = P(ms); return p2(p.h) + ':' + p2(p.mi); }
   function dm(ms) { var p = P(ms); return p2(p.d) + '.' + p2(p.mo); }
-  function full(ms) { var p = P(ms); return p2(p.d) + '.' + p2(p.mo) + '.' + p.y + ' ' + p2(p.h) + ':' + p2(p.mi); }
+  function dmy(ms) { var p = P(ms); return p2(p.d) + '.' + p2(p.mo) + '.' + p.y; }
   function dayNo(ms) { return Math.floor((ms + TZ) / 86400000); }
+  var OY = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+  var HAFTA = ['yakshanba', 'dushanba', 'seshanba', 'chorshanba', 'payshanba', 'juma', 'shanba'];
   function when(ms) {
     if (!ms) return 'muddatsiz';
     var dd = dayNo(ms) - dayNo(now());
@@ -170,7 +209,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (h < 24) return h + ' soat' + (r && h < 6 ? ' ' + r + ' daqiqa' : '');
     return Math.round(h / 24) + ' kun';
   }
-  function rel(ms) { var d = ms - now(); return dur(d) + (d >= 0 ? ' qoldi' : ' o\u2018tdi'); }
+  function first(n) { return String(n || '').trim().split(/\s+/)[0]; }
   function openWork(t) { return t.status === 'Yangi' || t.status === 'Bajarilmoqda'; }
   function isOpen(t) { return openWork(t) || t.status === 'Tekshiruvda'; }
   function overdue(t) { return openWork(t) && t.due && t.due < now(); }
@@ -183,28 +222,43 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     return ['Yangi', 'c-gray', 'var(--gray)'];
   }
   function pct(t) { return t.status === 'Tekshiruvda' || t.status === 'Bajarildi' ? 100 : t.status === 'Bajarilmoqda' ? (t.prog || 0) : 0; }
-  function rank(t) { return t.status === 'Tekshiruvda' ? 0 : overdue(t) ? 1 : t.status === 'Bajarilmoqda' ? 2 : 3; }
+  function rank(t) { return t.status === 'Tekshiruvda' ? 0 : overdue(t) ? 1 : t.status === 'Bajarilmoqda' ? 2 : t.status === 'Yangi' ? 3 : 4; }
   function sortOpen(a, b) { return rank(a) - rank(b) || (a.due || 9e15) - (b.due || 9e15); }
-  function sortClosed(a, b) { return (b.upd || 0) - (a.upd || 0); }
+  function sortAll(a, b) { var oa = isOpen(a) ? 0 : 1, ob = isOpen(b) ? 0 : 1; return oa - ob || (oa ? (b.upd || 0) - (a.upd || 0) : sortOpen(a, b)); }
   function byId(id) { for (var i = 0; i < D.tasks.length; i++) if (D.tasks[i].id === id) return D.tasks[i]; return null; }
   function initial(n) { return esc(String(n || '?').trim().charAt(0).toUpperCase()); }
-  function priCls(p) { return p === 'Yuqori' ? 'color:var(--red)' : p === 'Past' ? 'color:var(--green)' : 'color:var(--muted)'; }
-  function haptic(kind) { try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(kind); } catch (e) {} }
+  function priName(p) { return p === "O'rta" || p === 'O\u2018rta' ? 'O\u2018rtacha' : p || 'O\u2018rtacha'; }
+  function haptic(k) { try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(k); } catch (e) {} }
+  function staffBy(name) { var l = D.staffAll || []; for (var i = 0; i < l.length; i++) if (l[i].name === name) return l[i]; return null; }
+  function staffSid(sid) { var l = D.staffAll || []; for (var i = 0; i < l.length; i++) if (l[i].sid === sid) return l[i]; return null; }
+  function fsize(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function ext(name) { var m = String(name || '').match(/\.([a-z0-9]+)$/i); return m ? m[1].toLowerCase() : ''; }
+  function kindOf(f) { var e = ext(f.name); return f.t === 'photo' || /^(jpe?g|png|webp|heic|gif)$/.test(e) ? 'img' : e === 'pdf' ? 'pdf' : /^xls/.test(e) ? 'xls' : 'doc'; }
+  function badgeCls(f) { var k = kindOf(f); return k === 'img' ? 'c-blue' : k === 'xls' ? 'c-green' : k === 'pdf' ? 'c-red' : 'c-gray'; }
 
   var I = {
     home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
     list: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
     cal: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 15l2 2 4-4"/></svg>',
+    ppl: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.6.7 2.7 2.4 3 5.5"/></svg>',
+    chart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M11 20V5M17 20v-7M3 20h18"/></svg>',
     sun: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     send: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>',
     plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    next: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+    prev: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     ref: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>',
-    search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
-    chat: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/></svg>',
-    ok: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
-    clock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
-    x: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5D5F6B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    clip: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>',
+    x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+    ok: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+    clock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+    img: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2457C5" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>',
+    xls: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1E7B4F" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13l5 5M14 13l-5 5"/></svg>',
+    pdf: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 14h6M9 17h4"/></svg>',
+    doc: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3A4352" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>'
   };
 
   // ---------- server ----------
@@ -214,7 +268,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' })
       .then(function (r) { return r.json(); });
   }
-  function cacheKey() { var u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; return u ? 'acc_boot_' + u.id : null; }
+  function cacheKey() { var u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; return u ? 'acc_boot2_' + u.id : null; }
   function saveCache() { try { var k = cacheKey(); if (k) localStorage.setItem(k, JSON.stringify(D)); } catch (e) {} }
   function loadCache() { try { var k = cacheKey(); var s = k && localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
   function accept(res) {
@@ -226,7 +280,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (!silent) { S.busy = true; render(); }
     call('boot').then(function (res) {
       S.busy = false;
-      if (res && res.ok) { S.error = null; S.fatal = null; accept(res); }
+      if (res && res.ok) { S.error = null; S.fatal = null; accept(res); S.report = {}; if (S.tab === 'report') loadReport(); }
       else if (res && (res.error === 'auth' || res.error === 'noaccess')) { S.fatal = res.msg; D = null; }
       else if (!D) S.error = (res && res.msg) || 'Ma\u2018lumot olinmadi';
       else toast((res && res.msg) || 'Yangilab bo\u2018lmadi', true);
@@ -243,304 +297,477 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     call(action, extra).then(function (res) {
       S.busy = false;
       if (res && res.ok) {
-        accept(res); S.sheet = null;
+        accept(res); S.sheet = null; S.report = {};
         haptic('success');
         if (after) after(res);
         toast(res.msg || 'Bajarildi');
         if (res.handoff && tg) setTimeout(function () { try { tg.close(); } catch (e) {} }, 1300);
-      } else {
-        haptic('error');
-        toast((res && res.msg) || 'Bajarib bo\u2018lmadi', true);
-      }
+        if (S.tab === 'report' && !top()) loadReport();
+      } else { haptic('error'); toast((res && res.msg) || 'Bajarib bo\u2018lmadi', true); }
       render();
     }).catch(function () { S.busy = false; haptic('error'); toast('Internetga ulanib bo\u2018lmadi', true); render(); });
   }
   var toastTimer = null;
   function toast(msg, err) { S.toast = { msg: msg, err: !!err }; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = null; render(); }, err ? 4000 : 2600); }
 
+  function fileKey(id, which, idx) { return id + '|' + which + '|' + idx; }
+  function loadFile(id, which, idx) {
+    var k = fileKey(id, which, idx);
+    if (S.files[k]) return;
+    S.files[k] = { loading: true };
+    call('file', { id: id, which: which, idx: idx }).then(function (r) {
+      S.files[k] = r && r.ok ? { src: 'data:' + r.mime + ';base64,' + r.b64, mime: r.mime } : { err: (r && r.msg) || 'Ochilmadi' };
+      render();
+    }).catch(function () { S.files[k] = { err: 'Internetga ulanib bo\u2018lmadi' }; render(); });
+  }
+  function loadReport() {
+    var p = S.repPeriod;
+    if (S.report[p] && !S.report[p].err) return;
+    S.report[p] = { loading: true };
+    call('report', { period: p }).then(function (r) { S.report[p] = r && r.ok ? r : { err: (r && r.msg) || 'Olinmadi' }; render(); })
+      .catch(function () { S.report[p] = { err: 'Internetga ulanib bo\u2018lmadi' }; render(); });
+  }
+  function loadAttDay(ms) {
+    var date = dmy(ms);
+    S.attDay = { date: date, ms: ms, loading: true };
+    render();
+    call('attday', { date: date }).then(function (r) {
+      if (!S.attDay || S.attDay.date !== date) return;
+      S.attDay = r && r.ok ? { date: date, ms: ms, list: r.list } : { date: date, ms: ms, err: (r && r.msg) || 'Olinmadi' };
+      render();
+    }).catch(function () { S.attDay = { date: date, ms: ms, err: 'Internetga ulanib bo\u2018lmadi' }; render(); });
+  }
+
   // ---------- tuzilma ----------
   function tabs() {
     var r = D && D.me.role;
-    if (r === 'rahbar') return [['home', 'Bosh sahifa', I.home], ['tasks', 'Vazifalar', I.list], ['att', 'Davomat', I.cal]];
-    if (r === 'ib') return [['today', 'Bugun', I.sun], ['my', 'Vazifalarim', I.list], ['given', 'Bergan', I.send]];
-    return [['today', 'Bugun', I.sun], ['my', 'Vazifalarim', I.list]];
+    if (r === 'rahbar') return [['home', 'Bosh sahifa', I.home], ['tasks', 'Vazifalar', I.list], ['att', 'Davomat', I.cal], ['staff', 'Hodimlar', I.ppl], ['report', 'Hisobot', I.chart]];
+    if (r === 'ib') return [['today', 'Bugun', I.sun], ['my', 'Vazifalarim', I.list], ['given', 'Bergan', I.send], ['res', 'Natijalarim', I.chart]];
+    return [['today', 'Bugun', I.sun], ['my', 'Vazifalarim', I.list], ['res', 'Natijalarim', I.chart]];
   }
   function top() { return S.stack[S.stack.length - 1] || null; }
   function push(v) { S.stack.push(v); render(); window.scrollTo(0, 0); }
   function back() {
+    if (S.viewer) { S.viewer = null; render(); return; }
     if (S.sheet) { S.sheet = null; render(); return; }
-    if (S.stack.length) { S.stack.pop(); render(); return; }
+    if (S.stack.length) { S.stack.pop(); render(); }
   }
 
-  // ---------- bo'laklar ----------
-  function chip(t) { var s = st(t); return '<span class="chip ' + s[1] + '">' + s[0] + '</span>'; }
-  function progBar(t) {
-    var p = pct(t), s = st(t);
-    return '<div class="prog"><div class="tr"><i style="width:' + p + '%;background:' + s[2] + '"></i></div><b>' + p + '%</b></div>';
-  }
-  function taskCard(t, opts) {
-    opts = opts || {};
-    var who = opts.showEmp ? esc(t.emp) : (t.by ? 'Bergan: ' + esc(t.by) : (D.me.role === 'rahbar' ? esc(t.emp) : ''));
-    var dueTxt = t.due ? when(t.due) : 'muddatsiz';
-    if (isOpen(t) && t.due && openWork(t)) dueTxt += ' \u00b7 ' + rel(t.due);
-    var h = '<button class="card' + (overdue(t) ? ' warn' : '') + '" data-act="open" data-id="' + esc(t.id) + '">' +
-      '<div class="between">' + chip(t) + '<span class="xs muted">' + esc(t.id) + (t.pri === 'Yuqori' ? ' \u00b7 <b style="color:var(--red)">Yuqori</b>' : '') + '</span></div>' +
-      '<div class="ttl clamp">' + esc(t.text) + '</div>' +
-      '<div class="between small muted"><span>' + who + '</span><span style="' + (overdue(t) ? 'color:var(--red);font-weight:600' : '') + '">' + esc(dueTxt) + '</span></div>' +
-      (isOpen(t) ? progBar(t) : '') + '</button>';
-    if (opts.actions) h = '<div class="card' + (overdue(t) ? ' warn' : '') + '" style="gap:10px">' + h.replace(/^<button class="card[^"]*"/, '<button class="card" style="border:0;padding:0;background:transparent"') + opts.actions + '</div>';
-    return h;
-  }
-  function section(title, n, body, link) {
-    return '<section class="sec"><div class="sec-h"><h2>' + title + '</h2>' + (link || (n ? '<span class="count">' + n + '</span>' : '')) + '</div>' + body + '</section>';
-  }
-  function brand() {
-    return '<div class="brand"><img class="em" src="' + LOGO_EMBLEM + '" alt=""><div class="wm"><img class="wd" src="' + LOGO_WORD + '" alt="AccuraTech"><span>Ish markazi</span></div></div>';
-  }
+  // ---------- umumiy bo'laklar ----------
+  function chip(t, extraStyle) { var s = st(t); return '<span class="chip ' + s[1] + '"' + (extraStyle ? ' style="' + extraStyle + '"' : '') + '>' + s[0] + '</span>'; }
+  function bar(p, color, h) { return '<div class="pb"><div class="tr"' + (h ? ' style="height:' + h + 'px;border-radius:' + (h / 2) + 'px"' : '') + '><i style="width:' + p + '%;background:' + color + (h ? ';height:' + h + 'px' : '') + '"></i></div><b>' + p + '%</b></div>'; }
+  function brand() { return '<div class="brand"><img class="em" src="' + LOGO_EMBLEM + '" alt=""><div class="wm"><img class="wd" src="' + LOGO_WORD + '" alt="AccuraTech"><span>Ish markazi</span></div></div>'; }
   function header(title, sub) {
-    return '<header class="hdr"><div class="row">' + brand() + '<button class="icon-btn" data-act="reload" aria-label="Yangilash">' + I.ref + '</button></div>' +
-      '<h1>' + title + '</h1><div class="sub">' + sub + '</div></header>';
+    return '<header class="hdr"><div class="row">' + brand() + '<button class="ref" data-act="reload" aria-label="Yangilash">' + I.ref + '</button></div><h1>' + title + '</h1><div class="sub">' + sub + '</div></header>';
   }
-  function topbar(title, right, extra) {
-    return '<div class="topbar"><div class="t"><h1>' + title + '</h1>' + (right || '') + '</div>' + (extra || '') + '</div>';
-  }
-  function filterChips(scope, defs, cur) {
-    return '<div class="chips" role="tablist">' + defs.map(function (d) {
-      return '<button class="fchip' + (cur === d[0] ? ' on' : '') + '" data-act="filter" data-scope="' + scope + '" data-v="' + d[0] + '" aria-pressed="' + (cur === d[0]) + '">' + d[1] + ' <span style="opacity:.75">' + d[2] + '</span></button>';
-    }).join('') + '</div>';
-  }
-  function emptyBox(txt) { return '<div class="card empty">' + txt + '</div>'; }
-  function greet() { var h = P(now()).h; return h < 11 ? 'Xayrli tong' : h < 17 ? 'Xayrli kun' : 'Xayrli kech'; }
-  function todayLine() { var p = P(now()); var oy = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'][p.mo - 1]; return esc(D.weekday) + ', ' + p.d + '-' + oy; }
+  function wtop(title, right, extra) { return '<div class="wtop"><div class="t"><h1>' + title + '</h1>' + (right || '') + '</div>' + (extra || '') + '</div>'; }
+  function backBar(title, right) { return '<div class="bar"><button class="ib" data-act="back" aria-label="Orqaga">' + I.back + '</button><h1>' + title + '</h1>' + (right || '') + '</div>'; }
+  function emptyCard(t) { return '<div class="card empty">' + t + '</div>'; }
+  function sect(title, right, body) { return '<section class="sec"><div class="sh"><h2>' + title + '</h2>' + (right || '') + '</div>' + body + '</section>'; }
+  function cnt(n) { return n ? '<span class="cnt">' + n + '</span>' : ''; }
+  function dateLine() { var p = P(now()); return esc(D.weekday) + ', ' + p.d + '-' + OY[p.mo - 1]; }
+  function refBtn() { return '<button class="ib" data-act="reload" aria-label="Yangilash" style="margin:-8px -10px -8px 0">' + I.ref + '</button>'; }
+  function spinCard() { return '<div class="card empty"><div class="spin" style="margin:0 auto"></div></div>'; }
 
-  // ---------- rahbar: bosh sahifa ----------
-  function attCounts() {
-    var c = { came: 0, late: 0, absent: 0, wait: 0, off: 0 };
-    (D.attToday || []).forEach(function (a) {
+  function taskCard(t, who) {
+    var s = st(t), od = overdue(t);
+    return '<button class="card' + (od ? ' od' : '') + '" data-act="open" data-id="' + esc(t.id) + '">' +
+      '<div class="btw">' + chip(t) + '<span class="id">' + esc(t.id) + '</span></div>' +
+      '<div class="ttl clamp">' + esc(t.text) + '</div>' +
+      '<div class="btw meta"><span>' + esc(who || '') + '</span><span' + (od ? ' style="color:var(--red);font-weight:600"' : '') + '>' + esc(t.due ? when(t.due) : 'muddatsiz') + '</span></div>' +
+      (t.status !== 'Bekor qilindi' ? bar(pct(t), s[2]) : '') + '</button>';
+  }
+  function whoLine(t) { return D.me.role === 'rahbar' || (t.canReview && !t.mine) ? first(t.emp) : (t.by ? 'Bergan: ' + first(t.by) : ''); }
+  function reviewCard(t) {
+    var nf = t.proof ? t.proof.length : 0;
+    return '<div class="card"><button class="card" style="border:0;padding:0;gap:8px" data-act="open" data-id="' + esc(t.id) + '">' +
+      '<div class="row">' + chip(t) + '<span class="id">' + esc(t.id) + '</span></div>' +
+      '<div class="ttl">' + esc(t.text) + '</div>' +
+      '<div class="meta">' + esc(first(t.emp)) + (nf ? ' \u00b7 ' + nf + ' ta fayl' : '') + (t.done ? ' \u00b7 ' + esc(hm(t.done)) + ' da topshirdi' : '') + '</div></button>' +
+      '<div class="btns" style="margin-top:4px"><button class="btn" data-act="retAsk" data-id="' + esc(t.id) + '">Qaytarish</button><button class="btn p" data-act="accept" data-id="' + esc(t.id) + '">Qabul qilish</button></div></div>';
+  }
+  function fileRow(f, delAct, idx) {
+    return '<div class="frow"><div class="badge ' + badgeCls(f) + '">' + esc((ext(f.name) || 'FAYL').toUpperCase().slice(0, 4)) + '</div><div class="grow"><div class="nm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(f.name) + '</div><div class="xs">' + fsize(f.size) + '</div></div>' +
+      '<button class="ib" data-act="' + delAct + '"' + (idx != null ? ' data-idx="' + idx + '"' : '') + ' aria-label="Faylni olib tashlash" style="color:var(--muted)">' + I.x + '</button></div>';
+  }
+
+  // ---------- RAHBAR: bosh sahifa ----------
+  function attCounts(list) {
+    var c = { came: 0, late: 0, absent: 0, wait: 0 };
+    (list || []).forEach(function (a) {
       if (a.status === 'Keldi') { if (a.late > 0) c.late++; else c.came++; }
       else if (a.status === 'Kechikmoqda') c.late++;
       else if (a.status === 'Kelmadi') c.absent++;
-      else if (a.status === 'Dam olish' || a.status === 'Ta\u2018tilda' || a.status === "Ta'tilda") c.off++;
-      else c.wait++;
+      else if (a.status === 'Javob bermadi' || a.status === 'Kutilmoqda' || a.status === "Ma'lumot yo'q") c.wait++;
     });
     return c;
   }
-  function tiles(c) {
-    return '<div class="tiles">' +
-      '<div class="tile c-green"><b>' + c.came + '</b><span>Keldi</span></div>' +
-      '<div class="tile c-amber"><b>' + c.late + '</b><span>Kechikdi</span></div>' +
-      '<div class="tile c-red"><b>' + c.absent + '</b><span>Kelmadi</span></div>' +
-      '<div class="tile c-gray"><b>' + c.wait + '</b><span>Javobsiz</span></div></div>';
-  }
-  function reviewActions(t) {
-    return '<div class="btns"><button class="btn" data-act="retAsk" data-id="' + esc(t.id) + '">Qaytarish</button>' +
-      '<button class="btn pri" data-act="accept" data-id="' + esc(t.id) + '">Qabul qilish</button></div>';
-  }
-  function homeView() {
-    var c = attCounts(), work = (D.attToday || []).some(function (a) { return a.status !== 'Dam olish'; });
-    var lateLine = (D.attToday || []).filter(function (a) { return a.status === 'Kechikmoqda' || (a.status === 'Keldi' && a.late > 0); })
-      .map(function (a) { return esc(a.name.split(' ')[0]) + (a.status === 'Keldi' ? ' ' + esc(a.arr) + ' da keldi (' + a.late + ' daq)' : ' kechikmoqda'); }).join(', ');
-    var attCard = '<section class="card big"><div class="sec-h"><h2>Bugungi davomat</h2><button class="icon-btn small" style="width:auto;padding:0 4px;font-weight:600;color:var(--ink)" data-act="tab" data-tab="att">Batafsil</button></div>' +
-      (work ? tiles(c) + (lateLine ? '<div class="small muted">' + lateLine + '</div>' : '') : '<div class="small muted">Bugun ish kuni emas.</div>') + leaveLine() + '</section>';
-    var rev = D.tasks.filter(function (t) { return t.status === 'Tekshiruvda' && t.canReview && !t.by; }).sort(sortOpen);
-    var ext = D.tasks.filter(function (t) { return t.extPending && openWork(t); });
-    var pend = D.pending || [];
-    var waiting = rev.map(function (t) { return taskCard(t, { showEmp: true, actions: reviewActions(t) }); }).join('') +
-      ext.map(function (t) {
-        return '<div class="card" style="gap:10px"><div class="between"><span class="chip c-blue">Uzaytirish so\u2018rovi</span><span class="xs muted">' + esc(t.id) + '</span></div>' +
-          '<button class="card" style="border:0;padding:0;background:transparent" data-act="open" data-id="' + esc(t.id) + '"><div class="ttl clamp">' + esc(t.text) + '</div>' +
-          '<div class="small muted">' + esc(t.emp) + ' so\u2018raydi: ' + (t.extUntil ? esc(full(t.extUntil)) : '\u2014') + ' gacha</div>' +
-          '<div class="small">' + esc(extReason(t)) + '</div></button>' +
-          '<div class="btns"><button class="btn danger" data-act="ext" data-id="' + esc(t.id) + '" data-v="reject">Rad etish</button><button class="btn pri" data-act="ext" data-id="' + esc(t.id) + '" data-v="approve">Ruxsat berish</button></div></div>';
-      }).join('') +
-      pend.map(function (s) {
-        return '<div class="card" style="gap:10px"><span class="chip c-gray" style="align-self:flex-start">Yangi hodim</span><div class="ttl">' + esc(s.name) + ' \u00b7 ' + esc(s.pos || '\u2014') + '</div>' +
-          '<div class="small muted">' + (s.reg ? esc(when(s.reg)) + ' da ro\u2018yxatdan o\u2018tdi' : '') + (s.phone ? ' \u00b7 ' + esc(s.phone) : '') + '</div>' +
-          '<div class="btns"><button class="btn danger" data-act="staff" data-sid="' + esc(s.sid) + '" data-v="reject">Rad etish</button><button class="btn pri" data-act="staff" data-sid="' + esc(s.sid) + '" data-v="approve">Tasdiqlash</button></div></div>';
-      }).join('');
-    var nWait = rev.length + ext.length + pend.length;
-    var od = D.tasks.filter(overdue).sort(sortOpen);
-    var mine = D.mine || [];
-    return header('Assalomu alaykum, Boss', todayLine()) + '<main class="main lift">' + attCard +
-      section('Sizni kutyapti', nWait, nWait ? waiting : emptyBox('Hozircha sizni kutayotgan narsa yo\u2018q \u2713')) +
-      (od.length ? section('Kechikkan vazifalar', od.length, od.map(function (t) { return taskCard(t, { showEmp: true }); }).join('')) : '') +
-      section('Mening ishlarim', mine.length, mine.length ? '<div class="list">' + mine.map(function (m) {
-        return '<button class="check" data-act="mine" data-id="' + esc(m.id) + '"><span class="box" aria-hidden="true"></span><span class="grow">' + esc(m.text) + '</span><span class="xs" style="' + (m.due && m.due < now() ? 'color:var(--red)' : 'color:var(--muted)') + '">' + (m.due ? esc(when(m.due)) : 'muddatsiz') + '</span><span class="sr">yakunlandi deb belgilash</span></button>';
-      }).join('') + '</div>' : emptyBox('Yakunlanmagan ishingiz yo\u2018q. Botda \u00abMening ishlarim\u00bb orqali qo\u2018shasiz.')) +
-      '</main>';
-  }
   function onLeave(a) { return a.status === "Ta'tilda"; }
-  function leaveLine() {
-    var l = (D.attToday || []).filter(onLeave);
-    return l.length ? '<div class="small" style="color:var(--blue)">\ud83c\udfd6 Ta\u2018tilda: ' + l.map(function (a) { return esc(a.name.split(' ')[0]) + ' (' + esc(a.reason.split(' \u00b7 ')[0]) + ')'; }).join(', ') + '</div>' : '';
-  }
-  function extReason(t) { var m = String(t.ext || '').match(/\d{2}:\d{2}:\s*(.*)$/); return m ? '\u00ab' + m[1] + '\u00bb' : ''; }
+  function homeView() {
+    var list = D.attToday || [], c = attCounts(list), work = list.some(function (a) { return a.status !== 'Dam olish' && !onLeave(a); });
+    var lines = [];
+    list.forEach(function (a) {
+      if (a.status === 'Keldi' && a.late > 0) lines.push(esc(first(a.name)) + ' ' + esc(a.arr) + ' da keldi \u2014 ' + a.late + ' daqiqa kechikish');
+      else if (a.status === 'Kechikmoqda') lines.push(esc(first(a.name)) + ' kechikmoqda' + (a.reason ? ': \u00ab' + esc(a.reason) + '\u00bb' : ''));
+      else if (a.status === 'Kelmadi') lines.push(esc(first(a.name)) + ' kelmaydi' + (a.reason ? ': \u00ab' + esc(a.reason) + '\u00bb' : ''));
+      else if (a.status === 'Javob bermadi') lines.push(esc(first(a.name)) + ' javob bermadi');
+      else if (onLeave(a)) lines.push('\ud83c\udfd6 ' + esc(first(a.name)) + ' ta\u2018tilda (' + esc(a.reason.split(' \u00b7 ')[0]) + ')');
+    });
+    if (work && c.wait && !lines.some(function (l) { return /javob bermadi/.test(l); })) lines.push(c.wait + ' ta hodimdan javob kutilmoqda');
+    var att = '<section class="card big"><div class="sh"><h2>Bugungi davomat</h2><button class="lnk" data-act="tab" data-tab="att">Batafsil</button></div>' +
+      (work ? '<div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
+        '<div class="tile c-green"><b>' + c.came + '</b><span>keldi</span></div>' +
+        '<div class="tile c-amber"><b>' + c.late + '</b><span>kechikdi</span></div>' +
+        '<div class="tile c-gray"><b>' + c.absent + '</b><span>kelmadi</span></div></div>' : '<div class="meta">Bugun ish kuni emas.</div>') +
+      (lines.length ? '<div class="meta">' + lines.join('<br>') + '</div>' : '') + '</section>';
 
-  // ---------- vazifalar ro'yxati (rahbar / bergan) ----------
-  function taskListView(scope, title, list, showEmp, withSearch) {
-    var cur = S.filter[scope] || 'open';
-    var open = list.filter(isOpen), defs = [
-      ['open', 'Ochiq', open.length],
-      ['work', 'Jarayonda', list.filter(function (t) { return t.status === 'Bajarilmoqda' && !overdue(t); }).length],
-      ['rev', 'Tekshiruvda', list.filter(function (t) { return t.status === 'Tekshiruvda'; }).length],
-      ['od', 'Kechikkan', list.filter(overdue).length],
-      ['closed', 'Yopilgan', list.filter(function (t) { return !isOpen(t); }).length]
-    ];
-    var f = {
-      open: isOpen, work: function (t) { return t.status === 'Bajarilmoqda' && !overdue(t); }, rev: function (t) { return t.status === 'Tekshiruvda'; },
-      od: overdue, closed: function (t) { return !isOpen(t); }
-    }[cur] || isOpen;
+    var rev = D.tasks.filter(function (t) { return t.status === 'Tekshiruvda' && t.canReview && !t.by; }).sort(sortOpen);
+    var ext2 = D.tasks.filter(function (t) { return t.extPending && openWork(t); });
+    var pend = D.pending || [];
+    var cards = rev.map(reviewCard).concat(ext2.map(function (t) {
+      return '<div class="card"><button class="card" style="border:0;padding:0;gap:8px" data-act="open" data-id="' + esc(t.id) + '">' +
+        '<div class="row"><span class="chip c-blue">Uzaytirish so\u2018rovi</span><span class="id">' + esc(t.id) + '</span></div>' +
+        '<div class="ttl">' + esc(t.text) + '</div>' +
+        '<div class="meta">' + esc(first(t.emp)) + ' so\u2018raydi: ' + (t.extUntil ? esc(dm(t.extUntil)) + ' soat ' + esc(hm(t.extUntil)) + ' gacha' : '\u2014') + '</div></button>' +
+        '<div class="btns" style="margin-top:4px"><button class="btn d" data-act="ext" data-v="reject" data-id="' + esc(t.id) + '">Rad etish</button><button class="btn p" data-act="ext" data-v="approve" data-id="' + esc(t.id) + '">Ruxsat berish</button></div></div>';
+    })).concat(pend.map(function (s) {
+      var reg = s.reg ? when(s.reg) : '';
+      return '<div class="card"><div class="row"><span class="chip c-gray">Yangi hodim</span></div>' +
+        '<div class="ttl">' + esc(s.name) + (s.pos ? ' \u00b7 ' + esc(s.pos) : '') + '</div>' +
+        (reg ? '<div class="meta">' + esc(reg.charAt(0).toUpperCase() + reg.slice(1)) + ' da ro\u2018yxatdan o\u2018tdi</div>' : '') +
+        '<div class="btns" style="margin-top:4px"><button class="btn d" data-act="staffDo" data-v="reject" data-sid="' + esc(s.sid) + '">Rad etish</button><button class="btn p" data-act="staffDo" data-v="approve" data-sid="' + esc(s.sid) + '">Tasdiqlash</button></div></div>';
+    }));
+    var od = D.tasks.filter(overdue).sort(sortOpen);
+    var odHtml = od.map(function (t) {
+      var late = now() - t.due, lbl = late < 86400000 ? dur(late) + ' kechikdi' : Math.round(late / 86400000) + ' kun kechikdi';
+      return '<button class="card od" data-act="open" data-id="' + esc(t.id) + '" style="gap:6px"><div class="btw"><span class="chip c-red">' + esc(lbl) + '</span><span class="id">' + esc(t.id) + '</span></div>' +
+        '<div class="ttl">' + esc(t.text) + '</div><div class="meta">' + esc(first(t.emp)) + ' \u00b7 muddat ' + esc(dm(t.due) + ' ' + hm(t.due)) + '</div>' + bar(pct(t), 'var(--red)').replace('<b>', '<b style="color:var(--red)">') + '</button>';
+    }).join('');
+    var mine = D.mine || [];
+    var mineHtml = mine.length ? '<div class="list" style="padding:4px 0">' + mine.map(function (m) {
+      var soon = m.due && m.due - now() < 86400000;
+      return '<button class="chk" data-act="mine" data-id="' + esc(m.id) + '"><span class="box" aria-hidden="true"></span><span class="grow">' + esc(m.text) + '</span><span class="xs" style="color:' + (m.due && m.due < now() ? 'var(--red)' : soon ? 'var(--amber)' : 'var(--muted)') + '">' + esc(m.due ? when(m.due) : 'muddatsiz') + '</span><span class="sr">bajarildi deb belgilash</span></button>';
+    }).join('') + '</div>' : emptyCard('Ochiq ishingiz yo\u2018q');
+    return header('Assalomu alaykum, Boss', dateLine()) + '<main class="main lift">' + att +
+      sect('Sizni kutyapti', cnt(cards.length), cards.length ? cards.join('') : emptyCard('Hozircha sizni kutayotgan narsa yo\u2018q \u2713')) +
+      (od.length ? sect('Kechikkan vazifalar', '', odHtml) : '') +
+      sect('Mening ishlarim', '', mineHtml) + '</main>';
+  }
+
+  // ---------- vazifalar ro'yxati ----------
+  function tasksView(scope, title, list, withSearch) {
+    var cur = S.filter[scope] || 'all';
+    var F = {
+      all: function () { return true; },
+      work: function (t) { return t.status === 'Bajarilmoqda' && !overdue(t); },
+      rev: function (t) { return t.status === 'Tekshiruvda'; },
+      od: overdue,
+      done: function (t) { return t.status === 'Bajarildi'; }
+    };
+    var defs = [['all', 'Hammasi'], ['work', 'Jarayonda'], ['rev', 'Tekshiruvda'], ['od', 'Kechikkan'], ['done', 'Bajarilgan']];
     var q = S.q.trim().toLowerCase();
-    var shown = list.filter(f).filter(function (t) { return !q || (t.text + ' ' + t.emp + ' ' + t.id).toLowerCase().indexOf(q) >= 0; });
-    shown.sort(cur === 'closed' ? sortClosed : sortOpen);
+    var shown = list.filter(F[cur] || F.all).filter(function (t) { return !q || (t.text + ' ' + t.emp + ' ' + t.id).toLowerCase().indexOf(q) >= 0; }).sort(sortAll);
+    var chips = '<div class="chips">' + defs.map(function (d) {
+      return '<button class="fc' + (cur === d[0] ? ' on' : '') + '" data-act="filter" data-scope="' + scope + '" data-v="' + d[0] + '" aria-pressed="' + (cur === d[0]) + '">' + d[1] + ' <span>' + list.filter(F[d[0]]).length + '</span></button>';
+    }).join('') + '</div>';
     var search = withSearch ? '<label class="search">' + I.search + '<input type="search" data-in="q" placeholder="Vazifa yoki hodim nomi" aria-label="Qidirish" value="' + esc(S.q) + '"></label>' : '';
-    return topbar(title, '<span class="small muted">' + open.length + ' ta ochiq</span>', search + filterChips(scope, defs, cur)) +
-      '<main class="main flat">' + (shown.length ? shown.map(function (t) { return taskCard(t, { showEmp: showEmp }); }).join('') :
-        emptyBox(cur === 'closed' ? 'Oxirgi 14 kunda yopilgan vazifa yo\u2018q.' : 'Bu bo\u2018limda vazifa yo\u2018q.')) + '</main>';
+    return wtop(title, '<span class="meta">' + list.filter(isOpen).length + ' ta ochiq</span>', search + chips) +
+      '<main class="main flat">' + (shown.length ? shown.map(function (t) { return taskCard(t, whoLine(t)); }).join('') : emptyCard(q ? 'Topilmadi' : 'Bu bo\u2018limda vazifa yo\u2018q')) + '</main>';
   }
 
-  // ---------- rahbar: davomat ----------
+  // ---------- RAHBAR: davomat ----------
   function attView() {
-    var list = D.attToday || [], c = attCounts();
-    var chipOf = { 'Keldi': 'c-green', 'Kechikmoqda': 'c-amber', 'Kelmadi': 'c-red', 'Javob bermadi': 'c-gray', 'Kutilmoqda': 'c-gray', 'Dam olish': 'c-gray', "Ta'tilda": 'c-blue' };
-    var rows = list.map(function (a) {
+    var today = now(), selMs = S.attDay ? S.attDay.ms : today, isToday = dayNo(selMs) === dayNo(today);
+    var list = isToday ? (D.attToday || []) : (S.attDay && S.attDay.list) || [];
+    var p = P(selMs), label = (isToday ? 'Bugun \u00b7 ' : '') + p.d + '-' + OY[p.mo - 1] + ', ' + HAFTA[p.wd];
+    var c = attCounts(list);
+    var chipOf = { 'Keldi': 'c-green', 'Kechikmoqda': 'c-amber', 'Kelmadi': 'c-red', "Ta'tilda": 'c-blue' };
+    var rows;
+    if (!isToday && S.attDay && S.attDay.loading) rows = spinCard();
+    else if (!isToday && S.attDay && S.attDay.err) rows = emptyCard(esc(S.attDay.err));
+    else rows = list.length ? '<div class="list">' + list.map(function (a) {
       var det = esc(a.pos || '');
-      if (a.status === 'Keldi') det += ' \u00b7 ' + esc(a.arr) + ' da keldi' + (a.late > 0 ? ' (' + a.late + ' daq kechikish)' : '');
+      if (a.status === 'Keldi') det += ' \u00b7 ' + esc(a.arr) + ' da keldi' + (a.late > 0 ? ' (' + a.late + ' daq)' : '');
       else if (onLeave(a)) det += ' \u00b7 ' + esc(a.reason);
       else if (a.reason) det += ' \u00b7 \u00ab' + esc(a.reason) + '\u00bb';
-      else if (a.status === 'Kutilmoqda' && a.start) det += ' \u00b7 ish ' + esc(a.start) + ' da';
-      var label = a.status === 'Keldi' && a.late > 0 ? 'Kechikdi' : a.status === 'Javob bermadi' ? 'Javobsiz' : a.status;
+      else if (a.status === 'Kutilmoqda' && a.start) det += ' \u00b7 ' + esc(a.start) + ' da so\u2018raldi';
+      var lbl = a.status === 'Keldi' && a.late > 0 ? 'Kechikdi' : a.status === 'Javob bermadi' ? 'Javobsiz' : a.status === "Ta'tilda" ? 'Ta\u2018tilda' : a.status === "Ma'lumot yo'q" ? 'Yo\u2018q' : a.status;
       var cls = a.status === 'Keldi' && a.late > 0 ? 'c-amber' : chipOf[a.status] || 'c-gray';
-      return '<div class="li"><div class="av">' + initial(a.name) + '</div><div class="grow"><div style="font-weight:600;font-size:14px">' + esc(a.name) + '</div><div class="xs muted">' + det + '</div></div><span class="chip ' + cls + '">' + esc(label) + '</span></div>';
-    }).join('');
-    return topbar('Davomat', '<button class="icon-btn" data-act="reload" aria-label="Yangilash">' + I.ref + '</button>', '<div class="small muted">Bugun \u00b7 ' + esc(D.today) + ', ' + esc(D.weekday).toLowerCase() + '</div>') +
-      '<main class="main flat">' + tiles(c) + section('Hodimlar', 0, list.length ? '<div class="list">' + rows + '</div>' : emptyBox('Faol hodim yo\u2018q.')) +
-      '<div class="xs muted" style="text-align:center">Oy bo\u2018yicha kalendar keyingi bosqichda qo\u2018shiladi.</div></main>';
+      return '<div class="li"><div class="av">' + initial(a.name) + '</div><div class="grow"><div class="nm">' + esc(a.name) + '</div><div class="xs">' + det + '</div></div><span class="chip ' + cls + '" style="padding:3px 10px">' + esc(lbl) + '</span></div>';
+    }).join('') + '</div>' : emptyCard('Faol hodim yo\u2018q');
+    var m = D.attMonth, cal = '';
+    if (m) {
+      var mo = P(today).mo;
+      cal = '<section class="card" style="gap:12px"><div class="sh"><h2>' + esc(m.title) + ': o\u2018z vaqtida kelish</h2><span style="font-size:13px;font-weight:600;color:var(--green)">' + (m.pct == null ? '\u2014' : m.pct + '%') + '</span></div>' +
+        '<div class="cal">' + m.days.map(function (d) {
+          var fut = d.d > m.today, cls = d.s === 'g' ? 'k-g' : d.s === 'y' ? 'k-y' : d.s === 'r' ? 'k-r' : 'k-n';
+          return '<button class="' + cls + (dmy(selMs) === d.date ? ' k-t' : '') + '"' + (fut ? ' disabled style="opacity:.55"' : ' data-act="calDay" data-date="' + d.date + '"') + ' aria-label="' + d.d + '-' + OY[mo - 1] + '">' + d.d + '</button>';
+        }).join('') + '</div>' +
+        '<div class="leg"><span><i style="background:#CDEBD8;border:1px solid var(--green)"></i>Hammasi vaqtida</span><span><i style="background:#E0A800"></i>Kechikish bor</span><span><i style="background:var(--red)"></i>Kelmagan bor</span></div></section>';
+    }
+    return wtop('Davomat', refBtn(), '<div class="datesw"><button class="ib" data-act="attPrev" aria-label="Oldingi kun">' + I.prev + '</button><span>' + esc(label) + '</span>' +
+      '<button class="ib" data-act="attNext" aria-label="Keyingi kun"' + (isToday ? ' disabled style="color:#A7A399"' : '') + '>' + I.next + '</button></div>') +
+      '<main class="main gap16">' +
+      '<div class="tiles t4" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="tile c-green"><b>' + c.came + '</b><span>Keldi</span></div><div class="tile c-amber"><b>' + c.late + '</b><span>Kechikdi</span></div>' +
+      '<div class="tile c-red"><b>' + c.absent + '</b><span>Kelmadi</span></div><div class="tile c-gray"><b>' + c.wait + '</b><span>Javobsiz</span></div></div>' +
+      sect('Hodimlar', '', rows) + cal + '</main>';
   }
 
-  // ---------- hodim / Ish boshqaruvchi: bugun ----------
-  function attBlock() {
-    var sh = D.me.shift, a = D.att;
-    var lv = D.me.leave;
-    if (lv) return '<section class="card big"><div style="display:flex;align-items:center;gap:12px"><div class="av c-blue" style="width:44px;height:44px;font-size:20px" aria-hidden="true">\ud83c\udfd6</div>' +
-      '<div class="grow"><div style="font-weight:600">Siz ta\u2018tildasiz</div><div class="small muted">' + esc(lv.from === lv.to ? lv.from : lv.from + ' \u2013 ' + lv.to) + ' \u00b7 ' + esc(lv.type) + '</div></div></div>' +
-      '<div class="small muted">Bu kunlarda davomat so\u2018ralmaydi va yangi vazifa berilmaydi. Yaxshi dam oling!</div></section>';
-    var nl = D.me.nextLeave ? '<div class="small" style="color:var(--blue)">\ud83c\udfd6 Keyingi ta\u2018tilingiz: ' + esc(D.me.nextLeave.from === D.me.nextLeave.to ? D.me.nextLeave.from : D.me.nextLeave.from + ' \u2013 ' + D.me.nextLeave.to) + '</div>' : '';
-    if (!sh) return '<section class="card big"><div class="ttl">Bugun dam olish kuningiz</div><div class="small muted">Davomat so\u2018ralmaydi.</div>' + nl + '</section>';
-    var ask = '<div class="btns" style="flex-direction:column"><button class="btn pri lg" data-act="attCame">Ha, keldim</button>' +
-      '<div class="btns"><button class="btn" data-act="attLate">Kechikyapman</button><button class="btn danger" data-act="attAbs">Bugun ishga borolmayman</button></div></div>';
-    if (!a || a.status === 'So\u2018raldi' || a.status === "So'raldi") return '<section class="card big"><h2 class="ttl" style="margin:0;font-size:16px">Bugun ishga keldingizmi?</h2>' + ask + nl + '</section>';
-    var line, cls = 'c-green', again = '', ic = I.ok;
-    if (a.status === 'Keldi') line = 'Keldingiz \u00b7 ' + esc(a.arr) + (a.late > 0 ? ' \u2014 ' + a.late + ' daqiqa kechikish' : ' \u2014 o\u2018z vaqtida'), cls = a.late > 0 ? 'c-amber' : 'c-green';
-    else if (a.status === 'Kechikmoqda') { line = 'Kechikishingiz yozildi: \u00ab' + esc(a.reason) + '\u00bb'; cls = 'c-amber'; ic = I.clock; again = '<button class="btn pri" data-act="attCame">Yetib keldim</button>'; }
-    else if (a.status === 'Kelmadi') { line = 'Bugun kelmasligingiz yozildi: \u00ab' + esc(a.reason) + '\u00bb'; cls = 'c-red'; ic = I.x; }
-    else { line = 'Davomatga javob bermadingiz'; cls = 'c-gray'; again = ask; ic = I.clock; }
-    return '<section class="card big"><div style="display:flex;align-items:center;gap:12px"><div class="av ' + cls + '" style="width:44px;height:44px">' + ic + '</div>' +
-      '<div class="grow"><div style="font-weight:600">' + line + '</div><div class="small muted">Rahbarga yuborildi</div></div></div>' + again + nl + '</section>';
+  // ---------- RAHBAR: hodimlar ----------
+  function staffView() {
+    var all = D.staffAll || [], act = all.filter(function (s) { return s.status === 'Faol'; }), pend = all.filter(function (s) { return s.status === 'Kutilmoqda'; });
+    var off = all.filter(function (s) { return s.status !== 'Faol' && s.status !== 'Kutilmoqda'; });
+    function row(s) {
+      var x = s.stats || {}, tag = s.leave ? '<span class="chip c-blue">Ta\u2018tilda</span>' : x.od ? '<span class="chip c-red">' + x.od + ' kechikkan</span>' : '';
+      return '<button class="li" data-act="staffOpen" data-sid="' + esc(s.sid) + '"><div class="av">' + initial(s.name) + '</div><div class="grow"><div class="nm">' + esc(s.name) + '</div>' +
+        '<div class="xs">' + esc(s.pos || '\u2014') + ' \u00b7 ochiq ' + (x.open || 0) + (x.rev ? ' \u00b7 tekshiruvda ' + x.rev : '') + '</div></div>' + tag + '<span style="color:#A7A399;display:flex">' + I.next + '</span></button>';
+    }
+    var pendHtml = pend.map(function (s) {
+      return '<div class="card"><div class="row"><span class="chip c-gray">Yangi hodim</span></div><div class="ttl">' + esc(s.name) + (s.pos ? ' \u00b7 ' + esc(s.pos) : '') + '</div>' +
+        '<div class="meta">' + (s.phone ? esc(s.phone) + ' \u00b7 ' : '') + (s.reg ? esc(dm(s.reg)) + ' da ro\u2018yxatdan o\u2018tdi' : '') + '</div>' +
+        '<div class="btns" style="margin-top:4px"><button class="btn d" data-act="staffDo" data-v="reject" data-sid="' + esc(s.sid) + '">Rad etish</button><button class="btn p" data-act="staffDo" data-v="approve" data-sid="' + esc(s.sid) + '">Tasdiqlash</button></div></div>';
+    }).join('');
+    return wtop('Hodimlar', '<span class="meta">' + act.length + ' ta faol</span>') + '<main class="main gap16">' +
+      (pend.length ? sect('Tasdiqlash kutilmoqda', cnt(pend.length), pendHtml) : '') +
+      sect('Faol hodimlar', '', act.length ? '<div class="list">' + act.map(row).join('') + '</div>' : emptyCard('Hali faol hodim yo\u2018q. Hodimlar botda /start bosib ro\u2018yxatdan o\u2018tadi.')) +
+      (off.length ? sect('Faol emas', '', '<div class="list">' + off.map(row).join('') + '</div>') : '') + '</main>';
   }
-  function empQuick(t) {
-    if (t.status === 'Yangi') return '<div class="btns"><button class="btn" data-act="start" data-id="' + esc(t.id) + '">Boshlash</button><button class="btn pri" data-act="handoff" data-flow="dn" data-id="' + esc(t.id) + '">Bajarildi</button></div>';
-    if (t.status === 'Bajarilmoqda') return '<button class="btn pri" data-act="handoff" data-flow="dn" data-id="' + esc(t.id) + '">Bajarildi \u2014 topshirish</button>';
-    return '';
+  function staffProfile(sid) {
+    var s = staffSid(sid);
+    if (!s) return backBar('Hodim') + '<main class="main gap16">' + emptyCard('Hodim topilmadi') + '</main>';
+    var x = s.stats || {}, a = s.att || {}, today = dmy(now()).split('.').reverse().join('-');
+    var lv = (s.leaves || []).map(function (l) {
+      return '<div class="li"><div class="grow"><div class="nm">' + esc(l.from === l.to ? l.from : l.from + ' \u2013 ' + l.to) + '</div><div class="xs">' + esc(l.type) + (l.id ? ' \u00b7 ' + esc(l.id) : '') + '</div></div>' +
+        (l.id ? '<button class="btn d" style="flex:none;height:36px" data-act="leaveCancel" data-lid="' + esc(l.id) + '">Bekor qilish</button>' : '') + '</div>';
+    }).join('');
+    var f = S.leaveForm && S.leaveForm.sid === sid ? S.leaveForm : null;
+    var form = f ? '<div class="card" style="gap:10px"><div class="grid2"><label class="kv"><span>Boshlanishi</span><input type="date" data-lf="from" value="' + esc(f.from) + '" min="' + today + '"></label>' +
+      '<label class="kv"><span>Tugashi</span><input type="date" data-lf="to" value="' + esc(f.to) + '" min="' + today + '"></label></div>' +
+      '<label class="kv"><span>Turi</span><select data-lf="type">' + ['Mehnat ta\u2018tili', 'Kasallik varaqasi', 'O\u2018z hisobidan ta\u2018til'].map(function (n, i) { return '<option value="' + i + '"' + (+f.type === i ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
+      '<div class="btns"><button class="btn h44" data-act="leaveFormClose">Bekor</button><button class="btn p h44" data-act="leaveSave">Saqlash</button></div>' +
+      '<div class="xs">Ta\u2018til kunlarida davomat so\u2018ralmaydi, eslatma bormaydi va vazifa berib bo\u2018lmaydi.</div></div>' :
+      (s.status === 'Faol' ? '<button class="dash s" data-act="leaveForm" data-sid="' + esc(sid) + '">' + I.plus + 'Ta\u2018til belgilash</button>' : '');
+    return backBar(esc(s.name)) + '<main class="main gap16">' +
+      '<section class="card big"><div class="row" style="gap:14px"><div class="av big-av">' + initial(s.name) + '</div><div class="grow"><div style="font-size:18px;font-weight:700">' + esc(s.name) + '</div>' +
+      '<div class="meta">' + esc(s.pos || '\u2014') + (s.status !== 'Faol' ? ' \u00b7 ' + esc(s.status) : '') + (s.leave ? ' \u00b7 <span style="color:var(--blue);font-weight:600">ta\u2018tilda, ' + esc(s.leave.to.slice(0, 5)) + ' gacha</span>' : '') + '</div></div></div>' +
+      '<div class="grid2" style="padding-top:12px;border-top:1px solid var(--line2)">' +
+      '<div class="kv"><span>Telefon</span><b>' + (s.phone ? '<a href="tel:' + esc(s.phone) + '" style="text-decoration:none">' + esc(s.phone) + '</a>' : '\u2014') + '</b></div>' +
+      '<div class="kv"><span>Telegram</span><b>' + esc(s.user || '\u2014') + '</b></div>' +
+      '<div class="kv" style="grid-column:span 2"><span>Ish tartibi</span><b>' + esc(s.sched || '\u2014') + '</b></div></div></section>' +
+      sect('Oxirgi 30 kun', '', '<div class="tiles t4" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="tile c-blue"><b>' + (x.open || 0) + '</b><span>Ochiq</span></div><div class="tile c-red"><b>' + (x.od || 0) + '</b><span>Kechikkan</span></div>' +
+        '<div class="tile c-green"><b>' + (x.sub || 0) + '</b><span>Topshirgan</span></div><div class="tile c-gray"><b>' + (x.onTime == null ? '\u2014' : x.onTime + '%') + '</b><span>O\u2018z vaqtida</span></div></div>' +
+        '<div class="card" style="gap:4px"><div class="nm">Davomat</div><div class="meta">keldi ' + (a.came || 0) + '/' + (a.days || 0) + ' \u00b7 kechikdi ' + (a.late || 0) + ' marta' + (a.lateMin ? ' (' + a.lateMin + ' daq)' : '') + ' \u00b7 kelmadi ' + (a.absent || 0) + ' \u00b7 javobsiz ' + (a.noans || 0) + '</div>' +
+        (x.ret ? '<div class="meta">Qaytarilgan vazifalar: ' + x.ret + '</div>' : '') + '</div>') +
+      sect('Ta\u2018tillar', '', (lv ? '<div class="list">' + lv + '</div>' : (f ? '' : '<div class="meta">Belgilangan ta\u2018til yo\u2018q.</div>')) + form) +
+      (s.status === 'Faol' ? '<div class="btns"><button class="btn h44" data-act="staffTasks" data-name="' + esc(s.name) + '">Vazifalari</button><button class="btn p h44" data-act="newFor" data-sid="' + esc(s.sid) + '"' + (s.leave ? ' disabled' : '') + '>Vazifa berish</button></div>' : '') +
+      '</main>';
+  }
+
+  // ---------- RAHBAR: hisobot ----------
+  function reportView() {
+    var p = S.repPeriod, r = S.report[p];
+    var seg = '<div class="seg">' + [['day', 'Bugun'], ['week', 'Hafta'], ['month', 'Oy']].map(function (x) {
+      return '<button class="' + (p === x[0] ? 'on' : '') + '" data-act="repPeriod" data-v="' + x[0] + '" aria-pressed="' + (p === x[0]) + '">' + x[1] + '</button>';
+    }).join('') + '</div>';
+    var body;
+    if (!r || r.loading) body = spinCard();
+    else if (r.err) body = emptyCard(esc(r.err) + '<br><button class="btn" style="margin-top:10px;width:auto;padding:0 16px" data-act="repReload">Qayta urinish</button>');
+    else {
+      var t = r.total;
+      body = '<div class="nm">' + esc(r.title) + '</div>' +
+        '<div class="tiles t4" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="tile c-blue"><b>' + t.given + '</b><span>Berildi</span></div><div class="tile c-amber"><b>' + t.sub + '</b><span>Topshirildi</span></div>' +
+        '<div class="tile c-green"><b>' + t.acc + '</b><span>Qabul qilindi</span></div><div class="tile c-gray"><b>' + (t.onTime == null ? '\u2014' : t.onTime + '%') + '</b><span>O\u2018z vaqtida</span></div></div>' +
+        '<div class="meta">Hozir ochiq: ' + t.open + ' \u00b7 kechikkan: <b style="color:' + (t.od ? 'var(--red)' : 'inherit') + '">' + t.od + '</b> \u00b7 qaytarilgan: ' + t.ret + '</div>' +
+        sect('Hodimlar bo\u2018yicha', '', r.rows.length ? r.rows.map(function (x) {
+          var k = x.tasks, a = x.att;
+          return '<button class="card" data-act="staffOpen" data-sid="' + esc(x.sid) + '"><div class="btw"><div><div class="nm">' + esc(x.name) + '</div><div class="xs">' + esc(x.pos) + '</div></div>' +
+            (x.leave ? '<span class="chip c-blue">Ta\u2018tilda</span>' : k.od ? '<span class="chip c-red">' + k.od + ' kechikkan</span>' : '') + '</div>' +
+            '<div class="meta">berildi ' + k.given + ' \u00b7 topshirdi ' + k.sub + ' \u00b7 o\u2018z vaqtida ' + (k.onTime == null ? '\u2014' : k.onTime + '%') + ' \u00b7 qaytarildi ' + k.ret + '</div>' +
+            '<div class="xs">Davomat: keldi ' + a.came + '/' + a.days + ' \u00b7 kechikdi ' + a.late + (a.lateMin ? ' (' + a.lateMin + ' daq)' : '') + ' \u00b7 kelmadi ' + a.absent + ' \u00b7 javobsiz ' + a.noans + '</div></button>';
+        }).join('') : emptyCard('Faol hodim yo\u2018q'));
+    }
+    return wtop('Hisobot', refBtn(), seg) + '<main class="main gap16">' + body + '<div class="xs" style="text-align:center">O\u2018z vaqtida = muddati bor va muddatigacha topshirilgan vazifalar ulushi.</div></main>';
+  }
+
+  // ---------- HODIM: bugun ----------
+  function attBlock() {
+    var sh = D.me.shift, a = D.att, lv = D.me.leave, nl = D.me.nextLeave;
+    var nlTxt = nl ? '<div class="xs" style="color:var(--blue)">\ud83c\udfd6 Keyingi ta\u2018tilingiz: ' + esc(nl.from === nl.to ? nl.from : nl.from + ' \u2013 ' + nl.to) + '</div>' : '';
+    if (lv) return '<section class="card big"><div class="row" style="gap:12px"><div class="av c-blue" style="width:44px;height:44px;font-size:20px" aria-hidden="true">\ud83c\udfd6</div><div class="grow"><div class="ttl">Siz ta\u2018tildasiz</div><div class="meta">' + esc(lv.from === lv.to ? lv.from : lv.from + ' \u2013 ' + lv.to) + ' \u00b7 ' + esc(lv.type) + '</div></div></div><div class="meta">Bu kunlarda davomat so\u2018ralmaydi va yangi vazifa berilmaydi. Yaxshi dam oling!</div></section>';
+    if (!sh) return '<section class="card big"><div class="ttl">Bugun dam olish kuningiz</div><div class="meta">Davomat so\u2018ralmaydi.</div>' + nlTxt + '</section>';
+    var ask = '<div style="display:flex;flex-direction:column;gap:8px"><button class="btn p h48" data-act="attCame">Ha, keldim</button>' +
+      '<div class="btns"><button class="btn h44" data-act="attLate" style="color:var(--ink)">Kechikyapman</button><button class="btn h44 d" data-act="attAbs" style="line-height:1.15">Bugun ishga borolmayman</button></div></div>';
+    if (!a || a.status === "So'raldi" || a.status === 'Javob bermadi') return '<section class="card big"><h2 style="margin:0;font-size:16px;font-weight:600">' + (a && a.status === 'Javob bermadi' ? 'Davomatga javob bermadingiz. Ishga keldingizmi?' : 'Bugun ishga keldingizmi?') + '</h2>' + ask + nlTxt + '</section>';
+    var line, cls, ic = I.ok, again = '';
+    if (a.status === 'Keldi') { line = 'Keldingiz \u00b7 ' + esc(a.arr) + (a.late > 0 ? ' (' + a.late + ' daqiqa kechikish)' : ''); cls = a.late > 0 ? 'c-amber' : 'c-green'; }
+    else if (a.status === 'Kechikmoqda') { line = 'Kechikishingiz yozildi'; cls = 'c-amber'; ic = I.clock; again = '<button class="btn p h44" data-act="attCame">Yetib keldim</button>'; }
+    else { line = 'Bugun kelmasligingiz yozildi'; cls = 'c-red'; ic = I.x; }
+    return '<section class="card big"><div class="row" style="gap:12px"><div class="av ' + cls + '" style="width:44px;height:44px">' + ic + '</div><div class="grow"><div class="ttl">' + line + '</div><div class="meta">' + (a.reason ? '\u00ab' + esc(a.reason) + '\u00bb \u00b7 ' : '') + 'Rahbarga yuborildi</div></div></div>' + again + nlTxt + '</section>';
+  }
+  function myCard(t) {
+    var s = st(t), od = overdue(t);
+    var pr = t.pri === 'Yuqori' ? '<span class="xs" style="color:var(--red);font-weight:600">Yuqori</span>' : '<span class="xs" style="font-weight:500">' + esc(priName(t.pri)) + '</span>';
+    if (t.status === 'Tekshiruvda') {
+      return '<button class="card" data-act="open" data-id="' + esc(t.id) + '" style="gap:6px"><div class="btw">' + chip(t) + '<span class="id">' + esc(t.id) + '</span></div><div class="ttl">' + esc(t.text) + '</div>' +
+        '<div class="meta">' + (t.by ? esc(first(t.by)) : 'Rahbar') + ' tekshirmoqda' + (t.done ? ' \u00b7 ' + esc(hm(t.done)) + ' da topshirdingiz' : '') + '</div></button>';
+    }
+    if (!openWork(t)) return taskCard(t, t.by ? 'Bergan: ' + first(t.by) : '');
+    var due = t.due ? 'Muddat: ' + when(t.due) + ' \u00b7 ' + dur(t.due - now()) + (t.due >= now() ? ' qoldi' : ' o\u2018tdi') : 'Muddatsiz';
+    var action = t.status === 'Yangi' ? '<button class="btn h44" style="border-color:var(--navy)" data-act="start" data-id="' + esc(t.id) + '">Boshlash</button>' :
+      '<button class="btn p h44" data-act="submitOpen" data-id="' + esc(t.id) + '">Topshirish</button>';
+    return '<div class="card' + (od ? ' od' : '') + '"><button class="card" style="border:0;padding:0;gap:8px" data-act="open" data-id="' + esc(t.id) + '"><div class="btw">' + chip(t) + pr + '</div>' +
+      '<div class="ttl">' + esc(t.text) + '</div><div class="meta"' + (od ? ' style="color:var(--red)"' : '') + '>' + esc(due) + '</div>' +
+      (t.status === 'Bajarilmoqda' ? bar(pct(t), s[2]) : '') + '</button>' + action + '</div>';
   }
   function todayView() {
-    var mine = D.tasks.filter(function (t) { return t.mine && isOpen(t); });
-    var work = mine.filter(openWork).sort(sortOpen), rev = mine.filter(function (t) { return t.status === 'Tekshiruvda'; });
-    var sh = D.me.shift;
-    var h = header(esc(greet()) + ', ' + esc(String(D.me.name).split(' ')[0]), todayLine() + (D.me.leave ? ' \u00b7 ta\u2018tildasiz' : sh ? ' \u00b7 ish vaqti ' + esc(sh[0]) + '\u2013' + esc(sh[1]) : ''));
+    var mine = D.tasks.filter(function (t) { return t.mine && isOpen(t); }).sort(sortOpen);
+    var work = mine.filter(openWork), rev = mine.filter(function (t) { return t.status === 'Tekshiruvda'; });
+    var h = P(now()).h, g = h < 11 ? 'Xayrli tong' : h < 17 ? 'Xayrli kun' : 'Xayrli kech', sh = D.me.shift;
     var body = attBlock();
     if (D.me.role === 'ib') {
-      var toCheck = D.tasks.filter(function (t) { return t.canReview && t.status === 'Tekshiruvda'; }).sort(sortOpen);
-      if (toCheck.length) body += section('Tekshirishingiz kerak', toCheck.length, toCheck.map(function (t) { return taskCard(t, { showEmp: true, actions: reviewActions(t) }); }).join(''));
+      var chk = D.tasks.filter(function (t) { return t.canReview && t.status === 'Tekshiruvda'; }).sort(sortOpen);
+      if (chk.length) body += sect('Tekshirishingiz kerak', cnt(chk.length), chk.map(reviewCard).join(''));
     }
-    body += section('Bugungi vazifalarim', work.length, work.length ? work.map(function (t) { return taskCard(t, { actions: empQuick(t) }); }).join('') : emptyBox('Ochiq vazifangiz yo\u2018q \u2713'));
-    if (rev.length) body += section('Rahbar tekshiryapti', 0, rev.map(function (t) { return taskCard(t); }).join(''));
-    return h + '<main class="main lift">' + body + '</main>';
+    body += sect('Bugungi vazifalarim', '<span class="meta">' + mine.length + ' ta</span>', mine.length ? work.map(myCard).join('') + rev.map(myCard).join('') : emptyCard('Ochiq vazifangiz yo\u2018q \u2713'));
+    return header(esc(g) + ', ' + esc(first(D.me.name)), dateLine() + (D.me.leave ? ' \u00b7 ta\u2018tildasiz' : sh ? ' \u00b7 ish vaqti ' + esc(sh[0]) + '\u2013' + esc(sh[1]) : '')) +
+      '<main class="main lift">' + body + '</main>';
   }
-  function myView() {
-    var list = D.tasks.filter(function (t) { return t.mine; });
-    var cur = S.filter.my || 'open';
-    var defs = [['open', 'Ochiq', list.filter(openWork).length], ['rev', 'Tekshiruvda', list.filter(function (t) { return t.status === 'Tekshiruvda'; }).length], ['closed', 'Yopilgan', list.filter(function (t) { return !isOpen(t); }).length]];
-    var shown = list.filter(cur === 'rev' ? function (t) { return t.status === 'Tekshiruvda'; } : cur === 'closed' ? function (t) { return !isOpen(t); } : openWork);
-    shown.sort(cur === 'closed' ? sortClosed : sortOpen);
-    return topbar('Vazifalarim', '<button class="icon-btn" data-act="reload" aria-label="Yangilash">' + I.ref + '</button>', filterChips('my', defs, cur)) +
-      '<main class="main flat">' + (shown.length ? shown.map(function (t) { return taskCard(t); }).join('') : emptyBox('Bu bo\u2018limda vazifa yo\u2018q.')) + '</main>';
+  function myTasksView() {
+    var list = D.tasks.filter(function (t) { return t.mine; }), cur = S.filter.my || 'open';
+    var F = { open: openWork, rev: function (t) { return t.status === 'Tekshiruvda'; }, closed: function (t) { return !isOpen(t); } };
+    var defs = [['open', 'Ochiq'], ['rev', 'Tekshiruvda'], ['closed', 'Yopilgan']];
+    var shown = list.filter(F[cur]).sort(cur === 'closed' ? function (a, b) { return (b.upd || 0) - (a.upd || 0); } : sortOpen);
+    var chips = '<div class="chips">' + defs.map(function (d) { return '<button class="fc' + (cur === d[0] ? ' on' : '') + '" data-act="filter" data-scope="my" data-v="' + d[0] + '" aria-pressed="' + (cur === d[0]) + '">' + d[1] + ' <span>' + list.filter(F[d[0]]).length + '</span></button>'; }).join('') + '</div>';
+    return wtop('Vazifalarim', refBtn(), chips) + '<main class="main flat">' + (shown.length ? shown.map(myCard).join('') : emptyCard('Bu bo\u2018limda vazifa yo\u2018q')) + '</main>';
+  }
+  function resultsView() {
+    var m = D.myStats;
+    if (!m) return wtop('Natijalarim') + '<main class="main gap16">' + emptyCard('Ma\u2018lumot yo\u2018q') + '</main>';
+    var x = m.tasks, a = m.att;
+    return wtop('Natijalarim', '<span class="meta">' + esc(m.month) + '</span>') + '<main class="main gap16">' +
+      '<div class="tiles t4" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="tile c-amber"><b>' + x.sub + '</b><span>Topshirdim</span></div><div class="tile c-green"><b>' + x.acc + '</b><span>Qabul qilindi</span></div>' +
+      '<div class="tile c-gray"><b>' + (x.onTime == null ? '\u2014' : x.onTime + '%') + '</b><span>O\u2018z vaqtida</span></div><div class="tile c-red"><b>' + x.ret + '</b><span>Qaytarildi</span></div></div>' +
+      '<section class="card" style="gap:10px"><div class="sh"><h2>Davomat</h2><span class="meta">' + esc(m.month) + '</span></div>' +
+      '<div class="tiles t4" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="tile c-green"><b>' + a.came + '</b><span>keldim</span></div><div class="tile c-amber"><b>' + a.late + '</b><span>kechikdim</span></div>' +
+      '<div class="tile c-red"><b>' + a.absent + '</b><span>kelmadim</span></div><div class="tile c-gray"><b>' + a.noans + '</b><span>javobsiz</span></div></div>' +
+      (a.lateMin ? '<div class="xs">Jami kechikish: ' + a.lateMin + ' daqiqa</div>' : '') + '</section>' +
+      '<div class="meta">Hozir ochiq: ' + x.open + (x.od ? ' \u00b7 <b style="color:var(--red)">kechikkan: ' + x.od + '</b>' : '') + '</div>' +
+      sect('Oxirgi topshirganlarim', '', m.lastDone.length ? '<div class="list">' + m.lastDone.map(function (t) {
+        return '<button class="li" data-act="open" data-id="' + esc(t.id) + '"><div class="grow"><div class="nm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(t.text) + '</div><div class="xs">' + esc(t.id) + ' \u00b7 ' + esc(dm(t.done) + ' ' + hm(t.done)) + (t.late ? ' \u00b7 <span style="color:var(--red)">muddatidan keyin</span>' : '') + '</div></div>' +
+          (t.status === 'Bajarildi' ? '<span class="chip c-green">Qabul qilindi</span>' : '<span class="chip c-amber">Tekshiruvda</span>') + '</button>';
+      }).join('') + '</div>' : emptyCard('Bu oy hali topshirilgan vazifa yo\u2018q')) + '</main>';
   }
 
   // ---------- vazifa tafsiloti ----------
   function kv(k, v, style) { return '<div class="kv"><span>' + k + '</span><b' + (style ? ' style="' + style + '"' : '') + '>' + v + '</b></div>'; }
+  function proofTiles(t, which, list) {
+    return '<div class="pv">' + list.map(function (f, i) {
+      var k = kindOf(f), fx = S.files[fileKey(t.id, which, i)], th, cap;
+      if (k === 'img') {
+        if (!fx) loadFile(t.id, which, i);
+        th = '<div class="th" style="background:var(--blue-bg)">' + (fx && fx.src ? '<img src="' + fx.src + '" alt="">' : fx && fx.err ? I.img : '<div class="spin" style="width:22px;height:22px"></div>') + '</div>';
+        cap = f.name && !/^(photo|image|IMG)/i.test(f.name) ? f.name : 'Skrinshot' + (t.done && which === 'fe' ? ' \u00b7 ' + hm(t.done) : '');
+      } else {
+        th = '<div class="th" style="background:' + (k === 'xls' ? 'var(--green-bg)' : k === 'pdf' ? 'var(--red-bg)' : 'var(--gray-bg)') + '">' + I[k] + '</div>';
+        cap = f.name || 'Fayl ' + (i + 1);
+      }
+      return '<button data-act="' + (k === 'img' ? 'view' : 'filesBot') + '" data-id="' + esc(t.id) + '" data-which="' + which + '" data-idx="' + i + '" aria-label="' + esc(cap) + (k === 'img' ? ' \u2014 kattalashtirish' : ' \u2014 botda ochish') + '">' + th + '<span>' + esc(cap) + '</span></button>';
+    }).join('') + '</div>' + (list.some(function (f) { return kindOf(f) !== 'img'; }) ? '<div class="xs">PDF va Excel fayllar bosilganda bot suhbatiga yuboriladi.</div>' : '');
+  }
+  function timeline(t) {
+    var ev = [];
+    if (t.status === 'Bajarildi') ev.push(['var(--green)', 'Qabul qilindi', t.upd ? dm(t.upd) + ' ' + hm(t.upd) : '']);
+    if (t.status === 'Bekor qilindi') ev.push(['var(--muted)', 'Bekor qilindi', t.upd ? dm(t.upd) + ' ' + hm(t.upd) : '']);
+    if (t.done) ev.push(['#A39A85', 'Tekshiruvga topshirdi', dm(t.done) + ' ' + hm(t.done) + (t.proof && t.proof.length ? ' \u00b7 ' + t.proof.length + ' ta fayl' : '') + (t.note ? (t.proof && t.proof.length ? ' va izoh' : ' \u00b7 izoh') : '')]);
+    if (t.ret) ev.push(['var(--red)', 'Qaytarilgan: ' + t.ret + ' marta', t.bnote ? '\u00ab' + t.bnote + '\u00bb' : '']);
+    if ((t.prog && t.prog < 100) || (t.pnote && openWork(t))) ev.push(['var(--blue)', t.prog ? 'Jarayon: ' + t.prog + '%' : 'Jarayon', t.pnote || '']);
+    if (t.ext) ev.push(['var(--blue)', 'Muddatni uzaytirish', t.ext]);
+    if (t.started) ev.push(['var(--blue)', 'Boshladi', dm(t.started) + ' ' + hm(t.started)]);
+    ev.push(['#A7A399', 'Vazifa berildi', (t.given ? dm(t.given) + ' ' + hm(t.given) + ' \u00b7 ' : '') + (t.by ? t.by : (D.me.role === 'rahbar' ? 'siz' : 'rahbar'))]);
+    return '<ol class="tl">' + ev.map(function (e) { return '<li><i style="background:' + e[0] + '"></i><div><b>' + esc(e[1]) + '</b><span class="xs">' + esc(e[2]) + '</span></div></li>'; }).join('') + '</ol>';
+  }
   function detailView(id) {
     var t = byId(id);
-    if (!t) return '<div class="bar"><button class="icon-btn" data-act="back" aria-label="Orqaga">' + I.back + '</button><h1>Vazifa</h1></div><main class="main flat">' + emptyBox('Vazifa topilmadi yoki yopilganiga ko\u2018p bo\u2018lgan.') + '</main>';
-    var me = D.me, grid = [];
-    if (!t.mine) grid.push(kv('Hodim', esc(t.emp)));
+    if (!t) return backBar('Vazifa') + '<main class="main gap16">' + emptyCard('Vazifa topilmadi') + '</main>';
+    var me = D.me, lines = String(t.text).split('\n'), title = lines[0], desc = lines.slice(1).join('\n').trim();
+    var sInfo = staffBy(t.emp), grid = [], s = st(t);
+    if (!t.mine) grid.push(kv('Hodim', esc(first(t.emp)) + (sInfo && sInfo.pos ? ' \u00b7 ' + esc(sInfo.pos) : '')));
+    grid.push(kv('Muhimlik', esc(priName(t.pri)), t.pri === 'Yuqori' ? 'color:var(--red)' : t.pri === 'Past' ? 'color:var(--green)' : ''));
+    grid.push(kv('Berilgan', t.given ? esc(dm(t.given) + ' \u00b7 ' + hm(t.given)) : '\u2014'));
+    grid.push(kv('Muddat', t.due ? esc(dm(t.due) + ' \u00b7 ' + hm(t.due)) : 'muddatsiz', overdue(t) ? 'color:var(--red)' : ''));
     if (t.by) grid.push(kv('Bergan', esc(t.by)));
-    grid.push(kv('Muhimlik', esc(t.pri || '\u2014'), priCls(t.pri)));
-    grid.push(kv('Berilgan', t.given ? esc(full(t.given)) : '\u2014'));
-    grid.push(kv('Muddat', t.due ? esc(full(t.due)) : 'muddatsiz', overdue(t) ? 'color:var(--red)' : ''));
-    if (t.started) grid.push(kv('Boshlangan', esc(full(t.started))));
-    if (t.done) grid.push(kv('Topshirilgan', esc(full(t.done))));
-    var dueRel = t.due && openWork(t) ? '<div class="small" style="' + (overdue(t) ? 'color:var(--red);font-weight:600' : 'color:var(--muted)') + '">' + esc(rel(t.due)) + '</div>' : '';
-    var notes = '';
-    function noteBox(title, txt) { return '<section class="sec"><h2 class="ttl" style="margin:0">' + title + '</h2><div class="card note">' + esc(txt) + '</div></section>'; }
-    if (t.note) notes += noteBox('Hodim izohi', t.note);
-    if (t.pnote) notes += noteBox('Jarayon', t.pnote);
-    if (t.bnote) notes += noteBox((t.by ? 'Tekshiruvchi' : 'Rahbar') + ' izohi' + (t.ret ? ' \u00b7 ' + t.ret + ' marta qaytarilgan' : ''), t.bnote);
-    if (t.ext) notes += noteBox('Muddatni uzaytirish', t.ext);
-    var files = '';
-    if (t.files && (t.canReview || t.mine)) files += '<button class="btn" data-act="files" data-which="fe" data-id="' + esc(t.id) + '"' + (t.canReview ? '' : ' disabled') + '>' + I.chat + 'Isbot fayllari (' + t.files + ') \u2014 botda ko\u2018rish</button>';
-    if (t.hasAtt) files += '<button class="btn" data-act="files" data-which="fa" data-id="' + esc(t.id) + '">' + I.chat + 'Vazifa ilovasi \u2014 botda ko\u2018rish</button>';
-    var body = '<section class="card big"><div class="ttl" style="font-size:17px;white-space:pre-wrap">' + esc(t.text) + '</div>' + dueRel +
-      '<div class="grid2" style="padding-top:12px;border-top:1px solid var(--line2)">' + grid.join('') + '</div>' + (isOpen(t) || t.status === 'Bajarildi' ? progBar(t) : '') + '</section>';
+    var body = '<section class="card big"><div style="font-size:19px;font-weight:700;line-height:1.3;word-break:break-word">' + esc(title) + '</div>' +
+      (desc ? '<p style="margin:0;font-size:14px;line-height:1.5;color:var(--gray);white-space:pre-wrap;word-break:break-word">' + esc(desc) + '</p>' : '') +
+      (t.due && openWork(t) ? '<div class="meta" style="' + (overdue(t) ? 'color:var(--red);font-weight:600' : '') + '">' + esc(dur(t.due - now()) + (t.due >= now() ? ' qoldi' : ' o\u2018tdi')) + '</div>' : '') +
+      '<div class="grid2" style="padding-top:12px;border-top:1px solid var(--line2)">' + grid.join('') + '</div>' +
+      (t.status !== 'Bekor qilindi' ? bar(pct(t), t.status === 'Tekshiruvda' ? '#A39A85' : s[2], 8) : '') + '</section>';
+    if (t.attach && t.attach.length) body += sect('Vazifa ilovasi', '', proofTiles(t, 'fa', t.attach));
+    if ((t.proof && t.proof.length) || t.note) body += sect(t.mine ? 'Siz topshirgan isbot' : 'Hodim topshirgan isbot', '', (t.proof && t.proof.length ? proofTiles(t, 'fe', t.proof) : '') + (t.note ? '<div class="quote">\u00ab' + esc(t.note) + '\u00bb</div>' : ''));
+    if (t.bnote && t.status !== 'Bajarildi') body += sect((t.by ? esc(first(t.by)) : 'Rahbar') + ' izohi', '', '<div class="quote" style="border-color:#F3C7C3">' + esc(t.bnote) + '</div>');
     if (t.mine && t.status === 'Bajarilmoqda') {
-      body += '<section class="sec"><h2 class="ttl" style="margin:0">Qanchasi bajarildi?</h2><div class="btns">' + [25, 50, 75].map(function (p) {
-        return '<button class="btn' + (t.prog === p ? ' pri' : '') + '" data-act="prog" data-pct="' + p + '" data-id="' + esc(t.id) + '" aria-pressed="' + (t.prog === p) + '">' + p + '%</button>';
-      }).join('') + '</div></section>';
+      body += sect('Qanchasi bajarildi?', '', '<div class="btns">' + [25, 50, 75].map(function (p) {
+        return '<button class="btn h44' + (t.prog === p ? ' p' : '') + '" data-act="prog" data-pct="' + p + '" data-id="' + esc(t.id) + '" aria-pressed="' + (t.prog === p) + '">' + p + '%</button>';
+      }).join('') + '</div>');
     }
     if (t.mine && openWork(t)) {
-      body += '<section class="sec"><div class="btns"><button class="btn" data-act="handoff" data-flow="pb" data-id="' + esc(t.id) + '">Muammo bor</button><button class="btn" data-act="handoff" data-flow="q" data-id="' + esc(t.id) + '">Savol berish</button></div>' +
-        (t.due && !t.extPending ? '<button class="btn" data-act="handoff" data-flow="xq" data-id="' + esc(t.id) + '">Muddatni uzaytirishni so\u2018rash</button>' : '') +
-        '<div class="hint">Bu tugmalar bot suhbatida davom etadi.</div></section>';
+      body += sect('Boshqa amallar', '', '<div class="btns"><button class="btn h44" data-act="handoff" data-flow="pb" data-id="' + esc(t.id) + '">Muammo bor</button><button class="btn h44" data-act="handoff" data-flow="q" data-id="' + esc(t.id) + '">Savol berish</button></div>' +
+        (t.due && !t.extPending ? '<button class="btn h44" style="flex:none" data-act="handoff" data-flow="xq" data-id="' + esc(t.id) + '">Muddatni uzaytirishni so\u2018rash</button>' : '') +
+        '<div class="hint">Bu amallar bot suhbatida davom etadi.</div>');
     }
-    body += notes + (files ? '<section class="sec">' + files + '</section>' : '');
+    body += sect('Tarix', '', timeline(t));
     var foot = '';
-    if (t.mine && t.status === 'Yangi') foot = '<div class="btns"><button class="btn lg" data-act="start" data-id="' + esc(t.id) + '">Boshlash</button><button class="btn pri lg" data-act="handoff" data-flow="dn" data-id="' + esc(t.id) + '">Bajarildi</button></div>';
-    else if (t.mine && t.status === 'Bajarilmoqda') foot = '<button class="btn pri lg" data-act="handoff" data-flow="dn" data-id="' + esc(t.id) + '">Bajarildi \u2014 topshirish</button>';
-    if (foot) foot += '<div class="hint">' + (me.textProof ? 'Nima qilinganini bot suhbatida yozasiz.' : 'Rasm, skrinshot, PDF yoki Excel faylni bot suhbatida yuborasiz.') + '</div>';
-    if (t.canReview && t.status === 'Tekshiruvda') foot = '<div class="btns"><button class="btn lg" data-act="retAsk" data-id="' + esc(t.id) + '">Qaytarish</button><button class="btn pri lg" data-act="accept" data-id="' + esc(t.id) + '">Qabul qilish</button></div>' +
+    if (t.mine && t.status === 'Yangi') foot = '<div class="btns"><button class="btn h48" data-act="start" data-id="' + esc(t.id) + '">Boshlash</button><button class="btn p h48" data-act="submitOpen" data-id="' + esc(t.id) + '">Topshirish</button></div>';
+    else if (t.mine && t.status === 'Bajarilmoqda') foot = '<button class="btn p h48" data-act="submitOpen" data-id="' + esc(t.id) + '">Topshirish</button>';
+    else if (t.canReview && t.status === 'Tekshiruvda') foot = '<div class="btns"><button class="btn h48" data-act="retAsk" data-id="' + esc(t.id) + '">Qaytarish</button><button class="btn p h48" data-act="accept" data-id="' + esc(t.id) + '" style="flex:1.4">Qabul qilish</button></div>' +
       (me.role === 'rahbar' && t.by ? '<div class="hint">Bu vazifani ' + esc(t.by) + ' tekshiradi. Kerak bo\u2018lsa, siz ham hal qila olasiz.</div>' : '');
-    else if (me.role === 'rahbar' && t.extPending) foot = '<div class="btns"><button class="btn danger lg" data-act="ext" data-v="reject" data-id="' + esc(t.id) + '">Rad etish</button><button class="btn pri lg" data-act="ext" data-v="approve" data-id="' + esc(t.id) + '">Ruxsat: ' + (t.extUntil ? esc(dm(t.extUntil) + ' ' + hm(t.extUntil)) : '') + '</button></div>';
-    else if (t.canReview && openWork(t)) foot = '<button class="btn lg" data-act="remind" data-id="' + esc(t.id) + '">Hodimga eslatish</button>';
-    return '<div class="bar"><button class="icon-btn" data-act="back" aria-label="Orqaga">' + I.back + '</button><h1>' + esc(t.id) + '</h1>' + chip(t) + '<span style="width:8px"></span></div>' +
-      '<main class="main flat" style="padding-bottom:' + (foot ? 'calc(150px + var(--safe))' : '40px') + '">' + body + '</main>' +
-      (foot ? '<div class="footbar"><div class="in">' + foot + '</div></div>' : '');
+    else if (me.role === 'rahbar' && t.extPending) foot = '<div class="btns"><button class="btn d h48" data-act="ext" data-v="reject" data-id="' + esc(t.id) + '">Rad etish</button><button class="btn p h48" data-act="ext" data-v="approve" data-id="' + esc(t.id) + '">Ruxsat' + (t.extUntil ? ': ' + esc(dm(t.extUntil) + ' ' + hm(t.extUntil)) : '') + '</button></div>';
+    else if (t.canReview && openWork(t)) foot = '<button class="btn h48" data-act="remind" data-id="' + esc(t.id) + '">Hodimga eslatish</button>';
+    return backBar(esc(t.id), '<span style="margin-right:8px">' + chip(t, 'padding:4px 10px') + '</span>') +
+      '<main class="main gap16" style="padding-bottom:' + (foot ? 'calc(130px + var(--safe))' : '40px') + '">' + body + '</main>' +
+      (foot ? '<div class="foot"><div class="in">' + foot + '</div></div>' : '');
+  }
+
+  // ---------- topshirish ----------
+  function submitView() {
+    var f = S.sub, t = f && byId(f.id);
+    if (!t) return backBar('Vazifani topshirish') + '<main class="main gap16">' + emptyCard('Vazifa topilmadi') + '</main>';
+    var viaText = D.me.textProof, ok = viaText ? !!f.note.trim() : f.files.length > 0;
+    return backBar('Vazifani topshirish') + '<main class="main gap16" style="padding-bottom:calc(130px + var(--safe))">' +
+      '<section class="card big" style="gap:6px"><span class="xs">' + esc(t.id) + (t.due ? ' \u00b7 muddat ' + esc(when(t.due)) : '') + '</span><div style="font-size:17px;font-weight:700;line-height:1.3;word-break:break-word">' + esc(t.text) + '</div></section>' +
+      '<section class="sec"><div class="sh"><h2>Isbot fayli</h2>' + (viaText ? '<span class="xs">ixtiyoriy</span>' : '') + '</div>' +
+      '<div class="info">' + I.info + '<span>' + (viaText ? 'Operatorlar vazifani matn bilan topshiradi: nima qilinganini izohga yozing. Xohlasangiz, fayl ham qo\u2018shing.' : 'Buxgalterlar rasm, skrinshot, PDF yoki Excel fayl yuborishi shart. Operatorlar faqat matn bilan javob beradi.') + '</span></div>' +
+      f.files.map(function (x, i) { return fileRow(x, 'fileDel', i); }).join('') +
+      (f.files.length < 5 ? '<button class="dash" data-act="pick">' + I.plus + 'Fayl yoki rasm qo\u2018shish</button>' : '') + '</section>' +
+      '<section class="sec"><label class="lb" for="snote">Izoh' + (viaText ? '' : '') + '</label><textarea id="snote" rows="4" data-in="subNote" maxlength="2000" placeholder="Nima qildingiz, nimaga e\u2018tibor berish kerak">' + esc(f.note) + '</textarea></section></main>' +
+      '<div class="foot"><div class="in"><button class="btn h48 ' + (ok ? 'p' : 'off') + '" data-act="submitSend"' + (ok ? '' : ' disabled') + '>Tekshiruvga topshirish</button>' +
+      (ok ? '' : '<span class="hint r">' + (viaText ? 'Avval nima qilinganini yozing' : 'Avval kamida bitta fayl qo\u2018shing') + '</span>') + '</div></div>';
   }
 
   // ---------- yangi vazifa ----------
-  function newForm() { return { sids: [], text: '', pri: '2', due: P(now()).h < 17 ? 'td' : 'tm', dueAt: '' }; }
+  function newForm(sid) { return { sids: sid ? [sid] : [], self: false, text: '', pri: '2', due: P(now()).h < 17 ? 'td' : 'tm', dueAt: '', file: null }; }
   function newView() {
-    var f = S.form, people = D.assignable || [];
+    var f = S.form, people = D.assignable || [], hr = P(now()).h;
     var dues = [['1h', '1 soat'], ['2h', '2 soat'], ['4h', '4 soat'], ['td', 'Bugun 18:00'], ['tm', 'Ertaga 18:00'], ['3d', '3 kun'], ['7d', '1 hafta'], ['custom', 'Boshqa sana'], ['no', 'Muddatsiz']]
-      .filter(function (d) { return d[0] !== 'td' || P(now()).h < 17; });
-    var n = f.sids.length;
-    var h = '<div class="bar"><button class="icon-btn" data-act="back" aria-label="Orqaga">' + I.back + '</button><h1>Yangi vazifa</h1></div>' +
-      '<main class="main flat" style="padding-bottom:calc(150px + var(--safe))">' +
-      '<section class="sec"><h2 class="ttl" style="margin:0">Kimga</h2>' + (people.length ? '<div class="pchips">' + people.map(function (p) {
-        var on = f.sids.indexOf(p.sid) >= 0;
-        if (p.leave) return '<button class="pchip" disabled style="opacity:.6" aria-disabled="true">\ud83c\udfd6 ' + esc(p.name) + '<small>ta\u2018tilda, ' + esc(p.leave.slice(0, 5)) + ' gacha</small></button>';
-        return '<button class="pchip' + (on ? ' on' : '') + '" data-act="pick" data-sid="' + esc(p.sid) + '" aria-pressed="' + on + '">' + esc(p.name) + '<small>' + esc(p.pos) + '</small></button>';
-      }).join('') + '</div>' : emptyBox('Vazifa beriladigan faol hodim yo\u2018q.')) +
-      (D.me.role === 'ib' ? '<div class="xs muted">Siz buxgalter, stajor buxgalter va operatorlarga vazifa bera olasiz.</div>' : '') + '</section>' +
-      '<section class="sec"><label class="l" for="ntext">Vazifa</label><textarea id="ntext" rows="5" data-in="text" maxlength="3000" placeholder="Nima qilish kerak">' + esc(f.text) + '</textarea>' +
-      '<div class="xs muted">Fayl biriktirish kerak bo\u2018lsa, vazifani botda bering.</div></section>' +
-      '<section class="sec"><h2 class="ttl" style="margin:0">Muhimlik</h2><div class="seg">' + [['3', 'Past'], ['2', 'O\u2018rta'], ['1', 'Yuqori']].map(function (p) {
+      .filter(function (d) { return d[0] !== 'td' || hr < 17; });
+    var n = f.sids.length, boss = D.me.role === 'rahbar', ok = (n || f.self) && f.text.trim() && (f.due !== 'custom' || f.dueAt);
+    var pills = people.length ? '<div class="pills">' + people.map(function (p) {
+      var on = f.sids.indexOf(p.sid) >= 0, pos = p.pos === 'Stajor buxgalter' ? 'Stajor' : p.pos;
+      if (p.leave) return '<button class="pill" disabled aria-disabled="true">\ud83c\udfd6 ' + esc(first(p.name)) + '<small>ta\u2018tilda, ' + esc(p.leave.slice(0, 5)) + ' gacha</small></button>';
+      return '<button class="pill' + (on ? ' on' : '') + '" data-act="pickP" data-sid="' + esc(p.sid) + '" aria-pressed="' + on + '">' + esc(first(p.name)) + '<small>' + esc(pos) + '</small></button>';
+    }).join('') + (boss ? '<button class="pill' + (f.self ? ' on' : '') + '" data-act="pickSelf" aria-pressed="' + f.self + '">O\u2018zimga<small>eslatma</small></button>' : '') + '</div>' : emptyCard('Vazifa beriladigan faol hodim yo\u2018q');
+    var sendLbl = n > 1 ? n + ' ta hodimga yuborish' : !n && f.self ? 'Mening ishlarimga qo\u2018shish' : 'Vazifani yuborish';
+    return backBar('Yangi vazifa', '<span class="xs" style="font-weight:600;margin-right:12px">' + (D.me.role === 'ib' ? 'Ish boshqaruvchi' : 'Rahbar') + '</span>') +
+      '<main class="main gap16" style="padding-bottom:calc(130px + var(--safe));gap:20px">' +
+      '<section class="sec"><div class="sh"><h2>Kimga</h2></div>' + pills + (D.me.role === 'ib' ? '<span class="xs">Ish boshqaruvchi faqat buxgalter, stajor va operatorlarga vazifa bera oladi.</span>' : '') + '</section>' +
+      '<section class="sec"><label class="lb" for="ntext">Vazifa</label><textarea id="ntext" rows="4" data-in="text" maxlength="3000" placeholder="Nima qilish kerak">' + esc(f.text) + '</textarea>' +
+      (f.file ? fileRow(f.file, 'newFileDel') : '<button class="dash s" data-act="pickNew">' + I.clip + 'Fayl biriktirish</button>') + (f.self && !n ? '<span class="xs">O\u2018zingizga eslatma uchun fayl va muhimlik saqlanmaydi.</span>' : '') + '</section>' +
+      '<section class="sec"><div class="sh"><h2>Muhimlik</h2></div><div class="seg">' + [['3', 'Past'], ['2', 'O\u2018rtacha'], ['1', 'Yuqori']].map(function (p) {
         return '<button class="' + (f.pri === p[0] ? 'on' + (p[0] === '1' ? ' hi' : '') : '') + '" data-act="pri" data-v="' + p[0] + '" aria-pressed="' + (f.pri === p[0]) + '">' + p[1] + '</button>';
       }).join('') + '</div></section>' +
-      '<section class="sec"><h2 class="ttl" style="margin:0">Muddat</h2><div class="dgrid">' + dues.map(function (d) {
+      '<section class="sec"><div class="sh"><h2>Muddat</h2></div><div class="dg">' + dues.map(function (d) {
         return '<button class="' + (f.due === d[0] ? 'on' : '') + '" data-act="due" data-v="' + d[0] + '" aria-pressed="' + (f.due === d[0]) + '">' + d[1] + '</button>';
       }).join('') + '</div>' + (f.due === 'custom' ? '<input type="datetime-local" data-in="dueAt" aria-label="Muddat sanasi va vaqti" value="' + esc(f.dueAt) + '">' : '') + '</section></main>' +
-      '<div class="footbar"><div class="in"><button class="btn pri lg" data-act="send"' + (n && f.text.trim() ? '' : ' disabled') + '>' + (n > 1 ? n + ' ta hodimga yuborish' : 'Vazifani yuborish') + '</button><div class="hint">Hodimga Telegram orqali xabar boradi</div></div></div>';
-    return h;
+      '<div class="foot"><div class="in"><button class="btn h48 ' + (ok ? 'p' : 'off') + '" data-act="send"' + (ok ? '' : ' disabled') + '>' + sendLbl + '</button><span class="hint">' + (!n && f.self ? 'Yakunlanguncha bot sizga eslatib turadi' : 'Hodimga Telegram orqali xabar boradi') + '</span></div></div>';
   }
 
   // ---------- oynachalar ----------
@@ -549,17 +776,24 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (!s) return '';
     var inner = '';
     if (s.kind === 'ret') inner = '<h3>' + esc(s.id) + ' nima uchun qaytarilyapti?</h3><textarea rows="4" data-in="sheetText" placeholder="Sababi hodimga yuboriladi">' + esc(s.text || '') + '</textarea>' +
-      '<div class="btns"><button class="btn" data-act="sheetClose">Bekor</button><button class="btn pri" data-act="retSend">Qaytarish</button></div>';
-    if (s.kind === 'late') inner = '<h3>Nima sababdan kechikyapsiz?</h3><div class="small muted">Taxminan soat nechada yetib kelishingizni ham yozing.</div><textarea rows="3" data-in="sheetText" placeholder="Masalan: tirbandlik, 9:40 da yetaman">' + esc(s.text || '') + '</textarea>' +
-      '<div class="btns"><button class="btn" data-act="sheetClose">Bekor</button><button class="btn pri" data-act="lateSend">Yuborish</button></div>';
+      '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn p h44" data-act="retSend">Qaytarish</button></div>';
+    if (s.kind === 'late') inner = '<h3>Nima sababdan kechikyapsiz?</h3><div class="meta">Taxminan soat nechada yetib kelishingizni ham yozing.</div><textarea rows="3" data-in="sheetText" placeholder="Masalan: tirbandlik, 9:40 da yetaman">' + esc(s.text || '') + '</textarea>' +
+      '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn p h44" data-act="lateSend">Yuborish</button></div>';
     if (s.kind === 'abs') inner = '<h3>Bugun ishga borolmaysizmi? Sababini tanlang</h3>' +
       '<button class="opt" data-act="absSend" data-v="Kasal">Kasalman</button><button class="opt" data-act="absSend" data-v="Ta\u2018til yoki ruxsat olingan">Ta\u2018til / ruxsat olganman</button>' +
       '<textarea rows="2" data-in="sheetText" placeholder="Boshqa sabab">' + esc(s.text || '') + '</textarea>' +
-      '<div class="btns"><button class="btn" data-act="sheetClose">Bekor</button><button class="btn pri" data-act="absSend">Yuborish</button></div>';
+      '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn p h44" data-act="absSend">Yuborish</button></div>';
     return '<div class="shade" data-act="shade"><div class="sheet" role="dialog" aria-modal="true">' + inner + '</div></div>';
   }
+  function viewerView() {
+    var v = S.viewer;
+    if (!v) return '';
+    var fx = S.files[v.key];
+    return '<div class="viewer" role="dialog" aria-modal="true"><div class="vb"><span>' + esc(v.name || 'Rasm') + '</span><button class="ib" data-act="viewClose" aria-label="Yopish">' + I.x + '</button></div>' +
+      '<div class="vi">' + (fx && fx.src ? '<img src="' + fx.src + '" alt="' + esc(v.name || 'Rasm') + '">' : fx && fx.err ? '<span style="color:#fff">' + esc(fx.err) + '</span>' : '<div class="spin"></div>') + '</div></div>';
+  }
 
-  // ---------- asosiy chizish ----------
+  // ---------- chizish ----------
   function navView() {
     var t = tabs();
     return '<nav class="nav" aria-label="Asosiy menyu" style="grid-template-columns:repeat(' + t.length + ',minmax(0,1fr))">' + t.map(function (x) {
@@ -575,66 +809,139 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var tp = top();
     if (tp && tp.type === 'detail') return detailView(tp.id);
     if (tp && tp.type === 'new') return newView();
+    if (tp && tp.type === 'submit') return submitView();
+    if (tp && tp.type === 'staff') return staffProfile(tp.sid);
     var r = D.me.role, v;
-    if (r === 'rahbar') v = S.tab === 'tasks' ? taskListView('tasks', 'Vazifalar', D.tasks, true, true) : S.tab === 'att' ? attView() : homeView();
-    else v = S.tab === 'my' ? myView() : S.tab === 'given' ? taskListView('given', 'Men bergan vazifalar', D.tasks.filter(function (t) { return t.canReview; }), true, false) : todayView();
+    if (r === 'rahbar') v = S.tab === 'tasks' ? tasksView('tasks', 'Vazifalar', D.tasks, true) : S.tab === 'att' ? attView() : S.tab === 'staff' ? staffView() : S.tab === 'report' ? reportView() : homeView();
+    else v = S.tab === 'my' ? myTasksView() : S.tab === 'given' ? tasksView('given', 'Men bergan vazifalar', D.tasks.filter(function (t) { return t.canReview; }), false) : S.tab === 'res' ? resultsView() : todayView();
     return v + navView() + fabView();
   }
   function render() {
     var y = window.scrollY, html;
-    var active = document.activeElement, focusIn = active && active.getAttribute && active.getAttribute('data-in'), selS = active && active.selectionStart;
-    if (S.fatal) html = '<div class="center">' + '<img src="' + LOGO_EMBLEM + '" alt="" width="72" height="72" style="filter:' + (document.documentElement.classList.contains('dark') ? 'none' : 'invert(1) brightness(.3)') + '">' +
-      '<div class="ttl">' + esc(S.fatal) + '</div><a class="btn pri" style="flex:none;padding:0 20px;text-decoration:none" href="https://t.me/' + BOT + '">Botni ochish</a></div>';
-    else if (!D && S.error) html = '<div class="center"><div class="ttl">' + esc(S.error) + '</div><button class="btn pri" style="flex:none;padding:0 20px" data-act="reload">Qayta urinish</button></div>';
-    else if (!D) html = '<div class="center"><div class="spin" role="status" aria-label="Yuklanmoqda"></div><div class="small muted">Yuklanmoqda\u2026</div></div>';
+    var ae = document.activeElement, fin = ae && ae.getAttribute && ae.getAttribute('data-in'), sel = ae && ae.selectionStart;
+    if (S.fatal) html = '<div class="center"><img src="' + LOGO_EMBLEM + '" alt="" width="72" height="72" style="background:var(--navy);border-radius:16px;padding:8px"><div class="ttl">' + esc(S.fatal) + '</div><a class="btn p h44" style="flex:none;padding:0 20px;text-decoration:none" href="https://t.me/' + BOT + '">Botni ochish</a></div>';
+    else if (!D && S.error) html = '<div class="center"><div class="ttl">' + esc(S.error) + '</div><button class="btn p h44" style="flex:none;padding:0 20px" data-act="reload">Qayta urinish</button></div>';
+    else if (!D) html = '<div class="center"><div class="spin" role="status" aria-label="Yuklanmoqda"></div><div class="meta">Yuklanmoqda\u2026</div></div>';
     else html = screen();
-    html += sheetView();
+    html += sheetView() + viewerView();
     if (S.toast) html += '<div class="toast' + (S.toast.err ? ' err' : '') + '" role="status">' + esc(S.toast.msg) + '</div>';
     if (S.busy && D) html += '<div class="busy" aria-hidden="true"></div>';
     app.innerHTML = html;
-    if (S.busy) Array.prototype.forEach.call(app.querySelectorAll('[data-act]'), function (b) { if (b.tagName === 'BUTTON' && b.getAttribute('data-act') !== 'back') b.disabled = true; });
+    if (S.busy) Array.prototype.forEach.call(app.querySelectorAll('button[data-act]'), function (b) { var a = b.getAttribute('data-act'); if (a !== 'back' && a !== 'viewClose') b.disabled = true; });
     window.scrollTo(0, y);
-    if (focusIn) { var el = app.querySelector('[data-in="' + focusIn + '"]'); if (el) { el.focus(); try { if (selS != null) el.setSelectionRange(selS, selS); } catch (e) {} } }
+    if (fin) { var el = app.querySelector('[data-in="' + fin + '"]'); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
     if (tg) {
-      try { if (S.stack.length || S.sheet) tg.BackButton.show(); else tg.BackButton.hide(); } catch (e) {}
-      try { var dark = document.documentElement.classList.contains('dark'); var hdrOn = D && !S.stack.length && (S.tab === 'home' || S.tab === 'today');
-        tg.setHeaderColor(hdrOn ? (dark ? '#0B0F17' : '#171D2A') : (dark ? '#1B2130' : '#FFFFFF')); tg.setBackgroundColor(dark ? '#10141D' : '#F4F3EF'); } catch (e) {}
+      try { if (S.stack.length || S.sheet || S.viewer) tg.BackButton.show(); else tg.BackButton.hide(); } catch (e) {}
+      try { var navyTop = D && !S.stack.length && (S.tab === 'home' || S.tab === 'today'); tg.setHeaderColor(navyTop ? '#171D2A' : '#FFFFFF'); tg.setBackgroundColor('#F4F3EF'); } catch (e) {}
     }
   }
 
+  // ---------- fayl tanlash ----------
+  function readFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+        var url = URL.createObjectURL(file), img = new Image();
+        img.onload = function () {
+          var k = Math.min(1, 1920 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          var b64 = c.toDataURL('image/jpeg', 0.86).split(',')[1];
+          resolve({ name: file.name.replace(/\.(png|webp|jpeg)$/i, '.jpg'), mime: 'image/jpeg', b64: b64, size: Math.round(b64.length * 0.75) });
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Rasmni o\u2018qib bo\u2018lmadi')); };
+        img.src = url;
+        return;
+      }
+      if (file.size > MAX_FILE) return reject(new Error(file.name + ' \u2014 10 MB dan katta'));
+      var fr = new FileReader();
+      fr.onload = function () { resolve({ name: file.name, mime: file.type || '', b64: String(fr.result).split(',')[1] || '', size: file.size }); };
+      fr.onerror = function () { reject(new Error('Faylni o\u2018qib bo\u2018lmadi')); };
+      fr.readAsDataURL(file);
+    });
+  }
+  function okType(file) { return /^image\//i.test(file.type) || /pdf|excel|spreadsheetml/i.test(file.type) || /\.(pdf|xls|xlsx|xlsm|xlsb|png|jpe?g|heic|webp)$/i.test(file.name); }
+  fpick.addEventListener('change', function () {
+    var files = Array.prototype.slice.call(fpick.files || []), target = S.pickFor;
+    fpick.value = '';
+    if (!files.length) return;
+    if (target === 'sub') { var bad = files.filter(function (f) { return !okType(f); }); if (bad.length) { toast(bad[0].name + ' \u2014 faqat rasm, PDF yoki Excel fayl qabul qilinadi', true); render(); return; } }
+    if (target === 'new') files = files.slice(0, 1);
+    S.busy = true; render();
+    Promise.all(files.map(readFile)).then(function (list) {
+      S.busy = false;
+      if (target === 'sub' && S.sub) S.sub.files = S.sub.files.concat(list).slice(0, 5);
+      if (target === 'new' && S.form) S.form.file = list[0];
+      render();
+    }).catch(function (e) { S.busy = false; toast(e.message || 'Faylni o\u2018qib bo\u2018lmadi', true); render(); });
+  });
+
   // ---------- hodisalar ----------
+  function attr(el, k) { return el.getAttribute('data-' + k); }
   var ACT = {
-    tab: function (el) { S.tab = el.getAttribute('data-tab'); S.stack = []; render(); window.scrollTo(0, 0); },
-    open: function (el) { push({ type: 'detail', id: el.getAttribute('data-id') }); },
+    tab: function (el) { S.tab = attr(el, 'tab'); S.stack = []; S.attDay = null; if (S.tab === 'report') loadReport(); render(); window.scrollTo(0, 0); },
+    open: function (el) { push({ type: 'detail', id: attr(el, 'id') }); },
     back: back,
-    reload: function () { boot(false); },
-    filter: function (el) { S.filter[el.getAttribute('data-scope')] = el.getAttribute('data-v'); render(); },
-    start: function (el) { run('start', { id: el.getAttribute('data-id') }); },
-    prog: function (el) { run('progress', { id: el.getAttribute('data-id'), pct: +el.getAttribute('data-pct') }); },
-    handoff: function (el) { run('handoff', { id: el.getAttribute('data-id'), flow: el.getAttribute('data-flow') }); },
-    accept: function (el) { run('accept', { id: el.getAttribute('data-id') }); },
-    retAsk: function (el) { S.sheet = { kind: 'ret', id: el.getAttribute('data-id'), text: '' }; render(); },
-    retSend: function () { var s = S.sheet; if (!s.text || !s.text.trim()) return toast('Sababini yozing', true), render(); run('return', { id: s.id, reason: s.text }); },
-    remind: function (el) { run('remind', { id: el.getAttribute('data-id') }); },
-    files: function (el) { run('files', { id: el.getAttribute('data-id'), which: el.getAttribute('data-which') }); },
-    ext: function (el) { run('ext', { id: el.getAttribute('data-id'), decision: el.getAttribute('data-v') }); },
-    staff: function (el) { run('staff', { sid: el.getAttribute('data-sid'), decision: el.getAttribute('data-v') }); },
-    mine: function (el) { run('mine_done', { id: el.getAttribute('data-id') }); },
+    reload: function () { S.files = {}; boot(false); },
+    filter: function (el) { S.filter[attr(el, 'scope')] = attr(el, 'v'); render(); },
+    start: function (el) { run('start', { id: attr(el, 'id') }); },
+    prog: function (el) { run('progress', { id: attr(el, 'id'), pct: +attr(el, 'pct') }); },
+    handoff: function (el) { run('handoff', { id: attr(el, 'id'), flow: attr(el, 'flow') }); },
+    accept: function (el) { run('accept', { id: attr(el, 'id') }); },
+    retAsk: function (el) { S.sheet = { kind: 'ret', id: attr(el, 'id'), text: '' }; render(); },
+    retSend: function () { var s = S.sheet; if (!s.text || !s.text.trim()) { toast('Sababini yozing', true); return render(); } run('return', { id: s.id, reason: s.text }); },
+    remind: function (el) { run('remind', { id: attr(el, 'id') }); },
+    filesBot: function (el) { run('files', { id: attr(el, 'id'), which: attr(el, 'which') }); },
+    view: function (el) {
+      var id = attr(el, 'id'), w = attr(el, 'which'), i = +attr(el, 'idx'), t = byId(id), list = t ? (w === 'fa' ? t.attach : t.proof) : [];
+      loadFile(id, w, i); S.viewer = { key: fileKey(id, w, i), name: list[i] && list[i].name }; render();
+    },
+    viewClose: function () { S.viewer = null; render(); },
+    ext: function (el) { run('ext', { id: attr(el, 'id'), decision: attr(el, 'v') }); },
+    staffDo: function (el) { run('staff', { sid: attr(el, 'sid'), decision: attr(el, 'v') }); },
+    staffOpen: function (el) { S.leaveForm = null; push({ type: 'staff', sid: attr(el, 'sid') }); },
+    staffTasks: function (el) { S.q = attr(el, 'name'); S.filter.tasks = 'all'; S.tab = 'tasks'; S.stack = []; render(); window.scrollTo(0, 0); },
+    newFor: function (el) { S.form = newForm(attr(el, 'sid')); push({ type: 'new' }); },
+    leaveForm: function (el) { var d = dmy(now()).split('.').reverse().join('-'); S.leaveForm = { sid: attr(el, 'sid'), from: d, to: d, type: 0 }; render(); },
+    leaveFormClose: function () { S.leaveForm = null; render(); },
+    leaveSave: function () {
+      var f = S.leaveForm;
+      if (!f.from) { toast('Sanani tanlang', true); return render(); }
+      run('leave_add', { sid: f.sid, from: f.from, to: f.to || f.from, type: f.type }, function () { S.leaveForm = null; });
+    },
+    leaveCancel: function (el) { run('leave_cancel', { lid: attr(el, 'lid') }); },
+    repPeriod: function (el) { S.repPeriod = attr(el, 'v'); loadReport(); render(); },
+    repReload: function () { S.report[S.repPeriod] = null; loadReport(); render(); },
+    calDay: function (el) { var p = attr(el, 'date').split('.'), ms = Date.UTC(+p[2], +p[1] - 1, +p[0], 12) - TZ; if (dayNo(ms) === dayNo(now())) { S.attDay = null; render(); } else loadAttDay(ms); },
+    attPrev: function () { loadAttDay((S.attDay ? S.attDay.ms : now()) - 86400000); },
+    attNext: function () { var nx = (S.attDay ? S.attDay.ms : now()) + 86400000; if (dayNo(nx) >= dayNo(now())) { S.attDay = null; render(); } else loadAttDay(nx); },
+    mine: function (el) { run('mine_done', { id: attr(el, 'id') }); },
     attCame: function () { run('att', { kind: 'came' }); },
     attLate: function () { S.sheet = { kind: 'late', text: '' }; render(); },
     attAbs: function () { S.sheet = { kind: 'abs', text: '' }; render(); },
-    lateSend: function () { var s = S.sheet; if (!s.text || !s.text.trim()) return toast('Sababini yozing', true), render(); run('att', { kind: 'late', reason: s.text }); },
-    absSend: function (el) { var r = el.getAttribute('data-v') || (S.sheet.text || '').trim(); if (!r) return toast('Sababini tanlang yoki yozing', true), render(); run('att', { kind: 'absent', reason: r }); },
+    lateSend: function () { var s = S.sheet; if (!s.text || !s.text.trim()) { toast('Sababini yozing', true); return render(); } run('att', { kind: 'late', reason: s.text }); },
+    absSend: function (el) { var r = attr(el, 'v') || (S.sheet.text || '').trim(); if (!r) { toast('Sababini tanlang yoki yozing', true); return render(); } run('att', { kind: 'absent', reason: r }); },
     sheetClose: function () { S.sheet = null; render(); },
     shade: function (el, ev) { if (ev.target === el) { S.sheet = null; render(); } },
+    submitOpen: function (el) { S.sub = { id: attr(el, 'id'), files: [], note: '' }; push({ type: 'submit' }); },
+    pick: function () { S.pickFor = 'sub'; fpick.multiple = true; fpick.click(); },
+    pickNew: function () { S.pickFor = 'new'; fpick.multiple = false; fpick.click(); },
+    fileDel: function (el) { S.sub.files.splice(+attr(el, 'idx'), 1); render(); },
+    newFileDel: function () { S.form.file = null; render(); },
+    submitSend: function () {
+      var f = S.sub;
+      run('submit', { id: f.id, note: f.note, files: f.files.map(function (x) { return { name: x.name, mime: x.mime, b64: x.b64 }; }) }, function () { S.sub = null; S.stack = []; });
+    },
     new: function () { S.form = newForm(); push({ type: 'new' }); },
-    pick: function (el) { var sid = el.getAttribute('data-sid'), i = S.form.sids.indexOf(sid); if (i >= 0) S.form.sids.splice(i, 1); else S.form.sids.push(sid); render(); },
-    pri: function (el) { S.form.pri = el.getAttribute('data-v'); render(); },
-    due: function (el) { S.form.due = el.getAttribute('data-v'); render(); },
+    pickSelf: function () { S.form.self = !S.form.self; render(); },
+    pickP: function (el) { var sid = attr(el, 'sid'), i = S.form.sids.indexOf(sid); if (i >= 0) S.form.sids.splice(i, 1); else S.form.sids.push(sid); render(); },
+    pri: function (el) { S.form.pri = attr(el, 'v'); render(); },
+    due: function (el) { S.form.due = attr(el, 'v'); render(); },
     send: function () {
       var f = S.form;
-      if (f.due === 'custom' && !f.dueAt) return toast('Sana va vaqtni tanlang', true), render();
-      run('new_task', { sids: f.sids, text: f.text, pri: f.pri, due: f.due, dueAt: f.dueAt }, function () { S.stack = []; S.form = null; });
+      if (f.due === 'custom' && !f.dueAt) { toast('Sana va vaqtni tanlang', true); return render(); }
+      run('new_task', { sids: f.sids, self: f.self, text: f.text, pri: f.pri, due: f.due, dueAt: f.dueAt, file: f.file ? { name: f.file.name, mime: f.file.mime, b64: f.file.b64 } : null },
+        function () { S.stack = []; S.form = null; });
     }
   };
   document.addEventListener('click', function (ev) {
@@ -646,27 +953,29 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (ACT[a]) ACT[a](el, ev);
   });
   document.addEventListener('input', function (ev) {
-    var k = ev.target.getAttribute && ev.target.getAttribute('data-in');
+    var t = ev.target, k = t.getAttribute && t.getAttribute('data-in'), lf = t.getAttribute && t.getAttribute('data-lf');
+    if (lf && S.leaveForm) { S.leaveForm[lf] = t.value; if (lf === 'from' && (!S.leaveForm.to || S.leaveForm.to < t.value)) { S.leaveForm.to = t.value; render(); } return; }
     if (!k) return;
-    if (k === 'q') { S.q = ev.target.value; render(); return; }
-    if (k === 'sheetText') { if (S.sheet) S.sheet.text = ev.target.value; return; }
+    if (k === 'q') { S.q = t.value; render(); return; }
+    if (k === 'sheetText') { if (S.sheet) S.sheet.text = t.value; return; }
+    if (k === 'subNote') { if (S.sub) { var was = !!S.sub.note.trim(); S.sub.note = t.value; if (D.me.textProof && was !== !!t.value.trim()) render(); } return; }
     if (S.form) {
-      S.form[k] = ev.target.value;
-      if (k === 'text') { var b = app.querySelector('[data-act="send"]'); if (b) b.disabled = !(S.form.sids.length && S.form.text.trim()); }
+      var before = !!((S.form.sids.length || S.form.self) && S.form.text.trim());
+      S.form[k] = t.value;
+      if (k === 'dueAt' || before !== !!((S.form.sids.length || S.form.self) && S.form.text.trim())) render();
     }
   });
+  document.addEventListener('change', function (ev) { var t = ev.target, lf = t.getAttribute && t.getAttribute('data-lf'); if (lf && S.leaveForm) S.leaveForm[lf] = t.value; });
 
   // ---------- ishga tushirish ----------
-  function theme() { if (tg && tg.colorScheme === 'dark') document.documentElement.classList.add('dark'); else document.documentElement.classList.remove('dark'); }
   if (!tg || !tg.initData) { S.fatal = 'Bu ilova Telegram\u2018dagi @' + BOT + ' boti ichida ochiladi.'; render(); return; }
   try { tg.ready(); tg.expand(); } catch (e) {}
-  theme();
-  try { tg.onEvent('themeChanged', function () { theme(); render(); }); tg.BackButton.onClick(back); } catch (e) {}
+  try { tg.BackButton.onClick(back); } catch (e) {}
   var cached = loadCache();
   if (cached && cached.ok) { accept(cached); D.now = Date.now(); loadedAt = Date.now(); }
   render();
   boot(!!cached);
-  setInterval(function () { if (D && !S.busy && !S.sheet && document.visibilityState === 'visible') render(); }, 60000);
+  setInterval(function () { if (D && !S.busy && !S.sheet && !S.viewer && !top() && document.visibilityState === 'visible') render(); }, 60000);
 })();
 </script>
 </body>
