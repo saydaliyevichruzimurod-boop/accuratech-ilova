@@ -1019,6 +1019,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     }
     if (t.attach && t.attach.length) body += sect('Vazifa ilovasi', '', proofTiles(t, 'fa', t.attach));
     if ((t.proof && t.proof.length) || t.note) body += sect(t.mine ? 'Siz topshirgan isbot' : 'Hodim topshirgan isbot', '', (t.proof && t.proof.length ? proofTiles(t, 'fe', t.proof) : '') + (t.note ? '<div class="quote">\u00ab' + esc(t.note) + '\u00bb</div>' : ''));
+    if (t.arch) body += '<button class="btn h44" style="flex:none" data-act="openUrl" data-url="' + esc(t.arch) + '">\ud83d\udcc1 Drive arxivida ochish</button>';
     if (t.bnote && t.status !== 'Bajarildi') body += sect((t.by ? esc(first(t.by)) : 'Rahbar') + ' izohi', '', '<div class="quote" style="border-color:#F3C7C3">' + esc(t.bnote) + '</div>');
     if (t.mine && t.status === 'Bajarilmoqda' && !(t.steps && t.steps.length)) {
       body += sect('Qanchasi bajarildi?', '', '<div class="btns">' + [25, 50, 75].map(function (p) {
@@ -1400,6 +1401,11 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     moveDo: function (el) { run('task_move', { id: S.sheet.id, to: attr(el, 'sid') }); },
     moveAllAsk: function (el) { S.sheet = { kind: 'moveAll', sid: attr(el, 'sid') }; render(); },
     moveAllDo: function (el) { run('tasks_move', { sid: S.sheet.sid, to: attr(el, 'sid') }); },
+    openUrl: function (el) {
+      var u = attr(el, 'url');
+      if (!/^https:\/\/drive\.google\.com\//.test(u)) return;
+      if (tg && tg.openLink) tg.openLink(u); else window.open(u, '_blank', 'noopener');
+    },
     tabelAsk: function () { S.sheet = { kind: 'tabel' }; render(); },
     tabelDo: function (el) { fileReq('tabel', { y: +attr(el, 'y'), mo: +attr(el, 'mo') }); },
     backupDo: function () { fileReq('backup'); },
