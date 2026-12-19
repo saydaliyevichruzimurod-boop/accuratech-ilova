@@ -201,7 +201,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   var app = document.getElementById('app'), fpick = document.getElementById('fpick');
   var D = null, loadedAt = 0;
   var S = { tab: null, stack: [], filter: {}, q: '', form: null, sub: null, sheet: null, busy: false, toast: null, error: null, fatal: null,
-    files: {}, viewer: null, attDay: null, report: {}, repPeriod: 'week', pickFor: null, leaveForm: null, noteForm: null, staffSeg: 'staff', clientForm: null, cq: '', recForm: null, tplForm: null, kpiM: null, kpiData: {}, lrForm: null, eodEdit: false, eodText: null };
+    files: {}, viewer: null, attDay: null, report: {}, repPeriod: 'week', pickFor: null, leaveForm: null, noteForm: null, staffSeg: 'staff', clientForm: null, cq: '', recForm: null, tplForm: null, kpiM: null, kpiData: {}, lrForm: null, eodEdit: false, eodText: null, imp: null };
 
   // ---------- yordamchilar ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -577,7 +577,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         (x.od ? '<span class="chip c-red">' + x.od + ' kechikkan</span>' : '') + '<span style="color:#A7A399;display:flex">' + I.next + '</span></button>';
     }
     var search = all.length > 6 ? '<label class="search">' + I.search + '<input type="search" data-in="cq" placeholder="Mijoz nomi, STIR yoki mas\u2018ul" aria-label="Mijoz qidirish" value="' + esc(S.cq) + '"></label>' : '';
-    var form = S.clientForm && !S.clientForm.cid ? clientFormView(S.clientForm) : '<button class="dash s" data-act="clientNew">' + I.plus + 'Mijoz qo\u2018shish</button>';
+    var form = S.clientForm && !S.clientForm.cid ? clientFormView(S.clientForm) : '<div class="btns"><button class="dash s" data-act="clientNew">' + I.plus + 'Mijoz qo\u2018shish</button><button class="dash s" data-act="impOpen">\ud83d\udce5 Excel\u2019dan yuklash</button></div>';
     var la = act.filter(hit), lo = off.filter(hit);
     return wtop('Mijozlar', '<span class="meta">' + act.length + ' ta faol</span>', segStaff() + search) + '<main class="main gap16">' + form +
       (la.length ? '<div class="list">' + la.map(row).join('') + '</div>' : (act.length ? emptyCard('Topilmadi') : emptyCard('Hali mijoz yo\u2018q. Mijoz qo\u2018shsangiz, vazifa berishda tanlanadi va hisobotda mijozlar bo\u2018yicha natija chiqadi.'))) +
@@ -762,6 +762,16 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     return sect('Shaxsiy qaydlar' + (list.length ? ' <span class="xs">(' + list.length + ')</span>' : ''), '<span class="lock">' + I.lock + 'faqat sizga ko\u2018rinadi</span>',
       add + (cards || (f ? '' : '<div class="meta">Hali qayd yo\u2018q. Qaydlar hodimga ham, Ish boshqaruvchiga ham ko\u2018rinmaydi.</div>')));
   }
+  function staffClients(s) {
+    var mine = (D.clientsAll || []).filter(function (c) { return c.sid === s.sid && c.status !== 'Faol emas'; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    if (!mine.length && !/buxgalter/i.test(s.pos || '')) return '';
+    var list = mine.map(function (c) {
+      var x = c.stats || {};
+      return '<button class="li" data-act="clientOpen" data-cid="' + esc(c.cid) + '"><div class="av" style="border-radius:10px">' + I.bld + '</div><div class="grow"><div class="nm">' + esc(c.name) + '</div>' +
+        '<div class="xs">' + esc(c.type || '\u2014') + (c.inn ? ' \u00b7 ' + esc(c.inn) : '') + ' \u00b7 ochiq ' + (x.open || 0) + '</div></div>' + (x.od ? '<span class="chip c-red">' + x.od + ' kechikkan</span>' : '') + '<span style="color:#A7A399;display:flex">' + I.next + '</span></button>';
+    }).join('');
+    return sect('Mas\u2018ul mijozlari', '<span class="meta">' + mine.length + ' ta</span>', mine.length ? '<div class="list">' + list + '</div>' : '<div class="meta">Hali mijoz biriktirilmagan. Mijoz kartasida yoki Excel orqali biriktiriladi.</div>');
+  }
   function staffProfile(sid) {
     var s = staffSid(sid);
     if (!s) return backBar('Hodim') + '<main class="main gap16">' + emptyCard('Hodim topilmadi') + '</main>';
@@ -789,6 +799,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         '<div class="tile c-green"><b>' + (x.sub || 0) + '</b><span>Topshirgan</span></div><div class="tile c-gray"><b>' + (x.onTime == null ? '\u2014' : x.onTime + '%') + '</b><span>O\u2018z vaqtida</span></div></div>' +
         '<div class="card" style="gap:4px"><div class="nm">Davomat</div><div class="meta">keldi ' + (a.came || 0) + '/' + (a.days || 0) + ' \u00b7 kechikdi ' + (a.late || 0) + ' marta' + (a.lateMin ? ' (' + a.lateMin + ' daq)' : '') + ' \u00b7 kelmadi ' + (a.absent || 0) + ' \u00b7 javobsiz ' + (a.noans || 0) + '</div>' +
         (x.ret ? '<div class="meta">Qaytarilgan vazifalar: ' + x.ret + '</div>' : '') + '</div>') +
+      staffClients(s) +
       sect('Ta\u2018tillar', '', (lv ? '<div class="list">' + lv + '</div>' : (f ? '' : '<div class="meta">Belgilangan ta\u2018til yo\u2018q.</div>')) + form) +
       notesSection(s) +
       (s.status === 'Faol' && (x.open || 0) ? '<button class="btn h44" style="flex:none" data-act="moveAllAsk" data-sid="' + esc(s.sid) + '">\ud83d\udd00 Ochiq vazifalarini (' + x.open + ') boshqa hodimga o\u2018tkazish</button>' : '') +
@@ -1141,6 +1152,25 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<button class="opt" data-act="absSend" data-v="Kasal">Kasalman</button><button class="opt" data-act="absSend" data-v="Ta\u2018til yoki ruxsat olingan">Ta\u2018til / ruxsat olganman</button>' +
       '<textarea rows="2" data-in="sheetText" placeholder="Boshqa sabab">' + esc(s.text || '') + '</textarea>' +
       '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn p h44" data-act="absSend">Yuborish</button></div>';
+    if (s.kind === 'imp') {
+      var im = S.imp, rr = im && im.res;
+      if (!rr) inner = '<h3>Mijozlarni Excel\u2019dan yuklash</h3><div class="meta">Ro\u2018yxatni .xlsx yoki .csv faylda tanlang. Ustunlar: <b>Nomi</b> (majburiy), Turi, STIR, Mas\u2018ul buxgalter, Telefon, Izoh. Saqlashdan oldin nima qo\u2018shilishi ko\u2018rsatiladi.</div>' +
+        '<button class="btn p h48" style="flex:none" data-act="impPick">Faylni tanlash</button><button class="btn h44" style="flex:none" data-act="impTpl">\ud83d\udcc4 Shablonni botga olish</button><button class="lnk" data-act="sheetClose">Bekor</button>';
+      else {
+        var li = function (arr, f) { return arr.length ? '<div class="list" style="max-height:30vh;overflow:auto">' + arr.slice(0, 30).map(f).join('') + (arr.length > 30 ? '<div class="li"><div class="xs">\u2026 yana ' + (arr.length - 30) + ' ta</div></div>' : '') + '</div>' : ''; };
+        var cnt = rr.add.length + rr.upd.length;
+        inner = '<h3>' + esc(im.file.name) + '</h3>' +
+          (rr.saved ? '<div class="card" style="background:#E7F4EC"><b>\u2705 Saqlandi:</b> ' + rr.saved.added + ' ta qo\u2018shildi, ' + rr.saved.upd + ' ta yangilandi</div>' : '') +
+          '<div class="tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="tile c-green"><b>' + rr.add.length + '</b><span>Yangi</span></div><div class="tile c-blue"><b>' + rr.upd.length + '</b><span>Yangilanadi</span></div><div class="tile c-gray"><b>' + rr.same + '</b><span>O\u2018zgarishsiz</span></div><div class="tile c-red"><b>' + rr.bad.length + '</b><span>Xato</span></div></div>' +
+          (rr.add.length ? '<div class="nm">Yangi mijozlar</div>' + li(rr.add, function (x) { return '<div class="li"><div class="grow"><div class="nm">' + esc(x.name) + '</div><div class="xs">' + esc(x.type) + (x.inn ? ' \u00b7 ' + esc(x.inn) : '') + (x.resp ? ' \u00b7 ' + esc(x.resp) : ' \u00b7 mas\u2018ulsiz') + '</div></div></div>'; }) : '') +
+          (rr.upd.length ? '<div class="nm">Yangilanadi</div>' + li(rr.upd, function (x) { return '<div class="li"><div class="grow"><div class="nm">' + esc(x.name) + '</div><div class="xs">' + esc(x.what.join(', ')) + (x.resp ? ' \u2192 ' + esc(x.resp) : '') + '</div></div></div>'; }) : '') +
+          (rr.bad.length ? '<div class="nm">Qo\u2018shilmaydi</div>' + li(rr.bad, function (x) { return '<div class="li"><div class="grow"><div class="xs">' + x.line + '-qator' + (x.name ? ' (' + esc(x.name) + ')' : '') + ': ' + esc(x.why) + '</div></div></div>'; }) : '') +
+          (rr.warn.length ? '<div class="nm">E\u2018tibor bering</div>' + li(rr.warn, function (x) { return '<div class="li"><div class="grow"><div class="xs">' + x.line + '-qator (' + esc(x.name) + '): ' + esc(x.why) + '</div></div></div>'; }) : '') +
+          (rr.saved ? '<button class="btn p h44" style="flex:none" data-act="sheetClose">Yopish</button>' :
+            '<div class="btns"><button class="btn h44" data-act="impPick">Boshqa fayl</button>' + (cnt ? '<button class="btn p h44" data-act="impSave">Saqlash (' + cnt + ')</button>' : '<button class="btn h44" data-act="sheetClose">Yopish</button>') + '</div>' +
+            (cnt ? '' : '<div class="xs">Saqlanadigan o\u2018zgarish yo\u2018q.</div>'));
+      }
+    }
     if (s.kind === 'tabel') {
       var tp = P(now()), py = tp.mo === 1 ? tp.y - 1 : tp.y, pm = tp.mo === 1 ? 12 : tp.mo - 1, cap = function (x) { return x.charAt(0).toUpperCase() + x.slice(1); };
       inner = '<h3>Davomat tabeli (Excel)</h3><div style="display:flex;flex-direction:column;gap:8px">' +
@@ -1246,11 +1276,25 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       fr.readAsDataURL(file);
     });
   }
+  var FPICK_ACCEPT = fpick.getAttribute('accept');
   function okType(file) { return /^image\//i.test(file.type) || /pdf|excel|spreadsheetml/i.test(file.type) || /\.(pdf|xls|xlsx|xlsm|xlsb|png|jpe?g|heic|webp)$/i.test(file.name); }
   fpick.addEventListener('change', function () {
     var files = Array.prototype.slice.call(fpick.files || []), target = S.pickFor;
     fpick.value = '';
+    fpick.setAttribute('accept', FPICK_ACCEPT);
     if (!files.length) return;
+    if (target === 'imp') {
+      var fl = files[0];
+      if (!/\.(xlsx|xlsm|csv)$/i.test(fl.name)) { toast('Faqat .xlsx yoki .csv fayl', true); return; }
+      S.busy = true; render();
+      readFile(fl).then(function (f) { return call('clients_import', { file: f }).then(function (res) { return { f: f, res: res }; }); }).then(function (o) {
+        S.busy = false;
+        if (o.res && o.res.ok) { S.imp = { file: o.f, res: o.res }; S.sheet = { kind: 'imp' }; }
+        else toast((o.res && o.res.msg) || 'Faylni o\u2018qib bo\u2018lmadi', true);
+        render();
+      }).catch(function (e) { S.busy = false; toast((e && e.message) || 'Faylni o\u2018qib bo\u2018lmadi', true); render(); });
+      return;
+    }
     if (target === 'sub') { var bad = files.filter(function (f) { return !okType(f); }); if (bad.length) { toast(bad[0].name + ' \u2014 faqat rasm, PDF yoki Excel fayl qabul qilinadi', true); render(); return; } }
     if (target === 'new' || target === 'note') files = files.slice(0, 1);
     S.busy = true; render();
@@ -1405,6 +1449,24 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       var u = attr(el, 'url');
       if (!/^https:\/\/drive\.google\.com\//.test(u)) return;
       if (tg && tg.openLink) tg.openLink(u); else window.open(u, '_blank', 'noopener');
+    },
+    impOpen: function () { S.imp = null; S.sheet = { kind: 'imp' }; render(); },
+    impTpl: function () { fileReq('clients_tpl'); },
+    impPick: function () {
+      S.pickFor = 'imp'; fpick.multiple = false;
+      fpick.setAttribute('accept', '.xlsx,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv');
+      fpick.click();
+    },
+    impSave: function () {
+      var im = S.imp;
+      if (!im || S.busy) return;
+      S.busy = true; render();
+      call('clients_import', { file: im.file, save: true }).then(function (res) {
+        S.busy = false;
+        if (res && res.ok) { im.res = res; haptic('success'); toast(res.msg || 'Saqlandi'); boot(true); }
+        else { haptic('error'); toast((res && res.msg) || 'Saqlab bo\u2018lmadi', true); }
+        S.sheet = { kind: 'imp' }; render();
+      }).catch(function () { S.busy = false; toast('Internetga ulanib bo\u2018lmadi', true); render(); });
     },
     tabelAsk: function () { S.sheet = { kind: 'tabel' }; render(); },
     tabelDo: function (el) { fileReq('tabel', { y: +attr(el, 'y'), mo: +attr(el, 'mo') }); },
