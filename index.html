@@ -230,7 +230,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   }
   function first(n) { return String(n || '').trim().split(/\s+/)[0]; }
   function openWork(t) { return t.status === 'Yangi' || t.status === 'Bajarilmoqda'; }
-  function isOpen(t) { return openWork(t) || t.status === 'Tekshiruvda'; }
+  function planned(t) { return t.status === 'Rejalashtirilgan'; }
+  function isOpen(t) { return openWork(t) || t.status === 'Tekshiruvda' || planned(t); }
   function overdue(t) { return openWork(t) && t.due && t.due < now(); }
   function st(t) {
     if (t.status === 'Tekshiruvda') return ['Tekshiruvda', 'c-amber', 'var(--amber)'];
@@ -238,10 +239,11 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (t.status === 'Bajarilmoqda') return ['Bajarilmoqda', 'c-blue', 'var(--blue)'];
     if (t.status === 'Bajarildi') return ['Bajarildi', 'c-green', 'var(--green)'];
     if (t.status === 'Bekor qilindi') return ['Bekor qilindi', 'c-gray', 'var(--muted)'];
+    if (planned(t)) return ['Rejalashtirilgan', 'c-gray', 'var(--muted)'];
     return ['Yangi', 'c-gray', 'var(--gray)'];
   }
   function pct(t) { return t.status === 'Tekshiruvda' || t.status === 'Bajarildi' ? 100 : t.status === 'Bajarilmoqda' ? (t.prog || 0) : 0; }
-  function rank(t) { return t.status === 'Tekshiruvda' ? 0 : overdue(t) ? 1 : t.status === 'Bajarilmoqda' ? 2 : t.status === 'Yangi' ? 3 : 4; }
+  function rank(t) { return t.status === 'Tekshiruvda' ? 0 : overdue(t) ? 1 : t.status === 'Bajarilmoqda' ? 2 : t.status === 'Yangi' ? 3 : planned(t) ? 4 : 5; }
   function sortOpen(a, b) { return rank(a) - rank(b) || (a.due || 9e15) - (b.due || 9e15); }
   function sortAll(a, b) { var oa = isOpen(a) ? 0 : 1, ob = isOpen(b) ? 0 : 1; return oa - ob || (oa ? (b.upd || 0) - (a.upd || 0) : sortOpen(a, b)); }
   function byId(id) { for (var i = 0; i < D.tasks.length; i++) if (D.tasks[i].id === id) return D.tasks[i]; return null; }
@@ -409,8 +411,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     return '<button class="card' + (od ? ' od' : '') + '" data-act="open" data-id="' + esc(t.id) + '">' +
       '<div class="btw">' + chip(t) + '<span class="id">' + esc(t.id) + '</span></div>' +
       '<div class="ttl clamp">' + esc(t.text) + '</div>' + (t.client ? '<span class="cl">' + I.bld + esc(t.client) + '</span>' : '') +
-      '<div class="btw meta"><span>' + esc(who || '') + stepTag(t) + '</span><span' + (od ? ' style="color:var(--red);font-weight:600"' : '') + '>' + esc(t.due ? when(t.due) : 'muddatsiz') + '</span></div>' +
-      (t.status !== 'Bekor qilindi' ? bar(pct(t), s[2]) : '') + '</button>';
+      '<div class="btw meta"><span>' + esc(who || '') + stepTag(t) + '</span><span' + (od ? ' style="color:var(--red);font-weight:600"' : '') + '>' + esc(planned(t) ? 'Yetkaziladi: ' + (t.start ? when(t.start) : 'ish vaqtida') : t.due ? when(t.due) : 'muddatsiz') + '</span></div>' +
+      (t.status !== 'Bekor qilindi' && !planned(t) ? bar(pct(t), s[2]) : '') + '</button>';
   }
   function stepTag(t) { var sp = t.steps || []; if (!sp.length) return ''; var d = sp.filter(function (x) { return x.d; }).length; return (t.emp || t.by ? ' \u00b7 ' : '') + '\u2611 ' + d + '/' + sp.length; }
   function whoLine(t) { return D.me.role === 'rahbar' || (t.canReview && !t.mine) ? first(t.emp) : (t.by ? 'Bergan: ' + first(t.by) : ''); }
@@ -600,9 +602,10 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       work: function (t) { return t.status === 'Bajarilmoqda' && !overdue(t); },
       rev: function (t) { return t.status === 'Tekshiruvda'; },
       od: overdue,
-      done: function (t) { return t.status === 'Bajarildi'; }
+      done: function (t) { return t.status === 'Bajarildi'; },
+      plan: planned
     };
-    var defs = [['all', 'Hammasi'], ['work', 'Jarayonda'], ['rev', 'Tekshiruvda'], ['od', 'Kechikkan'], ['done', 'Bajarilgan']];
+    var defs = [['all', 'Hammasi'], ['work', 'Jarayonda'], ['rev', 'Tekshiruvda'], ['od', 'Kechikkan'], ['done', 'Bajarilgan']].concat(list.some(planned) ? [['plan', 'Rejalashtirilgan']] : []);
     var q = S.q.trim().toLowerCase();
     var shown = list.filter(F[cur] || F.all).filter(function (t) { return !q || (t.text + ' ' + t.emp + ' ' + t.id + ' ' + (t.client || '')).toLowerCase().indexOf(q) >= 0; }).sort(sortAll);
     var chips = '<div class="chips">' + defs.map(function (d) {
@@ -1156,7 +1159,9 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if ((t.prog && t.prog < 100) || (t.pnote && openWork(t))) ev.push(['var(--blue)', t.prog ? 'Jarayon: ' + t.prog + '%' : 'Jarayon', t.pnote || '']);
     if (t.ext) ev.push(['var(--blue)', 'Muddatni uzaytirish', t.ext]);
     if (t.started) ev.push(['var(--blue)', 'Boshladi', dm(t.started) + ' ' + hm(t.started)]);
-    ev.push(['#A7A399', 'Vazifa berildi', (t.given ? dm(t.given) + ' ' + hm(t.given) + ' \u00b7 ' : '') + (t.by ? t.by : (D.me.role === 'rahbar' ? 'siz' : 'rahbar'))]);
+    if (planned(t) && t.start) ev.push(['var(--muted)', 'Hodimga yetkaziladi', dm(t.start) + ' ' + hm(t.start)]);
+    if (!planned(t)) ev.push(['#A7A399', 'Vazifa berildi', (t.given ? dm(t.given) + ' ' + hm(t.given) + ' \u00b7 ' : '') + (t.by ? t.by : (D.me.role === 'rahbar' ? 'siz' : 'rahbar'))]);
+    if (t.made && (!t.given || t.given - t.made > 60000)) ev.push(['#A7A399', 'Vazifa yozildi', dm(t.made) + ' ' + hm(t.made) + ' \u00b7 ' + (t.by ? t.by : (D.me.role === 'rahbar' ? 'siz' : 'rahbar'))]);
     return '<ol class="tl">' + ev.map(function (e) { return '<li><i style="background:' + e[0] + '"></i><div><b>' + esc(e[1]) + '</b><span class="xs">' + esc(e[2]) + '</span></div></li>'; }).join('') + '</ol>';
   }
   function detailView(id) {
@@ -1166,7 +1171,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var sInfo = staffBy(t.emp), grid = [], s = st(t);
     if (!t.mine) grid.push(kv('Hodim', esc(first(t.emp)) + (sInfo && sInfo.pos ? ' \u00b7 ' + esc(sInfo.pos) : '')));
     grid.push(kv('Muhimlik', esc(priName(t.pri)), t.pri === 'Yuqori' ? 'color:var(--red)' : t.pri === 'Past' ? 'color:var(--green)' : ''));
-    grid.push(kv('Berilgan', t.given ? esc(dm(t.given) + ' \u00b7 ' + hm(t.given)) : '\u2014'));
+    if (planned(t)) grid.push(kv('Yetkaziladi', t.start ? esc(dm(t.start) + ' \u00b7 ' + hm(t.start)) : 'ish vaqtida'));
+    else grid.push(kv('Berilgan', t.given ? esc(dm(t.given) + ' \u00b7 ' + hm(t.given)) : '\u2014'));
     grid.push(kv('Muddat', t.due ? esc(dm(t.due) + ' \u00b7 ' + hm(t.due)) : 'muddatsiz', overdue(t) ? 'color:var(--red)' : ''));
     if (t.by) grid.push(kv('Bergan', esc(t.by)));
     if (t.client || (t.canReview && D.clients && D.clients.length)) grid.push('<div class="kv" style="grid-column:span 2"><span>Mijoz</span><b style="display:flex;align-items:center;gap:8px">' + (t.client ? esc(t.client) : '\u2014') +
@@ -1175,7 +1181,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       (desc ? '<p style="margin:0;font-size:14px;line-height:1.5;color:var(--gray);white-space:pre-wrap;word-break:break-word">' + esc(desc) + '</p>' : '') +
       (t.due && openWork(t) ? '<div class="meta" style="' + (overdue(t) ? 'color:var(--red);font-weight:600' : '') + '">' + esc(dur(t.due - now()) + (t.due >= now() ? ' qoldi' : ' o\u2018tdi')) + '</div>' : '') +
       '<div class="grid2" style="padding-top:12px;border-top:1px solid var(--line2)">' + grid.join('') + '</div>' +
-      (t.status !== 'Bekor qilindi' ? bar(pct(t), t.status === 'Tekshiruvda' ? '#A39A85' : s[2], 8) : '') + '</section>';
+      (t.status !== 'Bekor qilindi' && !planned(t) ? bar(pct(t), t.status === 'Tekshiruvda' ? '#A39A85' : s[2], 8) : '') + '</section>';
     if (t.steps && t.steps.length) {
       var canTick = t.mine && openWork(t), sd = t.steps.filter(function (x) { return x.d; }).length;
       body += sect('Bosqichlar', '<span class="meta">' + sd + '/' + t.steps.length + '</span>', '<div class="list">' + t.steps.map(function (x, i) {
@@ -1199,7 +1205,9 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     }
     body += sect('Tarix', '', timeline(t));
     var foot = '';
-    if (t.mine && t.status === 'Yangi') foot = '<div class="btns"><button class="btn h48" data-act="start" data-id="' + esc(t.id) + '">Boshlash</button><button class="btn p h48" data-act="submitOpen" data-id="' + esc(t.id) + '">Topshirish</button></div>';
+    if (t.canSendNow) foot = '<div class="btns"><button class="btn d h48" data-act="planCancel" data-id="' + esc(t.id) + '">Bekor qilish</button><button class="btn p h48" data-act="sendNow" data-id="' + esc(t.id) + '" style="flex:1.4">Hozir yuborish</button></div>' +
+      '<div class="hint">Hodimning ish vaqti boshlanganda o\u2018zi yetkaziladi.</div>';
+    else if (t.mine && t.status === 'Yangi') foot = '<div class="btns"><button class="btn h48" data-act="start" data-id="' + esc(t.id) + '">Boshlash</button><button class="btn p h48" data-act="submitOpen" data-id="' + esc(t.id) + '">Topshirish</button></div>';
     else if (t.mine && t.status === 'Bajarilmoqda') foot = '<button class="btn p h48" data-act="submitOpen" data-id="' + esc(t.id) + '">Topshirish</button>';
     else if (t.canReview && t.status === 'Tekshiruvda') foot = '<div class="btns"><button class="btn h48" data-act="retAsk" data-id="' + esc(t.id) + '">Qaytarish</button><button class="btn p h48" data-act="accept" data-id="' + esc(t.id) + '" style="flex:1.4">Qabul qilish</button></div>' +
       (me.role === 'rahbar' && t.by ? '<div class="hint">Bu vazifani ' + esc(t.by) + ' tekshiradi. Kerak bo\u2018lsa, siz ham hal qila olasiz.</div>' : '');
@@ -1227,7 +1235,12 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   }
 
   // ---------- yangi vazifa ----------
-  function newForm(sid, cid) { return { sids: sid ? [sid] : [], self: false, text: '', steps: [], pri: '2', due: P(now()).h < 17 ? 'td' : 'tm', dueAt: '', file: null, cid: cid || '', cidSet: !!cid }; }
+  function newForm(sid, cid) { return { sids: sid ? [sid] : [], self: false, text: '', steps: [], pri: '2', due: P(now()).h < 17 ? 'td' : 'tm', dueAt: '', start: 'now', startAt: '', file: null, cid: cid || '', cidSet: !!cid }; }
+  // Tanlangan hodimlardan qaysilari hozir ish vaqtida emas (vazifa keyingi ish vaqtida yetkaziladi)
+  function laterOf(f) {
+    if (f.start !== 'now') return [];
+    return (D.assignable || []).filter(function (p) { return f.sids.indexOf(p.sid) >= 0 && p.nextWork; });
+  }
   var STEP_RE = /^\s*(?:[-\u2022*\u2014\u2013]|\d{1,2}[.)])\s+(.+?)\s*$/;
   function splitStepsC(text) {
     var steps = [], rest = [];
@@ -1254,10 +1267,16 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     return '<div class="chips" style="padding-bottom:2px">' + list.map(function (tp) { return '<button class="fc' + (f.tplName === tp.name ? ' on' : '') + '" data-act="tplUse" data-tid="' + esc(tp.tid) + '">\ud83d\udccb ' + esc(tp.name) + '</button>'; }).join('') + '</div>';
   }
   function newView() {
-    var f = S.form, people = D.assignable || [], hr = P(now()).h;
-    var dues = [['1h', '1 soat'], ['2h', '2 soat'], ['4h', '4 soat'], ['td', 'Bugun 18:00'], ['tm', 'Ertaga 18:00'], ['3d', '3 kun'], ['7d', '1 hafta'], ['custom', 'Boshqa sana'], ['no', 'Muddatsiz']]
-      .filter(function (d) { return d[0] !== 'td' || hr < 17; });
-    var n = f.sids.length, boss = D.me.role === 'rahbar', ok = (n || f.self) && f.text.trim() && (f.due !== 'custom' || f.dueAt);
+    var f = S.form, people = D.assignable || [], hr = P(now()).h, later = laterOf(f), n = f.sids.length;
+    var shifted = f.start !== 'now' || (n && later.length === n);
+    var dues = [['1h', '1 soat'], ['2h', '2 soat'], ['4h', '4 soat'], ['td', shifted ? 'O\u2018sha kuni 18:00' : 'Bugun 18:00'], ['tm', shifted ? 'Ertasi kuni 18:00' : 'Ertaga 18:00'], ['3d', '3 kun'], ['7d', '1 hafta'], ['custom', 'Boshqa sana'], ['no', 'Muddatsiz']]
+      .filter(function (d) { return d[0] !== 'td' || hr < 17 || shifted; });
+    var boss = D.me.role === 'rahbar', ok = (n || f.self) && f.text.trim() && (f.due !== 'custom' || f.dueAt) && (f.start !== 'custom' || f.startAt);
+    var startSec = n ? '<section class="sec"><div class="sh"><h2>Boshlanish</h2></div><div class="seg">' + [['now', 'Darhol'], ['tm', 'Ertaga ertalab'], ['custom', 'Sana va vaqt']].map(function (x) {
+        return '<button class="' + (f.start === x[0] ? 'on' : '') + '" data-act="nStart" data-v="' + x[0] + '" aria-pressed="' + (f.start === x[0]) + '">' + x[1] + '</button>';
+      }).join('') + '</div>' + (f.start === 'custom' ? '<input type="datetime-local" data-in="startAt" aria-label="Boshlanish sanasi va vaqti" value="' + esc(f.startAt) + '">' : '') +
+      (later.length ? '<div class="info">' + I.clock + '<span>' + esc(later.map(function (p) { return first(p.name); }).join(', ')) + ' hozir ish vaqtida emas \u2014 vazifa ' + esc(HAFTA[P(later[0].nextWork).wd].slice(0, 2) + ', ' + dm(later[0].nextWork) + ' ' + hm(later[0].nextWork)) + ' da yetkaziladi. Muddat shu vaqtdan hisoblanadi.</span></div>' :
+        f.start !== 'now' ? '<span class="xs">Hodimning ish vaqtidan tashqari vaqt tanlansa, keyingi ish vaqti boshlanishida yetkaziladi. Muddat shu vaqtdan hisoblanadi.</span>' : '') + '</section>' : '';
     var pills = people.length ? '<div class="pills">' + people.map(function (p) {
       var on = f.sids.indexOf(p.sid) >= 0, pos = p.pos === 'Stajor buxgalter' ? 'Stajor' : p.pos;
       if (p.leave) return '<button class="pill" disabled aria-disabled="true">\ud83c\udfd6 ' + esc(first(p.name)) + '<small>ta\u2018tilda, ' + esc(p.leave.slice(0, 5)) + ' gacha</small></button>';
@@ -1274,7 +1293,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<section class="sec"><div class="sh"><h2>Muhimlik</h2></div><div class="seg">' + [['3', 'Past'], ['2', 'O\u2018rtacha'], ['1', 'Yuqori']].map(function (p) {
         return '<button class="' + (f.pri === p[0] ? 'on' + (p[0] === '1' ? ' hi' : '') : '') + '" data-act="pri" data-v="' + p[0] + '" aria-pressed="' + (f.pri === p[0]) + '">' + p[1] + '</button>';
       }).join('') + '</div></section>' +
-      '<section class="sec"><div class="sh"><h2>Muddat</h2></div><div class="dg">' + dues.map(function (d) {
+      startSec + '<section class="sec"><div class="sh"><h2>Muddat</h2></div><div class="dg">' + dues.map(function (d) {
         return '<button class="' + (f.due === d[0] ? 'on' : '') + '" data-act="due" data-v="' + d[0] + '" aria-pressed="' + (f.due === d[0]) + '">' + d[1] + '</button>';
       }).join('') + '</div>' + (f.due === 'custom' ? '<input type="datetime-local" data-in="dueAt" aria-label="Muddat sanasi va vaqti" value="' + esc(f.dueAt) + '">' : '') + '</section></main>' +
       '<div class="foot"><div class="in"><button class="btn h48 ' + (ok ? 'p' : 'off') + '" data-act="send"' + (ok ? '' : ' disabled') + '>' + sendLbl + '</button><span class="hint">' + (!n && f.self ? 'Yakunlanguncha bot sizga eslatib turadi' : 'Hodimga Telegram orqali xabar boradi') + '</span></div></div>';
@@ -1696,10 +1715,14 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     pickP: function (el) { var sid = attr(el, 'sid'), i = S.form.sids.indexOf(sid); if (i >= 0) S.form.sids.splice(i, 1); else S.form.sids.push(sid); render(); },
     pri: function (el) { S.form.pri = attr(el, 'v'); render(); },
     due: function (el) { S.form.due = attr(el, 'v'); render(); },
+    nStart: function (el) { S.form.start = attr(el, 'v'); render(); },
+    sendNow: function (el) { run('send_now', { id: attr(el, 'id') }); },
+    planCancel: function (el) { run('plan_cancel', { id: attr(el, 'id') }); },
     send: function () {
       var f = S.form;
       if (f.due === 'custom' && !f.dueAt) { toast('Sana va vaqtni tanlang', true); return render(); }
-      run('new_task', { sids: f.sids, self: f.self, cid: f.cid, text: composeText(f), pri: f.pri, due: f.due, dueAt: f.dueAt, file: f.file ? { name: f.file.name, mime: f.file.mime, b64: f.file.b64 } : null },
+      if (f.start === 'custom' && !f.startAt) { toast('Boshlanish vaqtini tanlang', true); return render(); }
+      run('new_task', { sids: f.sids, self: f.self, cid: f.cid, text: composeText(f), pri: f.pri, due: f.due, dueAt: f.dueAt, start: f.start === 'custom' ? f.startAt : f.start, file: f.file ? { name: f.file.name, mime: f.file.mime, b64: f.file.b64 } : null },
         function () { S.stack = []; S.form = null; });
     }
   };
@@ -1757,7 +1780,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       S.form[k] = t.value;
       if (k === 'text' && hadT !== !!t.value.trim()) { render(); return; }
       if (k === 'text' && !S.form.cidSet && detectClient(t.value) !== sugB) { render(); return; }
-      if (k === 'dueAt' || before !== !!((S.form.sids.length || S.form.self) && S.form.text.trim())) render();
+      if (k === 'dueAt' || k === 'startAt' || before !== !!((S.form.sids.length || S.form.self) && S.form.text.trim())) render();
     }
   });
   document.addEventListener('change', function (ev) {
