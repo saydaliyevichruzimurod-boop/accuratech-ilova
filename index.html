@@ -20,7 +20,8 @@
 <style>
 :root{--bg:#F4F3EF;--card:#FFFFFF;--ink:#171D2A;--muted:#5D5F6B;--line:#E5E2DA;--line2:#EFECE6;--input:#CFCAC0;--navy:#171D2A;--on-navy:#ECE8DF;--navy-muted:#C8C2B4;--tint:#ECE8DF;
 --blue:#2457C5;--blue-bg:#E6EEFB;--amber:#8A5A00;--amber-bg:#FFF4D6;--red:#B42318;--red-bg:#FDE7E7;--green:#1E7B4F;--green-bg:#E3F3EA;--gray:#3A4352;--gray-bg:#EFECE6;
---safe:env(safe-area-inset-bottom,0px)}
+--safe:env(safe-area-inset-bottom,0px);--bronze:#A07C4F;--champ:#E8DCC6}
+:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;color-scheme:light}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -68,6 +69,19 @@ a{color:var(--ink)}
 .tla{display:flex;gap:16px;margin-top:4px}
 .lnk{border:0;background:none;padding:4px 0;font:inherit;font-size:13px;font-weight:600;color:var(--blue);cursor:pointer}
 .kv a{color:inherit}
+.nav .nu,.ledger,.chead,.crow .cc,.kanban{display:none}
+.lcard{text-align:left;width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.lcard .ln{font-size:15px;font-weight:600;line-height:1.3;word-break:break-word}
+.lcard .lp{font-size:13px;color:var(--muted)}
+.lcard .lx{display:flex;align-items:center;gap:8px;font-size:13px}
+.lcard .lx .due{margin-left:auto;white-space:nowrap;color:var(--muted)}
+.lcard .lx .due.late{color:var(--red);font-weight:600}
+.ini{width:24px;height:24px;border-radius:50%;background:var(--champ);color:var(--navy);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.steps5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.steps5 button{min-height:52px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:12px;font-weight:600;color:var(--muted);padding:6px 4px;line-height:1.2;cursor:pointer}
+.steps5 button.past{color:var(--ink);background:var(--tint)}
+.steps5 button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.lost{background:var(--red-bg);color:var(--red);border-radius:12px;padding:10px 14px;font-size:14px}
 
 .wtop{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:16px 16px 12px;display:flex;flex-direction:column;gap:12px}
 .wtop .t{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px}
@@ -251,6 +265,46 @@ input.inp{width:100%;border:1px solid var(--input);border-radius:12px;padding:12
   .sheet{border-radius:18px;padding-bottom:18px;max-width:520px}
   .cols2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
   .login{min-height:100vh}
+  .nav{width:248px}
+  .wrap{padding-left:248px}
+  .foot{left:248px}
+  .nav button{position:relative}
+  .nav button.on::before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--bronze)}
+  .nav .nu{display:flex;align-items:center;gap:10px;margin-top:auto;padding:14px 8px 4px;border-top:1px solid rgba(236,232,223,.12)}
+  .nav .nu .av2{width:36px;height:36px;border-radius:50%;background:var(--champ);color:var(--navy);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+  .nav .nu .who{flex:1;min-width:0;display:flex;flex-direction:column}
+  .nav .nu .who b{color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav .nu .who span{color:var(--navy-muted);font-size:12px}
+  .nav .nu button{width:32px;height:32px;padding:0;justify-content:center;border-radius:8px;flex:none}
+  .nav .nu button::before{display:none}
+  .nav .ninst{height:40px;margin:8px 0 0;border:1px solid rgba(236,232,223,.25)!important;justify-content:center!important;color:var(--on-navy)!important}
+  .hdr .row,.hdr .instbar{display:none}
+  .hdr{padding-top:36px}
+  .hdr h1{font-size:28px}
+  .ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));margin:28px 0 28px;border-top:1px solid rgba(236,232,223,.16);border-bottom:1px solid rgba(236,232,223,.16)}
+  .ledger button{background:none;border:0;border-left:1px solid rgba(236,232,223,.16);color:var(--on-navy);text-align:left;padding:14px 20px;display:flex;flex-direction:column;gap:2px;cursor:pointer;font:inherit}
+  .ledger button:first-child{border-left:0;padding-left:0}
+  .ledger button:hover b{text-decoration:underline;text-decoration-color:var(--bronze);text-underline-offset:6px}
+  .ledger b{font-size:30px;font-weight:600;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
+  .ledger b.warn{color:#FFB4AB}
+  .ledger span{font-size:13px;color:var(--navy-muted)}
+  .wtop{padding-top:28px}
+  .wtop h1{font-size:26px}
+  .li:hover,button.card:hover,.lcard:hover{background:#FBFAF7}
+  .lcard:hover,button.card:hover{border-color:#D3CDC0}
+  .chead{display:grid;grid-template-columns:40px minmax(0,2.4fr) 120px minmax(0,1.3fr) 70px 150px 20px;gap:12px;padding:0 16px 8px;font-size:12px;color:var(--muted)}
+  .crow{display:grid!important;grid-template-columns:40px minmax(0,2.4fr) 120px minmax(0,1.3fr) 70px 150px 20px;gap:12px;align-items:center}
+  .crow .xs{display:none}
+  .crow .cc{display:block;font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crow .cc.o{font-variant-numeric:tabular-nums}
+  .crow .chip{justify-self:start}
+  .crow>.chipw{display:none}
+  .kanban{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:12px;align-items:start;overflow-x:auto;padding-bottom:8px}
+  .kcol{background:#ECEAE3;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+  .kcol h3{margin:2px 4px 4px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;color:var(--ink)}
+  .kcol h3 span{color:var(--muted);font-variant-numeric:tabular-nums}
+  .kcol .kempty{font-size:13px;color:var(--muted);padding:8px 4px}
+  .ldmob{display:none!important}
 }
 </style>
 </head>
@@ -344,6 +398,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     next: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
     prev: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    funnel: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>',
+    out: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>',
     menu: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
     ref: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>',
     search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5D5F6B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
@@ -455,9 +511,10 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var r = D && D.me.role;
     if (r === 'rahbar') return [['home', 'Bosh sahifa', I.home, 'Bosh'], ['tasks', 'Vazifalar', I.list], ['staff', 'Hodimlar', I.ppl], ['clients', 'Mijozlar', I.bldN], ['report', 'Hisobot', I.chart]];
     var oq = D && (D.myClients || []).length ? [['oq', 'Mijozlar', I.bldN]] : [];
-    if (r === 'ib') return [['today', 'Bugun', I.sun], ['my', 'Vazifalarim', I.list], ['given', 'Bergan', I.send]].concat(oq, [['res', 'Natijalar', I.chart]]);
     var mt = D && D.canMeet ? [['mt', 'Uchrashuvlar', I.cal, 'Uchrashuv']] : [];
-    return [['today', 'Bugun', I.sun], ['my', 'Vazifalarim', I.list]].concat(oq, mt, [['res', 'Natijalarim', I.chart]]);
+    var ld = D && D.leads ? [['ld', 'Lidlar', I.funnel]] : [];
+    if (r === 'ib') return [['today', 'Bugun', I.sun], ['my', 'Vazifalarim', I.list, 'Vazifa'], ['given', 'Bergan', I.send]].concat(oq, ld, [['res', 'Natijalar', I.chart]]);
+    return [['today', 'Bugun', I.sun], ['my', 'Vazifalarim', I.list, 'Vazifa']].concat(oq, mt, ld, [['res', 'Natijalarim', I.chart, 'Natija']]);
   }
   function top() { return S.stack[S.stack.length - 1] || null; }
   function push(v) { S.stack.push(v); render(); window.scrollTo(0, 0); }
@@ -471,11 +528,11 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   function chip(t, extraStyle) { var s = st(t); return '<span class="chip ' + s[1] + '"' + (extraStyle ? ' style="' + extraStyle + '"' : '') + '>' + s[0] + '</span>'; }
   function bar(p, color, h) { return '<div class="pb"><div class="tr"' + (h ? ' style="height:' + h + 'px;border-radius:' + (h / 2) + 'px"' : '') + '><i style="width:' + p + '%;background:' + color + (h ? ';height:' + h + 'px' : '') + '"></i></div><b>' + p + '%</b></div>'; }
   function brand() { return '<div class="brand"><img class="em" src="' + LOGO_EMBLEM + '" alt=""><div class="wm"><img class="wd" src="' + LOGO_WORD + '" alt="AccuraTech"><span>Ish markazi</span></div></div>'; }
-  function header(title, sub) {
+  function header(title, sub, extra) {
     var right = tg ? '<button class="ref" data-act="reload" aria-label="Yangilash">' + I.ref + '</button>' :
       '<div class="acts"><button class="ref" data-act="reload" aria-label="Yangilash">' + I.ref + '</button><button class="ref" data-act="menu" aria-label="Menyu">' + I.menu + '</button></div>';
     var ib = canInstall() && !instOff() ? '<div class="instbar"><span>Ish markazini telefonga ilova qilib o\u2018rnating</span><button class="go" data-act="install">O\u2018rnatish</button><button class="x" data-act="instOff" aria-label="Yopish">\u00d7</button></div>' : '';
-    return '<header class="hdr"><div class="row">' + brand() + right + '</div><h1>' + title + '</h1><div class="sub">' + sub + '</div>' + ib + '</header>';
+    return '<header class="hdr"><div class="row">' + brand() + right + '</div><h1>' + title + '</h1><div class="sub">' + sub + '</div>' + ib + (extra || '') + '</header>';
   }
   function canInstall() { return !tg && !STANDALONE && !!(instEv || IOS); }
   function instOff() { try { return !!localStorage.getItem('acc_inst_off'); } catch (e) { return false; } }
@@ -736,7 +793,16 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       var soon = m.due && m.due - now() < 86400000;
       return '<button class="chk" data-act="mine" data-id="' + esc(m.id) + '"><span class="box" aria-hidden="true"></span><span class="grow">' + esc(m.text) + '</span><span class="xs" style="color:' + (m.due && m.due < now() ? 'var(--red)' : soon ? 'var(--amber)' : 'var(--muted)') + '">' + esc(m.due ? when(m.due) : 'muddatsiz') + '</span><span class="sr">bajarildi deb belgilash</span></button>';
     }).join('') + '</div>' : emptyCard('Ochiq ishingiz yo\u2018q');
-    return header('Assalomu alaykum, Boss', dateLine()) + '<main class="main lift"><div class="hcols"><div class="hc">' + att +
+    var lgOpen = D.tasks.filter(isOpen).length, lgRev = D.tasks.filter(function (t) { return t.status === 'Tekshiruvda'; }).length, lgOd = D.tasks.filter(overdue).length;
+    var lgWork = list.filter(function (a) { return a.status !== 'Dam olish' && !onLeave(a); }).length, lgHere = c.came + c.late;
+    var lgLeads = (D.leads || []).filter(leadOpen).length;
+    var ledger = '<div class="ledger">' +
+      '<button data-act="ledger" data-v="all"><b>' + lgOpen + '</b><span>ochiq vazifa</span></button>' +
+      '<button data-act="ledger" data-v="rev"><b>' + lgRev + '</b><span>tekshiruvda</span></button>' +
+      '<button data-act="ledger" data-v="od"><b' + (lgOd ? ' class="warn"' : '') + '>' + lgOd + '</b><span>kechikkan</span></button>' +
+      '<button data-act="ledger" data-v="att"><b>' + lgHere + '<small style="font-size:18px;color:var(--navy-muted)"> / ' + lgWork + '</small></b><span>bugun ishda</span></button>' +
+      (D.leads ? '<button data-act="ledger" data-v="ld"><b>' + lgLeads + '</b><span>ochiq lid</span></button>' : '') + '</div>';
+    return header('Assalomu alaykum, Boss', dateLine(), ledger) + '<main class="main lift"><div class="hcols"><div class="hc">' + att +
       sect('Sizni kutyapti', cnt(cards.length), cards.length ? cards.join('') : emptyCard('Hozircha sizni kutayotgan narsa yo\u2018q \u2713')) + '</div><div class="hc">' +
       mtHome + (od.length ? sect('Kechikkan vazifalar', '', odHtml) : '') +
       sect('Mening ishlarim', '', mineHtml) + '</div></div></main>';
@@ -822,22 +888,26 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     function hit(c) { return !q || normName(c.name + ' ' + c.inn + ' ' + c.resp).indexOf(q) >= 0; }
     function row(c) {
       var x = c.stats || {};
-      return '<button class="li" data-act="clientOpen" data-cid="' + esc(c.cid) + '"><div class="av" style="border-radius:10px">' + I.bld + '</div><div class="grow"><div class="nm">' + esc(c.name) + '</div>' +
+      var cs = contractState(c);
+      return '<button class="li crow" data-act="clientOpen" data-cid="' + esc(c.cid) + '"><div class="av" style="border-radius:10px">' + I.bld + '</div><div class="grow"><div class="nm">' + esc(c.name) + '</div>' +
         '<div class="xs">' + esc(c.type || '\u2014') + (c.tariff ? ' \u00b7 ' + esc(c.tariff) : '') + (c.resp ? ' \u00b7 ' + esc(first(c.resp)) : '') + ' \u00b7 ochiq ' + (x.open || 0) + '</div></div>' +
-        (contractState(c) && contractState(c).bad ? '<span class="chip c-amber">' + contractState(c).short + '</span>' : '') +
-        (x.od ? '<span class="chip c-red">' + x.od + ' kechikkan</span>' : '') + '<span style="color:#A7A399;display:flex">' + I.next + '</span></button>';
+        '<span class="cc">' + esc(c.tariff || '\u2014') + '</span><span class="cc">' + esc(c.resp || '\u2014') + '</span><span class="cc o">' + (x.open || 0) + (x.od ? ' <span style="color:var(--red)">(' + x.od + ')</span>' : '') + '</span>' +
+        '<span class="cc">' + (cs && cs.bad ? '<span class="chip c-amber">' + cs.short + '</span>' : c.cend ? 'gacha ' + isoTxt(c.cend) : '\u2014') + '</span>' +
+        '<span class="chipw">' + (cs && cs.bad ? '<span class="chip c-amber">' + cs.short + '</span>' : '') + '</span>' +
+        '<span class="chipw">' + (x.od ? '<span class="chip c-red">' + x.od + ' kechikkan</span>' : '') + '</span><span style="color:#A7A399;display:flex">' + I.next + '</span></button>';
     }
     var search = all.length > 6 ? '<label class="search">' + I.search + '<input type="search" data-in="cq" placeholder="Mijoz nomi, STIR yoki mas\u2018ul" aria-label="Mijoz qidirish" value="' + esc(S.cq) + '"></label>' : '';
     var form = S.clientForm && !S.clientForm.cid ? clientFormView(S.clientForm) : '<div class="btns"><button class="dash s" data-act="clientNew">' + I.plus + 'Mijoz qo\u2018shish</button><button class="dash s" data-act="impOpen">\ud83d\udce5 Excel\u2019dan yuklash</button></div>';
     var la = act.filter(hit), lo = off.filter(hit);
     return wtop('Mijozlar', '<span class="meta">' + act.length + ' ta faol</span>', segClients() + search) + '<main class="main gap16">' + form +
-      (la.length ? '<div class="list">' + la.map(row).join('') + '</div>' : (act.length ? emptyCard('Topilmadi') : emptyCard('Hali mijoz yo\u2018q. Mijoz qo\u2018shsangiz, vazifa berishda tanlanadi va hisobotda mijozlar bo\u2018yicha natija chiqadi.'))) +
+      (la.length ? '<div class="chead"><span></span><span>Mijoz</span><span>Tarif</span><span>Mas\u2018ul</span><span>Ochiq</span><span>Shartnoma</span><span></span></div><div class="list">' + la.map(row).join('') + '</div>' : (act.length ? emptyCard('Topilmadi') : emptyCard('Hali mijoz yo\u2018q. Mijoz qo\u2018shsangiz, vazifa berishda tanlanadi va hisobotda mijozlar bo\u2018yicha natija chiqadi.'))) +
       (lo.length ? sect('Faol emas', '', '<div class="list">' + lo.map(row).join('') + '</div>') : '') + '</main>';
   }
   // ---------- mijozdan so'rov (AiManager orqali guruhga boradi) ----------
   function segClients() {
     var n = (D.outq || []).filter(function (o) { return o.status === 'Javob keldi' && o.rtime && o.rtime > now() - 3 * 86400000; }).length;
-    return '<div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + [['list', 'Mijozlar'], ['oq', 'So\u2018rovlar' + (n ? ' \u00b7 ' + n : '')]].map(function (x) {
+    var segs = [['list', 'Mijozlar']].concat(D.leads ? [['ld', 'Lidlar \u00b7 ' + D.leads.filter(leadOpen).length]] : [], [['oq', 'So\u2018rovlar' + (n ? ' \u00b7 ' + n : '')]]);
+    return '<div class="seg" style="grid-template-columns:repeat(' + segs.length + ',minmax(0,1fr))">' + segs.map(function (x) {
       return '<button class="' + (S.clSeg === x[0] ? 'on' : '') + '" data-act="clSeg" data-v="' + x[0] + '" aria-pressed="' + (S.clSeg === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
   function segOq() {
@@ -912,7 +982,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   }
   var TARIFS = ['ASOS', 'BIZNES', 'KORPORATIV', 'PREMIUM', 'Nol hisobot', 'Boshqa'];
   var MLOG = ["Qo'ng'iroq", 'Uchrashuv', 'Xabar', 'Izoh'];
-  var LOGI = { "Qo'ng'iroq": '\ud83d\udcde', 'Uchrashuv': '\ud83e\udd1d', 'Xabar': '\ud83d\udcac', 'Izoh': '\ud83d\udcdd' };
+  var LOGI = { "Qo'ng'iroq": '\ud83d\udcde', 'Uchrashuv': '\ud83e\udd1d', 'Xabar': '\ud83d\udcac', 'Izoh': '\ud83d\udcdd', 'Bosqich': '\u27a1\ufe0f' };
   var STC = { 'Yangi': 'c-gray', 'Bajarilmoqda': 'c-blue', 'Tekshiruvda': 'c-amber', 'Bajarildi': 'c-green', 'Bekor qilindi': 'c-gray', 'Rejalashtirilgan': 'c-gray' };
   var CARDS = {};
   function sum(n) { return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
@@ -975,15 +1045,102 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       (boss ? recSection(cid) + '<button class="btn h44 ' + (offC ? '' : 'd') + '" style="flex:none" data-act="clientToggle" data-cid="' + esc(cid) + '">' + (offC ? 'Faollashtirish' : 'Faolsizlantirish') + '</button>' : '');
     return backBar(esc(c.name), refC) + '<main class="main wide gap16"><div class="cols2"><div class="col">' + left + '</div><div class="col">' + timelineSect(cid, cd) + '</div></div></main>';
   }
-  function timelineSect(cid, cd) {
+  // ---------- LIDLAR (sotuv) ----------
+  var LSTAGES = ['Yangi', "Qo'ng'iroq qilindi", 'Uchrashuv', 'Taklif yuborildi', 'Shartnoma'];
+  function leadOpen(l) { return l.stage !== 'Shartnoma' && l.stage !== "Yo'qotildi"; }
+  function leadById(id) { var l = D.leads || []; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function leadTitle(l) { return l.company || l.name || l.phone || l.id; }
+  function initials(n) { return String(n || '').split(/\s+/).filter(function (w) { return w; }).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join(''); }
+  function leadDue(l) {
+    if (!l.nextAt || !leadOpen(l)) return '';
+    var ms = isoMs(l.nextAt), d = dayNo(ms) - dayNo(now());
+    var t = d === 0 ? 'bugun' : d === 1 ? 'ertaga' : d === -1 ? 'kecha' : isoTxt(l.nextAt).slice(0, 5);
+    return '<span class="due' + (d < 0 ? ' late' : '') + '">' + t + '</span>';
+  }
+  function leadCard(l) {
+    var person = l.company && l.name ? l.name : '';
+    return '<button class="lcard" data-act="leadOpen" data-id="' + esc(l.id) + '"><div class="ln">' + esc(leadTitle(l)) + '</div>' + (person ? '<div class="lp">' + esc(person) + '</div>' : '') +
+      (l.phone ? '<div class="lp" style="white-space:nowrap">' + esc(l.phone) + '</div>' : '') +
+      (l.next && leadOpen(l) ? '<div class="lx"><span>' + esc(l.next) + '</span>' + leadDue(l) + '</div>' : '') +
+      '<div class="lx" style="color:var(--muted)">' + (l.src ? '<span>' + esc(l.src) + '</span>' : '<span>' + esc(l.id) + '</span>') + (l.stage === "Yo'qotildi" ? '<span style="color:var(--red)">' + esc(l.lost) + '</span>' : '') +
+      (l.cid ? '<span style="color:var(--green)">mijoz ' + esc(l.cid) + '</span>' : '') +
+      (l.resp ? '<span class="ini" style="margin-left:auto" title="' + esc(l.resp) + '">' + esc(initials(l.resp)) + '</span>' : '') + '</div></button>';
+  }
+  function leadsView() {
+    var all = D.leads || [], q = normName(S.lq || ''), f = S.lf2 || 'open', boss = D.me.role === 'rahbar';
+    function hit(l) { return !q || normName([l.name, l.company, l.phone, l.id, l.resp].join(' ')).indexOf(q) >= 0; }
+    var list = all.filter(hit), open = list.filter(leadOpen), lost = list.filter(function (l) { return l.stage === "Yo'qotildi"; });
+    var today = list.filter(function (l) { return leadOpen(l) && l.nextAt && dayNo(isoMs(l.nextAt)) <= dayNo(now()); });
+    var top = boss ? wtop('Mijozlar', refBtn(), segClients()) : wtop('Lidlar', refBtn());
+    var tools = '<div class="btns" style="align-items:center"><button class="btn p h44" style="flex:none;padding:0 18px" data-act="leadNew">' + I.plus + 'Lid qo\u2018shish</button>' +
+      (all.length > 5 ? '<label class="search" style="flex:1">' + I.search + '<input type="search" data-in="lq" placeholder="Ism, kompaniya yoki telefon" aria-label="Lid qidirish" value="' + esc(S.lq || '') + '"></label>' : '') + '</div>';
+    var chips = '<div class="chips">' + [['open', 'Ochiq', open.length], ['today', 'Bugun', today.length]].concat(LSTAGES.map(function (st) { return [st, st, list.filter(function (l) { return l.stage === st; }).length]; }), [["Yo'qotildi", "Yo'qotilgan", lost.length]]).map(function (d) {
+      return '<button class="fc' + (f === d[0] ? ' on' : '') + '" data-act="lf2" data-v="' + esc(d[0]) + '" aria-pressed="' + (f === d[0]) + '">' + esc(d[1]) + ' <span>' + d[2] + '</span></button>'; }).join('') + '</div>';
+    var shown = f === 'open' ? open : f === 'today' ? today : list.filter(function (l) { return l.stage === f; });
+    var mob = '<div class="ldmob gap16" style="display:flex;flex-direction:column;gap:8px">' + chips + (shown.length ? shown.map(leadCard).join('') : emptyCard(all.length ? 'Bu bo\u2018limda lid yo\u2018q' : 'Hali lid yo\u2018q. Instagram, Telegram yoki tavsiya orqali kelgan har bir murojaatni shu yerga qo\u2018shing.')) + '</div>';
+    var kan = '<div class="kanban">' + LSTAGES.map(function (st) {
+      var col = list.filter(function (l) { return l.stage === st; });
+      return '<section class="kcol" aria-label="' + esc(st) + '"><h3>' + esc(st) + '<span>' + col.length + '</span></h3>' + (col.length ? col.map(leadCard).join('') : '<div class="kempty">Bo\u2018sh</div>') + '</section>';
+    }).join('') + '</div>' + (lost.length ? '<details class="card" style="gap:8px"><summary style="cursor:pointer;font-weight:600">Yo\u2018qotilgan lidlar \u00b7 ' + lost.length + '</summary>' + lost.map(leadCard).join('') + '</details>' : '');
+    var info = today.length ? '<div class="info">' + I.info + '<span>Bugun ' + today.length + ' ta lid bilan bog\u2018lanish kerak. Har kuni ertalab mas\u2018ulga botda ro\u2018yxat keladi.</span></div>' : '';
+    return top + '<main class="main wide gap16">' + tools + info + mob + kan + '</main>';
+  }
+  function loadLead(id) {
+    var k = 'L:' + id, cd = CARDS[k] || (CARDS[k] = {});
+    call('lead_card', { id: id }).then(function (res) {
+      if (res && res.ok) { cd.c = res.lead; cd.tl = res.timeline || []; cd.err = null; } else cd.err = (res && res.msg) || 'Ochib bo\u2018lmadi';
+      render();
+    }).catch(function () { if (!cd.tl) cd.err = 'Internetga ulanib bo\u2018lmadi'; render(); });
+  }
+  function leadProfile(id) {
+    var cd = CARDS['L:' + id] || {}, l = leadById(id) || cd.c, boss = D.me.role === 'rahbar';
+    var refL = '<button class="ib" data-act="leadRef" data-id="' + esc(id) + '" aria-label="Yangilash" style="margin-left:auto">' + I.ref + '</button>';
+    if (!l) return backBar('Lid', refL) + '<main class="main gap16">' + (cd.err ? emptyCard(esc(cd.err)) : '<div class="center" style="min-height:40vh"><div class="spin" role="status" aria-label="Yuklanmoqda"></div></div>') + '</main>';
+    function kv(label, val, wide) { return '<div class="kv"' + (wide ? ' style="grid-column:span 2"' : '') + '><span>' + label + '</span><b' + (wide ? ' style="font-weight:500;white-space:pre-wrap"' : '') + '>' + (val || '\u2014') + '</b></div>'; }
+    var closed = !leadOpen(l), idx = LSTAGES.indexOf(l.stage);
+    var head = '<section class="card big"><div class="btw" style="align-items:flex-start"><div><div style="font-size:18px;font-weight:700;word-break:break-word">' + esc(leadTitle(l)) + '</div><div class="meta">' + esc(l.id) + (l.created ? ', ' + esc(tlWhen(l.created)) + ' qo\u2018shilgan' : '') + '</div></div>' +
+      (l.src ? '<span class="chip c-gray">' + esc(l.src) + '</span>' : '') + '</div>' +
+      '<div class="grid2" style="padding-top:12px;border-top:1px solid var(--line2)">' + kv('Ism', esc(l.name)) + kv('Telefon', l.phone ? '<a href="tel:' + esc(l.phone.replace(/[^\d+]/g, '')) + '">' + esc(l.phone) + '</a>' : '') +
+      kv('Kompaniya', esc(l.company)) + kv('Qiziqish', esc(l.need)) + kv('Mas\u2018ul', esc(l.resp)) + kv('Mijoz', l.cid ? '<button class="lnk" data-act="clientOpen" data-cid="' + esc(l.cid) + '">' + esc(l.cid) + ' kartasi</button>' : '') +
+      (l.note ? kv('Izoh', esc(l.note), true) : '') + '</div></section>';
+    var stepper = sect('Bosqich', '', (l.stage === "Yo'qotildi" ? '<div class="lost"><b>Yo\u2018qotildi.</b> ' + esc(l.lost) + '</div>' : '') +
+      '<div class="steps5" role="group" aria-label="Sotuv bosqichi">' + LSTAGES.map(function (st, i) {
+        var cls = st === l.stage ? 'on' : i < idx ? 'past' : '';
+        return '<button class="' + cls + '" data-act="leadStage" data-v="' + esc(st) + '"' + (l.cid ? ' disabled' : '') + ' aria-pressed="' + (st === l.stage) + '">' + esc(st) + '</button>'; }).join('') + '</div>');
+    var nf = S.lnext && S.lnext.id === id ? S.lnext : (S.lnext = { id: id, next: l.next || '', nextAt: l.nextAt || '' });
+    var next = closed ? '' : sect('Keyingi qadam', '', '<div class="card" style="gap:10px"><input class="inp" data-ln="next" maxlength="200" value="' + esc(nf.next) + '" placeholder="Masalan: ertaga qo\u2018ng\u2018iroq qilib, uchrashuv belgilash" aria-label="Keyingi qadam">' +
+      '<div class="btns"><input class="inp" type="date" data-ln="nextAt" value="' + esc(nf.nextAt) + '" aria-label="Sana" style="flex:1"><button class="btn h44" style="flex:none;padding:0 18px" data-act="leadNextSave" data-id="' + esc(id) + '">Saqlash</button></div>' +
+      '<div class="xs">Shu sana kelganda ertalab mas\u2018ulga botda eslatma boradi.</div></div>');
+    var btns = '<div class="btns">' + (boss && !l.cid && l.stage !== "Yo'qotildi" ? '<button class="btn p h44" data-act="leadConvertAsk" data-id="' + esc(id) + '">Mijozga aylantirish</button>' : '') +
+      (!l.cid ? '<button class="btn h44" data-act="leadEdit" data-id="' + esc(id) + '">Tahrirlash</button>' : '') +
+      (!closed ? '<button class="btn h44 d" data-act="leadLostAsk" data-id="' + esc(id) + '">Yo\u2018qotildi</button>' : '') + '</div>';
+    return backBar(esc(leadTitle(l)), refL) + '<main class="main wide gap16"><div class="cols2"><div class="col">' + head + stepper + next + btns + '</div><div class="col">' + timelineSect(id, cd, 'lead') + '</div></div></main>';
+  }
+  function leadFormView() {
+    var f = S.leadForm, boss = D.me.role === 'rahbar', ppl = D.leadPeople || [];
+    var ok = (f.name || '').trim() || (f.phone || '').trim() || (f.company || '').trim();
+    return backBar(f.id ? 'Lidni tahrirlash' : 'Yangi lid') + '<main class="main gap16" style="padding-bottom:calc(130px + var(--safe))"><div class="card" style="gap:12px">' +
+      '<div class="grid2"><label class="kv"><span>Ism</span><input class="inp" data-lf2="name" maxlength="120" value="' + esc(f.name) + '" placeholder="Anvar Karimov"></label>' +
+      '<label class="kv"><span>Telefon</span><input class="inp" data-lf2="phone" inputmode="tel" maxlength="40" value="' + esc(f.phone) + '" placeholder="+998 90 123 45 67"></label></div>' +
+      '<label class="kv"><span>Kompaniya</span><input class="inp" data-lf2="company" maxlength="120" value="' + esc(f.company) + '" placeholder="Masalan: Orient MChJ"></label>' +
+      '<div class="kv"><span>Qayerdan keldi</span></div><div class="pills">' + (D.leadSrc || []).map(function (x) { return '<button class="pill' + (f.src === x ? ' on' : '') + '" style="min-height:38px" data-act="lfSrc" data-v="' + esc(x) + '" aria-pressed="' + (f.src === x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<div class="kv"><span>Qiziqqan tarif</span></div><div class="pills">' + TARIFS.map(function (x) { return '<button class="pill' + (f.need === x ? ' on' : '') + '" style="min-height:38px" data-act="lfNeed" data-v="' + esc(x) + '" aria-pressed="' + (f.need === x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<label class="kv"><span>Mas\u2018ul</span><select data-lf2="sid"><option value="">\u2014 yo\u2018q \u2014</option>' + ppl.map(function (x) { return '<option value="' + esc(x.sid) + '"' + (f.sid === x.sid ? ' selected' : '') + '>' + esc(x.name) + ' (' + esc(x.pos) + ')</option>'; }).join('') + '</select></label>' +
+      (f.id ? '' : '<div class="grid2"><label class="kv"><span>Keyingi qadam</span><input class="inp" data-lf2="next" maxlength="200" value="' + esc(f.next) + '" placeholder="Qo\u2018ng\u2018iroq qilish"></label>' +
+        '<label class="kv"><span>Qachon</span><input class="inp" type="date" data-lf2="nextAt" value="' + esc(f.nextAt) + '"></label></div>') +
+      '<label class="kv"><span>Izoh</span><textarea rows="3" data-lf2="note" maxlength="1000">' + esc(f.note) + '</textarea></label></div></main>' +
+      '<div class="foot"><div class="in"><button class="btn h48 p" data-act="leadSave">' + (f.id ? 'Saqlash' : 'Lidni qo\u2018shish') + '</button>' + (ok ? '' : '<span class="hint">Ism, telefon yoki kompaniyadan birini yozing</span>') + '</div></div>';
+  }
+  function timelineSect(cid, cd, kind) {
     var f = S.tlf || 'all', L = cd.tl;
     if (!S.lg || S.lg.cid !== cid) S.lg = { cid: cid, type: MLOG[0], text: '' };
     var lg = S.lg, G = { all: null, log: ['log'], task: ['task', 'done'], oq: ['oq', 'oqr'], meet: ['meet'] };
     var add = '<div class="card" style="gap:10px"><div class="pills">' + MLOG.map(function (t) {
       return '<button class="pill' + (lg.type === t ? ' on' : '') + '" style="min-height:36px" data-act="lgType" data-v="' + esc(t) + '" aria-pressed="' + (lg.type === t) + '">' + LOGI[t] + ' ' + esc(t) + '</button>'; }).join('') + '</div>' +
       '<textarea rows="3" data-lg="text" maxlength="2000" aria-label="Tarixga yozuv" placeholder="Nima bo\u2018ldi? Masalan: direktor bilan gaplashdik, dekabr hisobotlari 25-gacha">' + esc(lg.text) + '</textarea>' +
-      '<button class="btn p h44" style="flex:none" data-act="lgSave" data-cid="' + esc(cid) + '">Tarixga yozish</button></div>';
-    var chips = L ? '<div class="chips">' + [['all', 'Hammasi'], ['log', 'Yozuvlar'], ['task', 'Vazifalar'], ['oq', 'So\u2018rovlar'], ['meet', 'Uchrashuvlar']].map(function (d) {
+      '<button class="btn p h44" style="flex:none" data-act="lgSave" data-cid="' + esc(cid) + '" data-kind="' + (kind || 'client') + '">Tarixga yozish</button></div>';
+    if (kind === 'lead') { f = 'all'; }
+    var chips = L && kind !== 'lead' ? '<div class="chips">' + [['all', 'Hammasi'], ['log', 'Yozuvlar'], ['task', 'Vazifalar'], ['oq', 'So\u2018rovlar'], ['meet', 'Uchrashuvlar']].map(function (d) {
       var n = L.filter(function (e) { return !G[d[0]] || G[d[0]].indexOf(e.k) >= 0; }).length;
       return '<button class="fc' + (f === d[0] ? ' on' : '') + '" data-act="tlf" data-v="' + d[0] + '" aria-pressed="' + (f === d[0]) + '">' + d[1] + ' <span>' + n + '</span></button>'; }).join('') + '</div>' : '';
     var body;
@@ -992,7 +1149,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       var shown = L.filter(function (e) { return !G[f] || G[f].indexOf(e.k) >= 0; });
       body = shown.length ? '<div class="tl">' + shown.map(tlItem).join('') + '</div>' : emptyCard(f === 'all' ? 'Hali hech narsa yo\u2018q. Birinchi qo\u2018ng\u2018iroq yoki uchrashuvni yozib qo\u2018ying.' : 'Bu turda yozuv yo\u2018q');
     }
-    return sect('Mijoz tarixi', L ? '<span class="meta">' + L.length + ' ta</span>' : '', add + chips + body);
+    return sect(kind === 'lead' ? 'Lid tarixi' : 'Mijoz tarixi', L ? '<span class="meta">' + L.length + ' ta</span>' : '', add + chips + body);
   }
   function tlItem(e) {
     var ic, title, extra = '';
@@ -1618,6 +1775,12 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<button class="btn h44" style="flex:none" data-act="sheetClose">Bekor</button>';
     if (s.kind === 'noteDel') inner = '<h3>' + esc(s.id) + ' qaydini o\u2018chirasizmi?</h3><div class="meta">Matni va fayli butunlay o\u2018chiriladi, qaytarib bo\u2018lmaydi.</div>' +
       '<div class="btns"><button class="btn h44" data-act="sheetClose">Yo\u2018q</button><button class="btn h44 d" data-act="nDel">O\u2018chirish</button></div>';
+    if (s.kind === 'leadLost') inner = '<h3>Lid yo\u2018qotildimi?</h3><label class="kv"><span>Sabab</span><textarea rows="3" data-ll="reason" maxlength="300" placeholder="Masalan: narx qimmatlik qildi, boshqa firmani tanladi">' + esc(s.reason || '') + '</textarea></label>' +
+      '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 d" data-act="leadLost" data-id="' + esc(s.id) + '">Yo\u2018qotildi</button></div>';
+    if (s.kind === 'leadConvert') { var lcv = leadById(s.id) || {}; inner = '<h3>Mijozga aylantirasizmi?</h3><div class="meta">\u00ab' + esc(leadTitle(lcv)) + '\u00bb mijozlar ro\u2018yxatiga qo\u2018shiladi. Lid tarixi mijoz kartasiga o\u2018tadi.</div>' +
+      '<label class="kv"><span>Mijoz nomi</span><input class="inp" data-lc="name" maxlength="120" value="' + esc(s.name || '') + '"></label>' +
+      '<label class="kv"><span>Mas\u2018ul buxgalter</span><select data-lc="sid"><option value="">\u2014 keyin tanlayman \u2014</option>' + (D.staffAll || []).filter(function (x) { return x.status === 'Faol' && /buxgalter/i.test(x.pos); }).map(function (x) { return '<option value="' + esc(x.sid) + '"' + (s.sid === x.sid ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label>' +
+      '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="leadConvert" data-id="' + esc(s.id) + '">Mijozga aylantirish</button></div>'; }
     if (s.kind === 'lgDel') inner = '<h3>Yozuvni o\u2018chirasizmi?</h3><div class="meta">Mijoz tarixidan olib tashlanadi.</div>' +
       '<div class="btns"><button class="btn h44" data-act="sheetClose">Yo\u2018q</button><button class="btn h44 d" data-act="lgDel" data-id="' + esc(s.id) + '">O\u2018chirish</button></div>';
     if (s.kind === 'menu') inner = '<h3>' + esc(D && D.me ? D.me.name : 'Ish markazi') + '</h3>' +
@@ -1645,7 +1808,13 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var t = tabs();
     return '<nav class="nav' + (sub ? ' sub' : '') + '" aria-label="Asosiy menyu" style="grid-template-columns:repeat(' + t.length + ',minmax(0,1fr))"><div class="nb">' + brand() + '</div>' + t.map(function (x) {
       return '<button class="' + (S.tab === x[0] ? 'on' : '') + '" data-act="tab" data-tab="' + x[0] + '"' + (S.tab === x[0] ? ' aria-current="page"' : '') + '>' + x[2] + (x[3] ? '<span class="lf">' + x[1] + '</span><span class="ls">' + x[3] + '</span>' : x[1]) + '</button>';
-    }).join('') + '</nav>';
+    }).join('') + (canInstall() ? '<button class="ninst" data-act="install">O\u2018rnatish</button>' : '') + userBlock() + '</nav>';
+  }
+  function userBlock() {
+    var nm = D && D.me ? D.me.name : '', pos = D && D.me ? (D.me.role === 'rahbar' ? 'Direktor' : D.me.pos || '') : '';
+    var ini = nm.split(/\s+/).filter(function (w) { return w; }).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
+    return '<div class="nu"><div class="av2" aria-hidden="true">' + esc(ini || '?') + '</div><div class="who"><b>' + esc(nm) + '</b><span>' + esc(pos) + '</span></div>' +
+      '<button data-act="reload" aria-label="Yangilash" title="Yangilash">' + I.ref + '</button>' + (tg ? '' : '<button data-act="logoutAsk" aria-label="Chiqish" title="Chiqish">' + I.out + '</button>') + '</div>';
   }
   function fabView() {
     var r = D.me.role;
@@ -1660,6 +1829,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (tp && tp.type === 'submit') return submitView();
     if (tp && tp.type === 'staff') return staffProfile(tp.sid);
     if (tp && tp.type === 'client') return clientProfile(tp.cid);
+    if (tp && tp.type === 'lead') return leadProfile(tp.id);
+    if (tp && tp.type === 'leadform') return leadFormView();
     if (tp && tp.type === 'recur') return recurView();
     if (tp && tp.type === 'tpl') return tplView();
     if (tp && tp.type === 'kpi') return kpiView();
@@ -1667,8 +1838,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (tp && tp.type === 'mtnew') return mtNewView();
     if (tp && tp.type === 'meets') return backBar('Uchrashuvlar', refBtn()) + '<main class="main gap16">' + mtListBody() + '</main>';
     var r = D.me.role, v;
-    if (r === 'rahbar') v = S.tab === 'tasks' ? tasksView('tasks', 'Vazifalar', D.tasks, true) : S.tab === 'staff' ? staffView() : S.tab === 'clients' ? (S.clSeg === 'oq' ? oqView() : clientsView()) : S.tab === 'report' ? reportView() : homeView();
-    else v = S.tab === 'mt' ? mtView() : S.tab === 'oq' ? oqView() : S.tab === 'my' ? myTasksView() : S.tab === 'given' ? tasksView('given', 'Men bergan vazifalar', D.tasks.filter(function (t) { return t.canReview; }), false) : S.tab === 'res' ? resultsView() : todayView();
+    if (r === 'rahbar') v = S.tab === 'tasks' ? tasksView('tasks', 'Vazifalar', D.tasks, true) : S.tab === 'staff' ? staffView() : S.tab === 'clients' ? (S.clSeg === 'oq' ? oqView() : S.clSeg === 'ld' && D.leads ? leadsView() : clientsView()) : S.tab === 'report' ? reportView() : homeView();
+    else v = S.tab === 'ld' && D.leads ? leadsView() : S.tab === 'mt' ? mtView() : S.tab === 'oq' ? oqView() : S.tab === 'my' ? myTasksView() : S.tab === 'given' ? tasksView('given', 'Men bergan vazifalar', D.tasks.filter(function (t) { return t.canReview; }), false) : S.tab === 'res' ? resultsView() : todayView();
     return v + navView() + fabView();
   }
   function render() {
@@ -1837,12 +2008,52 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     cardRef: function (el) { loadCard(attr(el, 'cid')); },
     lgType: function (el) { if (S.lg) S.lg.type = attr(el, 'v'); render(); },
     lgSave: function (el) {
-      var cid = attr(el, 'cid'), lg = S.lg;
+      var cid = attr(el, 'cid'), lg = S.lg, lead = attr(el, 'kind') === 'lead';
       if (!lg || !lg.text.trim()) { toast('Avval nima bo\u2018lganini yozing', true); return render(); }
-      run('client_log', { cid: cid, type: lg.type, text: lg.text }, function () { S.lg = { cid: cid, type: lg.type, text: '' }; loadCard(cid); });
+      if (lead) run('lead_log', { id: cid, type: lg.type, text: lg.text }, function () { S.lg = { cid: cid, type: lg.type, text: '' }; loadLead(cid); });
+      else run('client_log', { cid: cid, type: lg.type, text: lg.text }, function () { S.lg = { cid: cid, type: lg.type, text: '' }; loadCard(cid); });
+    },
+    ledger: function (el) {
+      var v = attr(el, 'v');
+      if (v === 'att') { S.tab = 'staff'; S.staffSeg = 'att'; }
+      else if (v === 'ld') { S.tab = 'clients'; S.clSeg = 'ld'; }
+      else { S.tab = 'tasks'; S.filter.tasks = v; }
+      S.stack = []; render(); window.scrollTo(0, 0);
+    },
+    lf2: function (el) { S.lf2 = attr(el, 'v'); render(); },
+    leadOpen: function (el) { var id = attr(el, 'id'); S.lnext = null; push({ type: 'lead', id: id }); loadLead(id); },
+    leadRef: function (el) { loadLead(attr(el, 'id')); },
+    leadNew: function () { var me = (D.leadPeople || []).filter(function (x) { return x.name === D.me.name; })[0]; S.leadForm = { id: null, name: '', phone: '', company: '', src: '', need: '', sid: me ? me.sid : '', next: '', nextAt: '', note: '' }; push({ type: 'leadform' }); },
+    leadEdit: function (el) { var l = leadById(attr(el, 'id')); if (!l) return; S.leadForm = { id: l.id, name: l.name, phone: l.phone, company: l.company, src: l.src, need: l.need, sid: l.sid, note: l.note }; push({ type: 'leadform' }); },
+    lfSrc: function (el) { var v = attr(el, 'v'); S.leadForm.src = S.leadForm.src === v ? '' : v; render(); },
+    lfNeed: function (el) { var v = attr(el, 'v'); S.leadForm.need = S.leadForm.need === v ? '' : v; render(); },
+    leadSave: function () {
+      var f = S.leadForm;
+      if (!(f.name || '').trim() && !(f.phone || '').trim() && !(f.company || '').trim()) { toast('Ism, telefon yoki kompaniyadan birini yozing', true); return render(); }
+      var body = { name: f.name, phone: f.phone, company: f.company, src: f.src, need: f.need, sid: f.sid, note: f.note };
+      if (f.id) { body.id = f.id; run('lead_edit', body, function () { S.leadForm = null; S.stack.pop(); loadLead(f.id); }); }
+      else { body.next = f.next; body.nextAt = f.nextAt; run('lead_add', body, function (res) { S.leadForm = null; S.stack.pop(); if (res.ref) { S.lnext = null; push({ type: 'lead', id: res.ref }); loadLead(res.ref); } }); }
+    },
+    leadStage: function (el) {
+      var tp = top(), id = tp && tp.id, v = attr(el, 'v'), l = leadById(id);
+      if (!l || l.stage === v) return;
+      run('lead_stage', { id: id, stage: v }, function () { loadLead(id); });
+    },
+    leadNextSave: function (el) { var id = attr(el, 'id'), nf = S.lnext || {}; run('lead_edit', { id: id, next: nf.next || '', nextAt: nf.nextAt || '' }, function () { S.lnext = null; loadLead(id); }); },
+    leadLostAsk: function (el) { S.sheet = { kind: 'leadLost', id: attr(el, 'id'), reason: '' }; render(); var t = app.querySelector('[data-ll=reason]'); if (t) t.focus(); },
+    leadLost: function (el) {
+      var id = attr(el, 'id'), rs = (S.sheet && S.sheet.reason || '').trim();
+      if (!rs) { toast('Sababini yozing', true); return render(); }
+      run('lead_stage', { id: id, stage: "Yo'qotildi", reason: rs }, function () { loadLead(id); });
+    },
+    leadConvertAsk: function (el) { var l = leadById(attr(el, 'id')); if (!l) return; S.sheet = { kind: 'leadConvert', id: l.id, name: l.company || l.name, sid: '' }; render(); },
+    leadConvert: function (el) {
+      var id = attr(el, 'id'), sh = S.sheet || {};
+      if (!(sh.name || '').trim()) { toast('Mijoz nomini yozing', true); return render(); }
+      run('lead_convert', { id: id, name: sh.name, sid: sh.sid || '' }, function (res) { loadLead(id); if (res.ref) { S.clientForm = null; push({ type: 'client', cid: res.ref }); loadCard(res.ref); } });
     },
     lgDelAsk: function (el) { S.sheet = { kind: 'lgDel', id: attr(el, 'id') }; render(); },
-    lgDel: function (el) { var tp = top(), cid = tp && tp.cid; run('client_log_del', { id: attr(el, 'id') }, function () { if (cid) loadCard(cid); }); },
+    lgDel: function (el) { var tp = top(), cid = tp && tp.cid, lid = tp && tp.type === 'lead' ? tp.id : null; run('client_log_del', { id: attr(el, 'id') }, function () { if (lid) loadLead(lid); else if (cid) loadCard(cid); }); },
     tlf: function (el) { S.tlf = attr(el, 'v'); render(); },
     clientOq: function (el) { S.oqForm = { cids: [attr(el, 'cid')], text: '', files: [], q: '' }; push({ type: 'oqnew' }); },
     oqSeg: function (el) { S.oqSeg = attr(el, 'v'); render(); window.scrollTo(0, 0); },
@@ -2052,6 +2263,14 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (cf && S.clientForm) { S.clientForm[cf] = t.value; return; }
     var lgk = t.getAttribute && t.getAttribute('data-lg');
     if (lgk && S.lg) { S.lg[lgk] = t.value; return; }
+    var lf2k = t.getAttribute && t.getAttribute('data-lf2');
+    if (lf2k && S.leadForm) { var had = !!((S.leadForm.name || '').trim() || (S.leadForm.phone || '').trim() || (S.leadForm.company || '').trim()); S.leadForm[lf2k] = t.value; var has = !!((S.leadForm.name || '').trim() || (S.leadForm.phone || '').trim() || (S.leadForm.company || '').trim()); if (had !== has) render(); return; }
+    var lnk = t.getAttribute && t.getAttribute('data-ln');
+    if (lnk && S.lnext) { S.lnext[lnk] = t.value; return; }
+    var llk = t.getAttribute && t.getAttribute('data-ll');
+    if (llk && S.sheet) { S.sheet[llk] = t.value; return; }
+    var lck = t.getAttribute && t.getAttribute('data-lc');
+    if (lck && S.sheet) { S.sheet[lck] = t.value; return; }
     var nf = t.getAttribute && t.getAttribute('data-nf');
     if (nf && S.noteForm) { S.noteForm[nf] = t.value; return; }
     if (lf && S.leaveForm) { S.leaveForm[lf] = t.value; if (lf === 'from' && (!S.leaveForm.to || S.leaveForm.to < t.value)) { S.leaveForm.to = t.value; render(); } return; }
@@ -2069,6 +2288,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       return;
     }
     if (k === 'cq') { S.cq = t.value; render(); return; }
+    if (k === 'lq') { S.lq = t.value; render(); return; }
     if (k === 'oqQ') { if (S.oqForm) { S.oqForm.q = t.value; render(); } return; }
     if (k === 'oqText') { if (S.oqForm) { var wasT = !!S.oqForm.text.trim(); S.oqForm.text = t.value; if (wasT !== !!t.value.trim()) render(); } return; }
     if (k === 'subNote') { if (S.sub) { var was = !!S.sub.note.trim(); S.sub.note = t.value; if (D.me.textProof && was !== !!t.value.trim()) render(); } return; }
@@ -2100,6 +2320,12 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     }
     var cfc = ev.target.getAttribute && ev.target.getAttribute('data-cf');
     if (cfc && S.clientForm) S.clientForm[cfc] = ev.target.value;
+    var lfc = ev.target.getAttribute && ev.target.getAttribute('data-lf2');
+    if (lfc && S.leadForm) S.leadForm[lfc] = ev.target.value;
+    var lcc = ev.target.getAttribute && ev.target.getAttribute('data-lc');
+    if (lcc && S.sheet) S.sheet[lcc] = ev.target.value;
+    var lnc = ev.target.getAttribute && ev.target.getAttribute('data-ln');
+    if (lnc && S.lnext) S.lnext[lnc] = ev.target.value;
   });
   document.addEventListener('change', function (ev) { var t = ev.target, lf = t.getAttribute && t.getAttribute('data-lf'), nf = t.getAttribute && t.getAttribute('data-nf'); if (lf && S.leaveForm) S.leaveForm[lf] = t.value; if (nf && S.noteForm) S.noteForm[nf] = t.value; });
 
