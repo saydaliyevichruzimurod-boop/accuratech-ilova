@@ -1692,7 +1692,10 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<div class="grid2" style="padding-top:12px;border-top:1px solid var(--line2)">' +
       '<div class="kv"><span>Telefon</span><b>' + (s.phone ? '<a href="tel:' + esc(s.phone) + '" style="text-decoration:none">' + esc(s.phone) + '</a>' : '\u2014') + '</b></div>' +
       '<div class="kv"><span>Telegram</span><b>' + esc(s.user || '\u2014') + '</b></div>' +
-      '<div class="kv" style="grid-column:span 2"><span>Ish tartibi</span><b>' + esc(s.sched || '\u2014') + '</b></div></div></section>' +
+      '<div class="kv" style="grid-column:span 2"><span>Ish tartibi</span><b>' + esc(s.sched || '\u2014') + '</b></div></div>' +
+      (D.positions ? (s.status === 'Faol' ? '<div class="btns" style="padding-top:12px;border-top:1px solid var(--line2)"><button class="btn h44" data-act="staffPosAsk" data-sid="' + esc(s.sid) + '">Lavozimni o\u2018zgartirish</button>' +
+        '<button class="btn h44 d" data-act="staffOffAsk" data-sid="' + esc(s.sid) + '">Ishdan bo\u2018shatish</button></div>' :
+        s.status === 'Faol emas' ? '<div class="btns" style="padding-top:12px;border-top:1px solid var(--line2)"><button class="btn h44 p" data-act="staffOnAsk" data-sid="' + esc(s.sid) + '">Qayta ishga olish</button></div>' : '') : '') + '</section>' +
       (s.kpi ? sect('Oylik ball', '', kpiCard(s.kpi.curTitle + ' (hozirgacha)', s.kpi.cur) + kpiCard(s.kpi.prevTitle, s.kpi.prev)) : '') +
       sect('Oxirgi 30 kun', '', '<div class="tiles t4" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="tile c-blue"><b>' + (x.open || 0) + '</b><span>Ochiq</span></div><div class="tile c-red"><b>' + (x.od || 0) + '</b><span>Kechikkan</span></div>' +
         '<div class="tile c-green"><b>' + (x.sub || 0) + '</b><span>Topshirgan</span></div><div class="tile c-gray"><b>' + (x.onTime == null ? '\u2014' : x.onTime + '%') + '</b><span>O\u2018z vaqtida</span></div></div>' +
@@ -2125,6 +2128,34 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         '<label class="row" style="gap:8px;font-size:14px"><input type="checkbox" data-dm="send"' + (s.send ? ' checked' : '') + '> Bot suhbatiga PDF yuborish</label>' +
         '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="docMake">Tayyorlash</button></div>';
     }
+    if (s.kind === 'staffPos') {
+      var sps = staffSid(s.sid) || {};
+      inner = '<h3>Lavozimni o\u2018zgartirish</h3><div class="meta">' + esc(sps.name || '') + ', hozir: ' + esc(sps.pos || '\u2014') + '</div>' +
+        '<div class="list">' + (D.positions || []).map(function (ps) {
+          var on = s.pos === ps;
+          return '<button class="li" data-act="staffPosPick" data-v="' + esc(ps) + '" aria-pressed="' + on + '" style="' + (on ? 'background:var(--tint);' : '') + '"><div class="grow nm">' + esc(ps) + '</div>' + (on ? '<span style="color:var(--green);display:flex">' + I.ok + '</span>' : '') + '</button>';
+        }).join('') + '</div>' +
+        '<div class="xs">Ish vaqti va huquqlari yangi lavozimga qarab o\u2018zgaradi, hodimga botda xabar boradi. Ish boshqaruvchi boshqa hodimlarga vazifa bera oladi.</div>' +
+        '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="staffPos"' + (s.pos === sps.pos ? ' disabled' : '') + '>Saqlash</button></div>';
+    }
+    if (s.kind === 'staffOff') {
+      var sof = staffSid(s.sid) || {}, sox = sof.stats || {};
+      var socl = (D.clientsAll || []).filter(function (c) { return c.sid === s.sid && c.status !== 'Faol emas'; }).length, sorc = (D.recur || []).filter(function (r) { return r.sid === s.sid; }).length;
+      var soto = (D.staffAll || []).filter(function (x) { return x.status === 'Faol' && x.sid !== s.sid; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+      var has = (sox.open || 0) + socl + sorc;
+      inner = '<h3>' + esc(sof.name || '') + 'ni ishdan bo\u2018shatasizmi?</h3>' +
+        '<div class="meta">Unda: ' + (sox.open || 0) + ' ta ochiq vazifa, ' + socl + ' ta mijoz' + (sorc ? ', ' + sorc + ' ta takroriy vazifa' : '') + '.</div>' +
+        (has ? '<label class="kv"><span>Bu ishlarni kimga o\u2018tkazamiz</span><select class="inp" data-dm="to"><option value="">Hech kimga \u2014 keyin o\u2018zim hal qilaman</option>' +
+          soto.map(function (x) { return '<option value="' + esc(x.sid) + '"' + (s.to === x.sid ? ' selected' : '') + '>' + esc(x.name) + (x.pos ? ' (' + esc(x.pos) + ')' : '') + (x.leave ? ', ta\u2018tilda' : '') + '</option>'; }).join('') + '</select></label>' : '') +
+        '<ul class="xs" style="margin:0;padding-left:18px;line-height:1.6"><li>Botga va ilovaga kirishi darhol yopiladi, unga davomat va eslatmalar bormaydi.</li>' +
+        '<li>Vazifalar tarixi, ball va qaydlar saqlanib qoladi.</li><li>Tekshiruvdagi vazifalari sizda qoladi, ularni odatdagidek qabul qilasiz.</li><li>Keyin \u00abQayta ishga olish\u00bb bilan qaytarish mumkin.</li></ul>' +
+        '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 d" data-act="staffOff">Ishdan bo\u2018shatish</button></div>';
+    }
+    if (s.kind === 'staffOn') {
+      var son = staffSid(s.sid) || {};
+      inner = '<h3>' + esc(son.name || '') + 'ni qayta ishga olasizmi?</h3><div class="meta">Lavozimi: ' + esc(son.pos || '\u2014') + '. Botga va ilovaga kirishi ochiladi, unga botda xabar boradi.</div>' +
+        '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="staffOn">Qayta ishga olish</button></div>';
+    }
     if (s.kind === 'payAdd') {
       var pfs = s.cid ? finSum(s.cid) : null, pcl = clientById(s.cid);
       var pcands = (D.clientsAll || []).filter(function (c) { return c.status !== 'Faol emas' || c.cid === s.cid; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
@@ -2451,6 +2482,13 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       else run('client_log', { cid: cid, type: lg.type, text: lg.text }, function () { S.lg = { cid: cid, type: lg.type, text: '' }; loadCard(cid); });
     },
     palOpen: function () { palOpen(); },
+    staffPosAsk: function (el) { var sid = attr(el, 'sid'), st = staffSid(sid) || {}; S.sheet = { kind: 'staffPos', sid: sid, pos: st.pos || '' }; render(); },
+    staffPosPick: function (el) { S.sheet.pos = attr(el, 'v'); render(); },
+    staffPos: function () { run('staff_pos', { sid: S.sheet.sid, pos: S.sheet.pos }); },
+    staffOffAsk: function (el) { S.sheet = { kind: 'staffOff', sid: attr(el, 'sid'), to: '' }; render(); },
+    staffOff: function () { run('staff_off', { sid: S.sheet.sid, to: S.sheet.to || '' }); },
+    staffOnAsk: function (el) { S.sheet = { kind: 'staffOn', sid: attr(el, 'sid') }; render(); },
+    staffOn: function () { run('staff_on', { sid: S.sheet.sid }); },
     cabTab: function (el) { K.tab = attr(el, 'v'); render(); window.scrollTo(0, 0); },
     cabCoSel: function (el) { K.cid = attr(el, 'v'); render(); },
     cabRef: function () { cabBoot(); },
