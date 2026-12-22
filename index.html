@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Accuratech Ish markazi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#171D2A">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ish markazi">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -29,6 +37,23 @@ a{color:var(--ink)}
 .hdr h1{margin:0;font-size:24px;font-weight:700;line-height:1.25}
 .hdr .sub{font-size:14px;color:var(--navy-muted)}
 .hdr .ref{width:44px;height:44px;margin:-6px -10px 0 0;border:0;background:transparent;color:var(--navy-muted);display:flex;align-items:center;justify-content:center}
+.hdr .acts{display:flex;align-items:center;margin:-6px -10px 0 0}
+.hdr .acts .ref{margin:0}
+.hdr .instbar{margin-top:14px;display:flex;align-items:center;gap:8px;background:rgba(236,232,223,.08);border:1px solid rgba(236,232,223,.18);border-radius:12px;padding:6px 6px 6px 12px;font-size:13px;color:var(--on-navy)}
+.hdr .instbar span{flex:1}
+.hdr .instbar .go{height:32px;padding:0 12px;border-radius:8px;border:0;background:var(--on-navy);color:var(--navy);font-weight:600;font-size:13px}
+.hdr .instbar .x{width:32px;height:32px;border:0;background:transparent;color:var(--navy-muted);font-size:20px;line-height:1}
+.login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px calc(32px + var(--safe));gap:16px;text-align:center}
+.login .em{width:80px;height:80px;background:var(--navy);border-radius:18px;padding:10px}
+.login h1{margin:4px 0 0;font-size:22px;font-weight:700}
+.login p{margin:0;font-size:14px;color:var(--muted);max-width:330px;line-height:1.5}
+.login .code{font-size:52px;font-weight:700;letter-spacing:.12em;color:var(--navy);line-height:1;padding:14px 26px 14px 32px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.login .btn{flex:none;height:48px;padding:0 24px;border-radius:12px;min-width:250px;text-decoration:none}
+.login .err{background:var(--red-bg);color:var(--red);border-radius:10px;padding:10px 14px;font-size:13px;max-width:330px}
+.login .wait{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.login .wait .spin{width:18px;height:18px;border-width:2px}
+.login .lnk2{border:0;background:none;color:var(--muted);font-size:14px;text-decoration:underline;padding:8px}
+.steps{margin:0;padding-left:20px;font-size:14px;line-height:1.6;color:var(--ink)}
 .wtop{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:16px 16px 12px;display:flex;flex-direction:column;gap:12px}
 .wtop .t{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px}
 .wtop h1{margin:0;font-size:22px;font-weight:700}
@@ -195,11 +220,16 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
 
 (function () {
   'use strict';
-  var API_URL = window.ACCURATECH_API || 'https://script.google.com/macros/s/AKfycbyCbgLeJEtUHos7eETcYyJklVU88_C3LlnsubXUGShx-MLUmraqNsMrdmd-KiTo4n_DaQ/exec?api=1';
+  var API_URL = window.ACCURATECH_API || 'https://script.google.com/macros/s/AKfycbyCbgLeJEtUHos7eETcYyJklVU88_C3LlnsubXUGShx-MLUmraqNsMrdmd-KiTo4n_DaQ/exec';
   var BOT = 'AccuratechTasks_bot';
   var TZ = 5 * 3600000;
   var MAX_FILE = 10 * 1024 * 1024;
-  var tg = window.Telegram && window.Telegram.WebApp;
+  // Telegram ichida ochilsa — Telegram imzosi bilan; brauzerda yoki telefonga o'rnatilgan ilovada — bot orqali tasdiqlangan sessiya bilan
+  var tg0 = window.Telegram && window.Telegram.WebApp, tg = tg0 && tg0.initData ? tg0 : null;
+  var SES = null; try { SES = JSON.parse(localStorage.getItem('acc_ses') || 'null'); } catch (e) {}
+  var STANDALONE = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var instEv = null, lgSeq = 0, lgTimer = null, lgBusy = false, histOn = false;
   var app = document.getElementById('app'), fpick = document.getElementById('fpick');
   var D = null, loadedAt = 0;
   var S = { tab: null, stack: [], filter: {}, q: '', form: null, sub: null, sheet: null, busy: false, toast: null, error: null, fatal: null,
@@ -271,6 +301,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     next: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
     prev: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    menu: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
     ref: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>',
     search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5D5F6B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
     clip: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>',
@@ -288,12 +319,14 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
 
   // ---------- server ----------
   function call(action, extra) {
-    var body = { initData: tg ? tg.initData : '', action: action };
+    var body = { action: action };
+    if (tg) body.initData = tg.initData; else if (SES && SES.t) body.session = SES.t;
     for (var k in extra || {}) body[k] = extra[k];
     return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' })
-      .then(function (r) { return r.json(); });
+      .then(function (r) { return r.json(); })
+      .then(function (res) { if (!tg && SES && res && res.error === 'session') localLogout(res.msg); return res; });
   }
-  function cacheKey() { var u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; return u ? 'acc_boot2_' + u.id : null; }
+  function cacheKey() { var u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; return u ? 'acc_boot2_' + u.id : (!tg && SES && SES.u ? 'acc_boot2_' + SES.u : null); }
   function saveCache() { try { var k = cacheKey(); if (k) localStorage.setItem(k, JSON.stringify(D)); } catch (e) {} }
   function loadCache() { try { var k = cacheKey(); var s = k && localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
   function accept(res) {
@@ -327,6 +360,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         if (after) after(res);
         toast(res.msg || 'Bajarildi');
         if (res.handoff && tg) setTimeout(function () { try { tg.close(); } catch (e) {} }, 1300);
+        else if (res.handoff) S.sheet = { kind: 'handoff', msg: res.msg };
         if (S.tab === 'report' && !top()) loadReport();
       } else { haptic('error'); toast((res && res.msg) || 'Bajarib bo\u2018lmadi', true); }
       render();
@@ -395,8 +429,79 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   function bar(p, color, h) { return '<div class="pb"><div class="tr"' + (h ? ' style="height:' + h + 'px;border-radius:' + (h / 2) + 'px"' : '') + '><i style="width:' + p + '%;background:' + color + (h ? ';height:' + h + 'px' : '') + '"></i></div><b>' + p + '%</b></div>'; }
   function brand() { return '<div class="brand"><img class="em" src="' + LOGO_EMBLEM + '" alt=""><div class="wm"><img class="wd" src="' + LOGO_WORD + '" alt="AccuraTech"><span>Ish markazi</span></div></div>'; }
   function header(title, sub) {
-    return '<header class="hdr"><div class="row">' + brand() + '<button class="ref" data-act="reload" aria-label="Yangilash">' + I.ref + '</button></div><h1>' + title + '</h1><div class="sub">' + sub + '</div></header>';
+    var right = tg ? '<button class="ref" data-act="reload" aria-label="Yangilash">' + I.ref + '</button>' :
+      '<div class="acts"><button class="ref" data-act="reload" aria-label="Yangilash">' + I.ref + '</button><button class="ref" data-act="menu" aria-label="Menyu">' + I.menu + '</button></div>';
+    var ib = canInstall() && !instOff() ? '<div class="instbar"><span>Ish markazini telefonga ilova qilib o\u2018rnating</span><button class="go" data-act="install">O\u2018rnatish</button><button class="x" data-act="instOff" aria-label="Yopish">\u00d7</button></div>' : '';
+    return '<header class="hdr"><div class="row">' + brand() + right + '</div><h1>' + title + '</h1><div class="sub">' + sub + '</div>' + ib + '</header>';
   }
+  function canInstall() { return !tg && !STANDALONE && !!(instEv || IOS); }
+  function instOff() { try { return !!localStorage.getItem('acc_inst_off'); } catch (e) { return false; } }
+
+  // ---------- brauzerdan kirish ----------
+  function loginView() {
+    var L = S.login || { stage: 'start' };
+    var h = '<div class="login"><img class="em" src="' + LOGO_EMBLEM + '" alt=""><h1>Accuratech Ish markazi</h1>';
+    if (L.stage === 'wait') {
+      h += '<p>Telegram\u2019da botni oching va shu raqamni tanlang:</p><div class="code" aria-label="Tasdiqlash raqami">' + esc(L.m) + '</div>' +
+        '<a class="btn p" href="https://t.me/' + esc(L.bot || BOT) + '?start=login_' + esc(L.nonce) + '" target="_blank" rel="noopener">Telegram\u2019ni ochish</a>' +
+        '<div class="wait"><span class="spin" aria-hidden="true"></span>Tasdiqlash kutilmoqda\u2026</div>' +
+        '<button class="lnk2" data-act="lgCancel">Bekor qilish</button>';
+    } else {
+      h += '<p>Vazifalar, mijozlar va hodimlar \u2014 brauzerda va telefonda. Kirish Telegram\u2019dagi @' + BOT + ' boti orqali tasdiqlanadi.</p>' +
+        (L.err ? '<div class="err" role="alert">' + esc(L.err) + '</div>' : '') +
+        '<button class="btn p" data-act="lgStart"' + (L.busy ? ' disabled' : '') + '>' + (L.busy ? 'Kuting\u2026' : 'Telegram orqali kirish') + '</button>' +
+        '<p class="xs">Faqat botda ro\u2018yxatdan o\u2018tgan va tasdiqlangan foydalanuvchilar kira oladi.</p>';
+    }
+    return h + '</div>';
+  }
+  function loginStart() {
+    var b = new Uint8Array(16); window.crypto.getRandomValues(b);
+    var nonce = Array.prototype.map.call(b, function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join('');
+    S.login = { stage: 'start', busy: true }; render();
+    call('login_init', { nonce: nonce, ua: navigator.userAgent }).then(function (res) {
+      if (!res || !res.ok) { S.login = { stage: 'start', err: (res && res.msg) || 'Kirib bo\u2018lmadi' }; render(); return; }
+      lgSeq++;
+      S.login = { stage: 'wait', nonce: nonce, m: res.m, bot: res.bot || BOT, t0: Date.now(), seq: lgSeq };
+      render(); lgPoll(lgSeq, 3000);
+    }).catch(function () { S.login = { stage: 'start', err: 'Internetga ulanib bo\u2018lmadi' }; render(); });
+  }
+  function lgPoll(seq, delay) { clearTimeout(lgTimer); lgTimer = setTimeout(function () { lgCheck(seq); }, delay); }
+  function lgCheck(seq) {
+    var L = S.login;
+    if (!L || L.stage !== 'wait' || L.seq !== seq) return;
+    if (Date.now() - L.t0 > 9 * 60000) { S.login = { stage: 'start', err: 'Vaqt tugadi. Qaytadan urining.' }; render(); return; }
+    if (lgBusy) { lgPoll(seq, 1500); return; }
+    lgBusy = true;
+    call('login_check', { nonce: L.nonce }).then(function (res) {
+      lgBusy = false;
+      var L2 = S.login;
+      if (!L2 || L2.seq !== seq) return;
+      if (res && res.ok && res.token) {
+        SES = { t: res.token, u: res.uid };
+        try { localStorage.setItem('acc_ses', JSON.stringify(SES)); } catch (e) {}
+        S.login = null; startApp(); return;
+      }
+      if (res && res.error === 'wait') { lgPoll(seq, 2500); return; }
+      S.login = { stage: 'start', err: (res && res.msg) || 'Kirib bo\u2018lmadi' }; render();
+    }).catch(function () { lgBusy = false; lgPoll(seq, 4000); });
+  }
+  function localLogout(msg) {
+    try { var k = cacheKey(); if (k) localStorage.removeItem(k); localStorage.removeItem('acc_ses'); } catch (e) {}
+    SES = null; D = null; S.stack = []; S.sheet = null; S.viewer = null; S.form = null; S.tab = null; S.files = {}; S.report = {};
+    S.login = { stage: 'start', err: msg || null };
+    render();
+  }
+  function startApp() {
+    S.error = null; S.fatal = null;
+    var cached = loadCache();
+    if (cached && cached.ok) { accept(cached); D.now = Date.now(); loadedAt = Date.now(); }
+    render();
+    boot(!!cached);
+  }
+  // Telefondagi «Orqaga» tugmasi ilova ichida orqaga qaytaradi (brauzer va o'rnatilgan ilovada)
+  function depth() { return (S.viewer ? 1 : 0) + (S.sheet ? 1 : 0) + S.stack.length; }
+  function syncHist() { if (tg || histOn || !depth()) return; try { history.pushState({ acc: 1 }, ''); histOn = true; } catch (e) {} }
+  function onPop() { if (!histOn) return; histOn = false; if (depth()) back(); }
   function wtop(title, right, extra) { return '<div class="wtop"><div class="t"><h1>' + title + '</h1>' + (right || '') + '</div>' + (extra || '') + '</div>'; }
   function backBar(title, right) { return '<div class="bar"><button class="ib" data-act="back" aria-label="Orqaga">' + I.back + '</button><h1>' + title + '</h1>' + (right || '') + '</div>'; }
   function emptyCard(t) { return '<div class="card empty">' + t + '</div>'; }
@@ -1369,6 +1474,16 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<button class="btn h44" style="flex:none" data-act="sheetClose">Bekor</button>';
     if (s.kind === 'noteDel') inner = '<h3>' + esc(s.id) + ' qaydini o\u2018chirasizmi?</h3><div class="meta">Matni va fayli butunlay o\u2018chiriladi, qaytarib bo\u2018lmaydi.</div>' +
       '<div class="btns"><button class="btn h44" data-act="sheetClose">Yo\u2018q</button><button class="btn h44 d" data-act="nDel">O\u2018chirish</button></div>';
+    if (s.kind === 'menu') inner = '<h3>' + esc(D && D.me ? D.me.name : 'Ish markazi') + '</h3>' +
+      (canInstall() ? '<button class="opt" data-act="install">\ud83d\udcf2 Telefonga o\u2018rnatish</button>' : '') +
+      '<button class="opt" data-act="logoutAsk">Chiqish</button>' +
+      '<div class="xs">Barcha qurilmalardagi kirishni birdaniga yopish uchun botga /chiqish deb yozing.</div><button class="btn h44" style="flex:none" data-act="sheetClose">Yopish</button>';
+    if (s.kind === 'logout') inner = '<h3>Shu qurilmada chiqasizmi?</h3><div class="meta">Qayta kirish uchun Telegram orqali tasdiqlash kerak bo\u2018ladi.</div>' +
+      '<div class="btns"><button class="btn h44" data-act="sheetClose">Yo\u2018q</button><button class="btn h44 d" data-act="logout">Chiqish</button></div>';
+    if (s.kind === 'iosInst') inner = '<h3>iPhone yoki iPad\u2019ga o\u2018rnatish</h3><ol class="steps"><li>Safari\u2019da <b>Ulashish</b> tugmasini bosing (yuqoriga strelkali kvadrat).</li><li><b>\u00abBosh ekranga qo\u2018shish\u00bb</b> (Add to Home Screen) ni tanlang.</li><li><b>Qo\u2018shish</b> ni bosing \u2014 \u00abIsh markazi\u00bb belgisi ekranda paydo bo\u2018ladi.</li></ol>' +
+      '<div class="xs">O\u2018rnatilgan ilovada bir marta Telegram orqali kirasiz.</div><button class="btn h44" style="flex:none" data-act="sheetClose">Tushunarli</button>';
+    if (s.kind === 'handoff') inner = '<h3>' + esc(s.msg || 'Davomi bot suhbatida') + '</h3><div class="meta">Davom ettirish uchun botni oching.</div>' +
+      '<a class="btn p h44" style="flex:none;text-decoration:none" href="https://t.me/' + BOT + '" target="_blank" rel="noopener">Botni ochish</a><button class="btn h44" style="flex:none" data-act="sheetClose">Yopish</button>';
     return '<div class="shade" data-act="shade"><div class="sheet" role="dialog" aria-modal="true">' + inner + '</div></div>';
   }
   function viewerView() {
@@ -1412,7 +1527,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   function render() {
     var y = window.scrollY, html;
     var ae = document.activeElement, fin = ae && ae.getAttribute && ae.getAttribute('data-in'), sel = ae && ae.selectionStart;
-    if (S.fatal) html = '<div class="center"><img src="' + LOGO_EMBLEM + '" alt="" width="72" height="72" style="background:var(--navy);border-radius:16px;padding:8px"><div class="ttl">' + esc(S.fatal) + '</div><a class="btn p h44" style="flex:none;padding:0 20px;text-decoration:none" href="https://t.me/' + BOT + '">Botni ochish</a></div>';
+    if (!tg && !SES) html = loginView();
+    else if (S.fatal) html = '<div class="center"><img src="' + LOGO_EMBLEM + '" alt="" width="72" height="72" style="background:var(--navy);border-radius:16px;padding:8px"><div class="ttl">' + esc(S.fatal) + '</div><a class="btn p h44" style="flex:none;padding:0 20px;text-decoration:none" href="https://t.me/' + BOT + '">Botni ochish</a></div>';
     else if (!D && S.error) html = '<div class="center"><div class="ttl">' + esc(S.error) + '</div><button class="btn p h44" style="flex:none;padding:0 20px" data-act="reload">Qayta urinish</button></div>';
     else if (!D) html = '<div class="center"><div class="spin" role="status" aria-label="Yuklanmoqda"></div><div class="meta">Yuklanmoqda\u2026</div></div>';
     else html = screen();
@@ -1423,6 +1539,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (S.busy) Array.prototype.forEach.call(app.querySelectorAll('button[data-act]'), function (b) { var a = b.getAttribute('data-act'); if (a !== 'back' && a !== 'viewClose') b.disabled = true; });
     window.scrollTo(0, y);
     if (fin) { var el = app.querySelector('[data-in="' + fin + '"]'); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
+    syncHist();
     if (tg) {
       try { if (S.stack.length || S.sheet || S.viewer) tg.BackButton.show(); else tg.BackButton.hide(); } catch (e) {}
       try { var navyTop = D && !S.stack.length && (S.tab === 'home' || S.tab === 'today'); tg.setHeaderColor(navyTop ? '#171D2A' : '#FFFFFF'); tg.setBackgroundColor('#F4F3EF'); } catch (e) {}
@@ -1690,6 +1807,16 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     lateSend: function () { var s = S.sheet; if (!s.text || !s.text.trim()) { toast('Sababini yozing', true); return render(); } run('att', { kind: 'late', reason: s.text }); },
     absSend: function (el) { var r = attr(el, 'v') || (S.sheet.text || '').trim(); if (!r) { toast('Sababini tanlang yoki yozing', true); return render(); } run('att', { kind: 'absent', reason: r }); },
     sheetClose: function () { S.sheet = null; render(); },
+    lgStart: function () { loginStart(); },
+    lgCancel: function () { S.login = { stage: 'start' }; render(); },
+    menu: function () { S.sheet = { kind: 'menu' }; render(); },
+    logoutAsk: function () { S.sheet = { kind: 'logout' }; render(); },
+    logout: function () { if (SES) call('logout').catch(function () {}); localLogout(); },
+    install: function () {
+      if (instEv) { var e = instEv; instEv = null; S.sheet = null; render(); try { e.prompt(); e.userChoice.then(function () { render(); }); } catch (x) {} }
+      else { S.sheet = { kind: 'iosInst' }; render(); }
+    },
+    instOff: function () { try { localStorage.setItem('acc_inst_off', '1'); } catch (e) {} render(); },
     shade: function (el, ev) { if (ev.target === el) { S.sheet = null; render(); } },
     submitOpen: function (el) { S.sub = { id: attr(el, 'id'), files: [], note: '' }; push({ type: 'submit' }); },
     pick: function () { S.pickFor = 'sub'; fpick.multiple = true; fpick.click(); },
@@ -1806,13 +1933,18 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   document.addEventListener('change', function (ev) { var t = ev.target, lf = t.getAttribute && t.getAttribute('data-lf'), nf = t.getAttribute && t.getAttribute('data-nf'); if (lf && S.leaveForm) S.leaveForm[lf] = t.value; if (nf && S.noteForm) S.noteForm[nf] = t.value; });
 
   // ---------- ishga tushirish ----------
-  if (!tg || !tg.initData) { S.fatal = 'Bu ilova Telegram\u2018dagi @' + BOT + ' boti ichida ochiladi.'; render(); return; }
-  try { tg.ready(); tg.expand(); } catch (e) {}
-  try { tg.BackButton.onClick(back); } catch (e) {}
-  var cached = loadCache();
-  if (cached && cached.ok) { accept(cached); D.now = Date.now(); loadedAt = Date.now(); }
-  render();
-  boot(!!cached);
+  if (tg) {
+    try { tg.ready(); tg.expand(); } catch (e) {}
+    try { tg.BackButton.onClick(back); } catch (e) {}
+  } else {
+    if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); instEv = e; render(); });
+    window.addEventListener('appinstalled', function () { instEv = null; render(); });
+    window.addEventListener('popstate', onPop);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.login && S.login.stage === 'wait') lgPoll(S.login.seq, 300); });
+  }
+  if (!tg && !SES) { S.login = { stage: 'start' }; render(); }
+  else startApp();
   setInterval(function () { if (D && !S.busy && !S.sheet && !S.viewer && !top() && document.visibilityState === 'visible') render(); }, 60000);
 })();
 </script>
