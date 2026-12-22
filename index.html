@@ -501,7 +501,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (!silent) { S.busy = true; render(); }
     call('boot').then(function (res) {
       S.busy = false;
-      if (res && res.ok) { S.error = null; S.fatal = null; accept(res); S.report = {}; if (S.tab === 'report') loadReport(); }
+      if (res && res.ok) { S.error = null; S.fatal = null; accept(res); S.report = {}; if (S.tab === 'report') loadReport(); if (!tg && D.pw && D.pw.tmp && !S.pwAsked && !S.sheet) { S.pwAsked = true; S.sheet = { kind: 'pw', login: D.pw.login || '', old: '', pass: '', pass2: '' }; } }
       else if (res && (res.error === 'auth' || res.error === 'noaccess')) { S.fatal = res.msg; D = null; }
       else if (!D) S.error = (res && res.msg) || 'Ma\u2018lumot olinmadi';
       else toast((res && res.msg) || 'Yangilab bo\u2018lmadi', true);
@@ -574,7 +574,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   function tabs() {
     var r = D && D.me.role;
     if (r === 'rahbar') return [['home', 'Bosh sahifa', I.home, 'Bosh'], ['tasks', 'Vazifalar', I.list], ['staff', 'Hodimlar', I.ppl], ['clients', 'Mijozlar', I.bldN]].concat(D && D.leads ? [['ld', 'Lidlar', I.funnel]] : [], [['report', 'Hisobot', I.chart]]);
-    var oq = D && (D.myClients || []).length ? [['oq', 'Korxonalarim', I.bldN, 'Korxonalar']] : [];
+    var oq = D && (D.myClients || []).length ? [['oq', D.allClients ? 'Korxonalar' : 'Korxonalarim', I.bldN, 'Korxonalar']] : [];
     var mt = D && D.canMeet ? [['mt', 'Uchrashuvlar', I.cal, 'Uchrashuv']] : [];
     var ld = D && D.leads ? [['ld', 'Lidlar', I.funnel]] : [];
     if (r === 'ib') return [['today', 'Bugun', I.sun], ['my', 'Vazifalarim', I.list, 'Vazifa'], ['given', 'Bergan', I.send]].concat(oq, ld, [['res', 'Natijalar', I.chart]]);
@@ -1001,24 +1001,29 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       return '<button class="' + (S.clSeg === x[0] ? 'on' : '') + '" data-act="clSeg" data-v="' + x[0] + '" aria-pressed="' + (S.clSeg === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
   function segOq() {
-    return '<div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + [['cl', 'Korxonalarim'], ['oq', 'So\u2018rovlar']].map(function (x) {
+    return '<div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + [['cl', D.allClients ? 'Korxonalar' : 'Korxonalarim'], ['oq', 'So\u2018rovlar']].map(function (x) {
       var on = (S.oqSeg || 'cl') === x[0];
       return '<button class="' + (on ? 'on' : '') + '" data-act="oqSeg" data-v="' + x[0] + '" aria-pressed="' + on + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
   function myClientsList() {
-    var q = normName(S.cq || ''), all = (D.myClients || []).slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
-    var l = all.filter(function (c) { return !q || normName(c.name).indexOf(q) >= 0; }), tOpen = 0, tOd = 0;
+    var q = normName(S.cq || ''), all = (D.myClients || []).slice().sort(function (a, b) { return a.name.localeCompare(b.name); }), cf = D.allClients ? (S.cof || 'all') : 'all';
+    var l = all.filter(function (c) { return (!q || normName(c.name + ' ' + (c.resp || '')).indexOf(q) >= 0) && (cf === 'all' || (cf === 'mine' ? c.mine : !c.sid)); }), tOpen = 0, tOd = 0;
     all.forEach(function (c) { var x = c.stats || {}; tOpen += (x.open || 0) + (x.rev || 0); tOd += x.od || 0; });
     var head = '<div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="tile c-gray"><b>' + all.length + '</b><span>Korxona</span></div><div class="tile c-blue"><b>' + tOpen + '</b><span>Ochiq vazifa</span></div>' +
       '<div class="tile ' + (tOd ? 'c-red' : 'c-green') + '"><b>' + tOd + '</b><span>Kechikkan</span></div></div>';
-    var search = all.length > 6 ? '<label class="search">' + I.search + '<input type="search" data-in="cq" placeholder="Korxona nomi" aria-label="Korxona qidirish" value="' + esc(S.cq || '') + '"></label>' : '';
+    var search = all.length > 6 ? '<label class="search">' + I.search + '<input type="search" data-in="cq" placeholder="Korxona nomi' + (D.allClients ? ' yoki mas\u2018ul' : '') + '" aria-label="Korxona qidirish" value="' + esc(S.cq || '') + '"></label>' : '';
+    if (D.allClients) {
+      var nMine = all.filter(function (c) { return c.mine; }).length, nFree = all.filter(function (c) { return !c.sid; }).length;
+      search += '<div class="chips">' + [['all', 'Hammasi', all.length]].concat(nMine ? [['mine', 'Menga biriktirilgan', nMine]] : [], nFree ? [['free', 'Mas\u2018ulsiz', nFree]] : []).map(function (x) {
+        return '<button class="fc' + (cf === x[0] ? ' on' : '') + '" data-act="cof" data-v="' + x[0] + '" aria-pressed="' + (cf === x[0]) + '">' + x[1] + ' <span>' + x[2] + '</span></button>'; }).join('') + '</div>';
+    }
     return head + search + (l.length ? '<div class="list">' + l.map(function (c) {
       var x = c.stats || {}, tot = (x.open || 0) + (x.rev || 0), mine = D.tasks.filter(function (t) { return t.cid === c.cid && isOpen(t); }).length;
       return '<button class="li" data-act="clientOpen" data-cid="' + esc(c.cid) + '"><div class="av" style="border-radius:10px">' + I.bld + '</div><div class="grow"><div class="nm">' + esc(c.name) + '</div>' +
-        '<div class="xs">' + (c.type ? esc(c.type) + ' \u00b7 ' : '') + (tot ? tot + ' ta ochiq vazifa' + (mine && mine < tot ? ', ' + mine + ' tasi sizda' : mine ? ', hammasi sizda' : '') : 'ochiq vazifa yo\u2018q') + '</div></div>' +
+        '<div class="xs">' + (D.allClients ? (c.resp ? esc(c.resp) : '<span style="color:var(--amber)">mas\u2018ul yo\u2018q</span>') + ' \u00b7 ' : '') + (c.type ? esc(c.type) + ' \u00b7 ' : '') + (tot ? tot + ' ta ochiq vazifa' + (mine && mine < tot ? ', ' + mine + ' tasi sizda' : mine ? ', hammasi sizda' : '') : 'ochiq vazifa yo\u2018q') + '</div></div>' +
         (x.od ? '<span class="chip c-red">' + x.od + ' kechikkan</span>' : '') + '<span style="color:#A7A399;display:flex">' + I.next + '</span></button>';
     }).join('') + '</div>' : emptyCard('Topilmadi')) +
-      '<div class="info">' + I.info + '<span>Sizga biriktirilgan korxonalar. Kartada korxonadagi barcha vazifalar (boshqa hodimlarnikini ham), aloqa ma\u2018lumotlari, so\u2018rovlar va muloqot tarixi bor.</span></div>';
+      '<div class="info">' + I.info + '<span>' + (D.allClients ? 'Barcha faol korxonalar. Mas\u2018ulni korxona kartasida almashtirasiz.' : 'Sizga biriktirilgan korxonalar.') + ' Kartada korxonadagi barcha vazifalar (boshqa hodimlarnikini ham), aloqa ma\u2018lumotlari, so\u2018rovlar va muloqot tarixi bor.</span></div>';
   }
   function coTasksSect(cid, cd) {
     var l = cd.tasks || [], open = l.filter(function (t) { return t.status !== 'Bajarildi' && t.status !== 'Bekor qilindi'; }), done = l.filter(function (t) { return t.status === 'Bajarildi'; });
@@ -1038,7 +1043,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   var OQC = { 'Yangi': ['Navbatda', 'c-gray'], 'Yuborildi': ['Yuborildi', 'c-blue'], 'Javob keldi': ['Javob keldi', 'c-green'], "Guruh yo'q": ['Guruh ulanmagan', 'c-red'], 'Xato': ['Yuborilmadi', 'c-red'] };
   function oqView() {
     var boss = D.me.role === 'rahbar', list = D.outq || [], can = (D.myClients || []).length > 0;
-    if (!boss && can && (S.oqSeg || 'cl') === 'cl') return wtop('Korxonalarim', refBtn(), segOq()) + '<main class="main gap16">' + myClientsList() + '</main>';
+    if (!boss && can && (S.oqSeg || 'cl') === 'cl') return wtop(D.allClients ? 'Korxonalar' : 'Korxonalarim', refBtn(), segOq()) + '<main class="main gap16">' + myClientsList() + '</main>';
     var top = boss ? wtop('Mijozlar', refBtn(), segClients()) : wtop(can ? 'Korxonalarim' : 'So\u2018rovlar', refBtn(), can ? segOq() : '');
     var body = (can ? '<button class="btn p h48" data-act="oqNew">' + I.plus + 'Mijozdan hujjat so\u2018rash</button>' : '') +
       '<div class="info">' + I.info + '<span>So\u2018rov korxonaning Telegram guruhiga AiManager orqali \u00abAccuratech so\u2018rovi\u00bb bo\u2018lib boradi \u2014 ismingiz ko\u2018rinmaydi. Mijoz javobi va fayli botga va shu yerga keladi.</span></div>' +
@@ -1156,6 +1161,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<div class="tile c-green"><b>' + (x.done30 || 0) + '</b><span>Qabul (30 kun)</span></div><div class="tile c-gray"><b>' + (x.onTime30 == null ? '\u2014' : x.onTime30 + '%') + '</b><span>O\u2018z vaqtida</span></div></div>';
     var btns = '<div class="btns">' + (boss && !offC ? '<button class="btn p h44" data-act="clientTask" data-cid="' + esc(cid) + '">Vazifa berish</button>' : '') +
       (inMy && !offC ? '<button class="btn h44" data-act="clientOq" data-cid="' + esc(cid) + '">Hujjat so\u2018rash</button>' : '') +
+      (boss || c.canResp ? '<button class="btn h44" data-act="respAsk" data-cid="' + esc(cid) + '">Mas\u2018ulni o\u2018zgartirish</button>' : '') +
       (boss ? '<button class="btn h44" data-act="clientEdit" data-cid="' + esc(cid) + '">Tahrirlash</button>' : '') + '</div>';
     var left = head + money + tiles + btns +
       (!boss && cd.tasks ? coTasksSect(cid, cd) : sect(boss ? 'Vazifalar' : 'Sizning vazifalaringiz', '<span class="meta">' + tasks.length + ' ta</span>', tasks.length ? tasks.map(function (t) { return taskCard(t, first(t.emp)); }).join('') : emptyCard('Ochiq vazifa yo\u2018q'))) +
@@ -1247,6 +1253,37 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         '<label class="kv"><span>Qachon</span><input class="inp" type="date" data-lf2="nextAt" value="' + esc(f.nextAt) + '"></label></div>') +
       '<label class="kv"><span>Izoh</span><textarea rows="3" data-lf2="note" maxlength="1000">' + esc(f.note) + '</textarea></label></div></main>' +
       '<div class="foot"><div class="in"><button class="btn h48 p" data-act="leadSave">' + (f.id ? 'Saqlash' : 'Lidni qo\u2018shish') + '</button>' + (ok ? '' : '<span class="hint">Ism, telefon yoki kompaniyadan birini yozing</span>') + '</div></div>';
+  }
+  // ---------- HODIMLAR KIRISHI (rahbar va Ish boshqaruvchi) ----------
+  function accessView() {
+    var l = D.access || [];
+    var rows = l.map(function (x) {
+      var st = (x.blocked ? '<span class="chip c-red">kirish taqiqlangan</span>' : '') + (x.login ? (x.tmp ? '<span class="chip c-amber">vaqtinchalik parol</span>' : '<span class="chip c-green">parol bor</span>') : '<span class="chip c-gray">login yo\u2018q</span>');
+      return '<div class="card" style="gap:10px"><div class="row" style="gap:12px;align-items:flex-start"><div class="av">' + initial(x.name) + '</div><div class="grow"><div class="nm">' + esc(x.name) + '</div><div class="xs">' + esc(x.pos || '\u2014') +
+        (x.login ? ' \u00b7 login: <b>' + esc(x.login) + '</b>' : '') + (x.ses ? ' \u00b7 ' + x.ses + ' ta ochiq kirish' : '') + (x.blocked && x.blockedBy ? ' \u00b7 taqiqlagan: ' + esc(x.blockedBy) : '') + '</div></div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">' + st + '</div></div>' +
+        '<div class="btns"><button class="btn h44" data-act="staffPwAsk" data-sid="' + esc(x.sid) + '">' + (x.login ? 'Yangi parol berish' : 'Login va parol berish') + '</button>' +
+        (x.blocked ? '<button class="btn h44 p" data-act="staffUnblock" data-sid="' + esc(x.sid) + '">Kirishni ochish</button>' : '<button class="btn h44 d" data-act="staffBlockAsk" data-sid="' + esc(x.sid) + '">Kirishni taqiqlash</button>') + '</div>' +
+        (x.login ? '<button class="lnk" style="align-self:flex-start;color:var(--red)" data-act="pwResetAsk2" data-sid="' + esc(x.sid) + '">Parolni o\u2018chirish</button>' : '') + '</div>';
+    }).join('');
+    return backBar('Hodimlar kirishi', refBtn()) + '<main class="main gap16">' +
+      '<div class="info">' + I.info + '<span>Bu yerda hodimlarga brauzer va telefondagi ilova uchun login-parol berasiz yoki kirishini taqiqlaysiz. ' + (D.me.role === 'rahbar' ? 'Ish boshqaruvchi ham buxgalter, stajor va operatorlar uchun shuni qila oladi, har amali haqida sizga xabar keladi.' : 'Siz buxgalter, stajor va operatorlar kirishini boshqarasiz, har amal haqida rahbarga xabar boradi.') + '</span></div>' +
+      (rows || emptyCard('Hodim yo\u2018q')) + '</main>';
+  }
+  function accById(sid) { var l = (D && D.access) || []; for (var i = 0; i < l.length; i++) if (l[i].sid === sid) return l[i]; return null; }
+  var TRL = { 'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'yo', 'ж': 'j', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'x', 'ц': 's', 'ч': 'ch', 'ш': 'sh', 'щ': 'sh', 'ъ': '', 'ы': 'i', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya', 'ў': 'o', 'қ': 'q', 'ғ': 'g', 'ҳ': 'h' };
+  function loginSuggest(name) {
+    var w = String(name || '').toLowerCase().split(/\s+/).filter(function (x) { return x; });
+    var t = function (x) { return x.split('').map(function (ch) { return TRL.hasOwnProperty(ch) ? TRL[ch] : ch; }).join('').replace(/[^a-z0-9]/g, ''); };
+    var a = w.length > 1 ? t(w[1]) : '', b = w.length ? t(w[0]) : '';
+    return (a && b ? a + '.' + b.charAt(0) : a || b || 'hodim').slice(0, 32);
+  }
+  function genPass() {
+    var al = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ', dg = '23456789', all = al + dg, b = new Uint32Array(10), out = '';
+    window.crypto.getRandomValues(b);
+    for (var i = 0; i < 10; i++) out += all.charAt(b[i] % all.length);
+    if (!/\d/.test(out)) out = out.slice(0, 9) + dg.charAt(b[0] % dg.length);
+    if (!/[A-Za-z]/.test(out)) out = al.charAt(b[1] % al.length) + out.slice(1);
+    return out;
   }
   // ---------- MIJOZ KABINETI ----------
   var CI = {
@@ -1747,7 +1784,10 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       (D.positions ? (s.status === 'Faol' ? '<div class="btns" style="padding-top:12px;border-top:1px solid var(--line2)"><button class="btn h44" data-act="staffPosAsk" data-sid="' + esc(s.sid) + '">Lavozimni o\u2018zgartirish</button>' +
         '<button class="btn h44 d" data-act="staffOffAsk" data-sid="' + esc(s.sid) + '">Ishdan bo\u2018shatish</button></div>' :
         s.status === 'Faol emas' ? '<div class="btns" style="padding-top:12px;border-top:1px solid var(--line2)"><button class="btn h44 p" data-act="staffOnAsk" data-sid="' + esc(s.sid) + '">Qayta ishga olish</button></div>' : '') : '') +
-      (s.status === 'Faol' && D.positions ? '<div class="xs" style="display:flex;gap:8px;align-items:center">' + I.lock + (s.pw ? 'Login va parol o\u2018rnatilgan <button class="lnk" style="color:var(--red);margin-left:auto" data-act="pwResetAsk" data-sid="' + esc(s.sid) + '">Parolni o\u2018chirish</button>' : 'Login va parol hali o\u2018rnatilmagan, Telegram orqali kiradi') + '</div>' : '') + '</section>' +
+      (s.status === 'Faol' && D.positions ? (function () { var ax = accById(s.sid) || {};
+        return '<div class="xs" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' + I.lock + (ax.blocked ? '<span style="color:var(--red);font-weight:600">Ilovaga kirish taqiqlangan</span>' : ax.login ? 'Login: <b>' + esc(ax.login) + '</b>' + (ax.tmp ? ' (vaqtinchalik parol)' : '') : 'Login va parol hali berilmagan') +
+          '<span style="margin-left:auto;display:flex;gap:14px"><button class="lnk" data-act="staffPwAsk" data-sid="' + esc(s.sid) + '">' + (ax.login ? 'Yangi parol' : 'Login berish') + '</button>' +
+          (ax.blocked ? '<button class="lnk" data-act="staffUnblock" data-sid="' + esc(s.sid) + '">Kirishni ochish</button>' : '<button class="lnk" style="color:var(--red)" data-act="staffBlockAsk" data-sid="' + esc(s.sid) + '">Kirishni taqiqlash</button>') + '</span></div>'; })() : '') + '</section>' +
       (s.kpi ? sect('Oylik ball', '', kpiCard(s.kpi.curTitle + ' (hozirgacha)', s.kpi.cur) + kpiCard(s.kpi.prevTitle, s.kpi.prev)) : '') +
       sect('Oxirgi 30 kun', '', '<div class="tiles t4" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="tile c-blue"><b>' + (x.open || 0) + '</b><span>Ochiq</span></div><div class="tile c-red"><b>' + (x.od || 0) + '</b><span>Kechikkan</span></div>' +
         '<div class="tile c-green"><b>' + (x.sub || 0) + '</b><span>Topshirgan</span></div><div class="tile c-gray"><b>' + (x.onTime == null ? '\u2014' : x.onTime + '%') + '</b><span>O\u2018z vaqtida</span></div></div>' +
@@ -2259,13 +2299,14 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (s.kind === 'lgDel') inner = '<h3>Yozuvni o\u2018chirasizmi?</h3><div class="meta">Mijoz tarixidan olib tashlanadi.</div>' +
       '<div class="btns"><button class="btn h44" data-act="sheetClose">Yo\u2018q</button><button class="btn h44 d" data-act="lgDel" data-id="' + esc(s.id) + '">O\u2018chirish</button></div>';
     if (s.kind === 'menu') inner = '<h3>' + esc(D && D.me ? D.me.name : 'Ish markazi') + '</h3>' +
+      (D && D.access ? '<button class="opt" data-act="accessOpen">\ud83d\udc65 Hodimlar kirishi (login va taqiq)</button>' : '') +
       '<button class="opt" data-act="pwOpen">\ud83d\udd11 Kirish paroli' + (D && D.pw && D.pw.set ? ' <span class="xs">(login: ' + esc(D.pw.login) + ')</span>' : '') + '</button>' +
       (canInstall() ? '<button class="opt" data-act="install">\ud83d\udcf2 Telefonga o\u2018rnatish</button>' : '') +
       (tg ? '' : '<button class="opt" data-act="logoutAsk">Chiqish</button>') +
       '<div class="xs">Barcha qurilmalardagi kirishni birdaniga yopish uchun botga /chiqish deb yozing.</div><button class="btn h44" style="flex:none" data-act="sheetClose">Yopish</button>';
     if (s.kind === 'pw') {
       var pset = D && D.pw && D.pw.set, needOld = pset && !tg;
-      inner = '<h3>Kirish paroli</h3><div class="meta">' + (pset ? 'Login: <b>' + esc(D.pw.login) + '</b>' + (D.pw.at ? ', ' + dmy(D.pw.at) + ' da o\u2018rnatilgan' : '') : 'Brauzer va telefondagi ilovaga Telegram\u2019siz kirish uchun login va parol o\u2018rnating.') + '</div>' +
+      inner = (D && D.pw && D.pw.tmp ? '<div class="info">' + I.info + '<span>Bu parolni ' + esc(D.pw.by || 'rahbar') + ' bergan. Xavfsizlik uchun o\u2018zingizning parolingizni qo\u2018ying.</span></div>' : '') + '<h3>Kirish paroli</h3><div class="meta">' + (pset ? 'Login: <b>' + esc(D.pw.login) + '</b>' + (D.pw.at ? ', ' + dmy(D.pw.at) + ' da o\u2018rnatilgan' : '') : 'Brauzer va telefondagi ilovaga Telegram\u2019siz kirish uchun login va parol o\u2018rnating.') + '</div>' +
         '<label class="kv"><span>Login</span><input class="inp" data-dm="login" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" value="' + esc(s.login) + '" placeholder="masalan, ilhom.h"></label>' +
         (needOld ? '<label class="kv"><span>Hozirgi parol</span><input class="inp" type="password" data-dm="old" autocomplete="current-password" maxlength="64" value="' + esc(s.old) + '"></label>' : '') +
         '<label class="kv"><span>' + (pset ? 'Yangi parol' : 'Parol') + '</span><input class="inp" type="password" data-dm="pass" autocomplete="new-password" maxlength="64" value="' + esc(s.pass) + '"></label>' +
@@ -2273,6 +2314,35 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         '<div class="xs">Login: lotin harflari, raqam, nuqta yoki chiziqcha. Parol kamida 8 belgi, harf va raqam aralash. 5 marta xato kiritilsa, 15 daqiqaga qulflanadi. Har kirish haqida botga xabar keladi.</div>' +
         (pset ? '<button class="lnk" style="color:var(--red);align-self:flex-start" data-act="pwDel">Parol bilan kirishni o\u2018chirish</button>' : '') +
         '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="pwSave">Saqlash</button></div>';
+    }
+    if (s.kind === 'resp') {
+      var rcl = Object.assign({}, clientById(s.cid) || {}, (CARDS[s.cid] && CARDS[s.cid].c) || {}), ppl = (D.respPeople || (D.staffAll || []).filter(function (x) { return x.status === 'Faol'; })).slice();
+      var rk = function (x) { return x.pos === 'Buxgalter' ? 0 : x.pos === 'Stajor buxgalter' ? 1 : x.pos === 'Ish boshqaruvchi' ? 2 : 3; };
+      ppl.sort(function (a, b) { return rk(a) - rk(b) || a.name.localeCompare(b.name); });
+      inner = '<h3>Mas\u2018ul hodimni o\u2018zgartirish</h3><div class="meta">' + esc(rcl.name || '') + (rcl.resp ? ', hozir: ' + esc(rcl.resp) : ', hozir mas\u2018ul yo\u2018q') + '</div>' +
+        '<div class="list" style="max-height:44vh;overflow:auto">' + ppl.map(function (x) {
+          var on = s.sid === x.sid;
+          return '<button class="li" data-act="respPick" data-v="' + esc(x.sid) + '" aria-pressed="' + on + '" style="' + (on ? 'background:var(--tint);' : '') + '"><div class="grow"><div class="nm">' + esc(x.name) + '</div><div class="xs">' + esc(x.pos || '') + '</div></div>' + (on ? '<span style="color:var(--green);display:flex">' + I.ok + '</span>' : '') + '</button>';
+        }).join('') + '</div>' +
+        (rcl.sid ? '<label class="row" style="gap:8px;font-size:14px"><input type="checkbox" data-dm="move"' + (s.move ? ' checked' : '') + '> Eski mas\u2018uldagi shu korxona vazifalari va takroriy vazifalarini ham o\u2018tkazish</label>' : '') +
+        '<div class="xs">Yangi va eski mas\u2018ulga botda xabar boradi, o\u2018zgarish mijoz tarixiga yoziladi.</div>' +
+        '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="respSave"' + (!s.sid || s.sid === rcl.sid ? ' disabled' : '') + '>Saqlash</button></div>';
+    }
+    if (s.kind === 'staffPw') {
+      var spx = accById(s.sid) || {};
+      inner = '<h3>' + (spx.login ? 'Yangi parol berish' : 'Login va parol berish') + '</h3><div class="meta">' + esc(spx.name || '') + ', ' + esc(spx.pos || '') + '</div>' +
+        '<label class="kv"><span>Login</span><input class="inp" data-dm="login" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" value="' + esc(s.login) + '"></label>' +
+        '<label class="kv"><span>Parol</span><div class="row" style="gap:8px"><input class="inp grow" data-dm="pass" autocomplete="off" spellcheck="false" maxlength="64" value="' + esc(s.pass) + '" style="font-family:ui-monospace,Menlo,Consolas,monospace">' +
+        '<button class="btn h44" style="flex:none;padding:0 14px" data-act="genPw">Yaratish</button><button class="btn h44" style="flex:none;padding:0 14px" data-act="copyPw">Nusxa</button></div></label>' +
+        '<div class="xs">Parolni hodimga o\u2018zingiz ayting (yuzma-yuz yoki telefonda). Bot unga faqat loginni yuboradi. Birinchi kirgandan keyin u parolni o\u2018zi almashtiradi. Kamida 8 belgi, harf va raqam aralash.</div>' +
+        '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="staffPwSave">Saqlash</button></div>';
+    }
+    if (s.kind === 'staffBlock') {
+      var sbx = accById(s.sid) || {};
+      inner = '<h3>' + esc(sbx.name || '') + 'ning ilovaga kirishini taqiqlaysizmi?</h3>' +
+        '<ul class="xs" style="margin:0;padding-left:18px;line-height:1.6"><li>Brauzer va telefondagi ilovaga kira olmaydi (login-parol bilan ham, Telegram tasdig\u2018i bilan ham), ochiq kirishlari darhol yopiladi.</li>' +
+        '<li>Telegram bot va bot ichidagi \u00abIlova\u00bb ishlayveradi \u2014 vazifalarini bajarishda davom etadi.</li><li>Butunlay to\u2018xtatish kerak bo\u2018lsa \u2014 hodim kartasida \u00abIshdan bo\u2018shatish\u00bb.</li><li>Keyin \u00abKirishni ochish\u00bb bilan qaytariladi.</li></ul>' +
+        '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 d" data-act="staffBlock">Taqiqlash</button></div>';
     }
     if (s.kind === 'pwReset') inner = '<h3>' + esc(s.name) + 'ning parolini o\u2018chirasizmi?</h3><div class="meta">Login va parol bilan kira olmaydi, ochiq brauzer kirishlari yopiladi. Telegram orqali kirib, yangi parol o\u2018rnatadi.</div>' +
       '<div class="btns"><button class="btn h44" data-act="sheetClose">Yo\u2018q</button><button class="btn h44 d" data-act="pwReset">O\u2018chirish</button></div>';
@@ -2364,6 +2434,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (tp && tp.type === 'lead') return leadProfile(tp.id);
     if (tp && tp.type === 'leadform') return leadFormView();
     if (tp && tp.type === 'docset') return docSetView();
+    if (tp && tp.type === 'access') return accessView();
     if (tp && tp.type === 'recur') return recurView();
     if (tp && tp.type === 'tpl') return tplView();
     if (tp && tp.type === 'kpi') return kpiView();
@@ -2548,6 +2619,27 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       else run('client_log', { cid: cid, type: lg.type, text: lg.text }, function () { S.lg = { cid: cid, type: lg.type, text: '' }; loadCard(cid); });
     },
     palOpen: function () { palOpen(); },
+    cof: function (el) { S.cof = attr(el, 'v'); render(); },
+    respAsk: function (el) { var cid = attr(el, 'cid'), c = Object.assign({}, clientById(cid) || {}, (CARDS[cid] && CARDS[cid].c) || {}); S.sheet = { kind: 'resp', cid: cid, sid: c.sid || '', move: true }; render(); },
+    respPick: function (el) { S.sheet.sid = attr(el, 'v'); render(); },
+    respSave: function () { var sh = S.sheet; run('client_resp', { cid: sh.cid, sid: sh.sid, move: !!sh.move }, function () { loadCard(sh.cid); }); },
+    accessOpen: function () { S.sheet = null; push({ type: 'access' }); },
+    staffPwAsk: function (el) { var x = accById(attr(el, 'sid')) || {}; S.sheet = { kind: 'staffPw', sid: x.sid, login: x.login || loginSuggest(x.name), pass: genPass() }; render(); },
+    genPw: function () { S.sheet.pass = genPass(); render(); },
+    copyPw: function () {
+      var t = String(S.sheet.pass || '');
+      try { navigator.clipboard.writeText(t).then(function () { toast('Parol nusxalandi'); render(); }, function () { toast('Nusxalab bo\u2018lmadi, qo\u2018lda yozib oling', true); render(); }); } catch (e) { toast('Nusxalab bo\u2018lmadi, qo\u2018lda yozib oling', true); render(); }
+    },
+    staffPwSave: function () {
+      var sh = S.sheet, lg = String(sh.login || '').trim().toLowerCase();
+      if (!/^[a-z0-9._+\-]{3,32}$/.test(lg)) { toast('Login 3\u201332 belgi: lotin harflari, raqam, nuqta yoki chiziqcha', true); return render(); }
+      if (String(sh.pass || '').length < 8 || !/[A-Za-z]/.test(sh.pass) || !/\d/.test(sh.pass)) { toast('Parol kamida 8 belgi, harf va raqam aralash bo\u2018lsin', true); return render(); }
+      run('staff_pw', { sid: sh.sid, login: lg, password: sh.pass });
+    },
+    staffBlockAsk: function (el) { S.sheet = { kind: 'staffBlock', sid: attr(el, 'sid') }; render(); },
+    staffBlock: function () { run('staff_block', { sid: S.sheet.sid, on: true }); },
+    staffUnblock: function (el) { run('staff_block', { sid: attr(el, 'sid'), on: false }); },
+    pwResetAsk2: function (el) { var x = accById(attr(el, 'sid')) || {}; S.sheet = { kind: 'pwReset', sid: x.sid, name: x.name || '' }; render(); },
     pwOpen: function () { S.sheet = { kind: 'pw', login: (D && D.pw && D.pw.login) || '', old: '', pass: '', pass2: '' }; render(); },
     pwSave: function () {
       var sh = S.sheet, lg = String(sh.login || '').trim().toLowerCase();
