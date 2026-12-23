@@ -860,7 +860,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     return c;
   }
   function onLeave(a) { return a.status === "Ta'tilda"; }
-  function homeView() {
+  function attCard() {
     var list = D.attToday || [], c = attCounts(list), work = list.some(function (a) { return a.status !== 'Dam olish' && !onLeave(a); });
     var lines = [];
     list.forEach(function (a) {
@@ -877,15 +877,20 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         '<div class="tile c-amber"><b>' + c.late + '</b><span>kechikdi</span></div>' +
         '<div class="tile c-gray"><b>' + c.absent + '</b><span>kelmadi</span></div></div>' : '<div class="meta">Bugun ish kuni emas.</div>') +
       (lines.length ? '<div class="meta">' + lines.join('<br>') + '</div>' : '') + '</section>';
-
+    return att;
+  }
+  function lreqCard(q) {
+    return '<div class="card"><div class="row"><span class="chip c-blue">' + (q.ext ? '\u23e9 Ta\u2018tilni uzaytirish' : '\ud83c\udfd6 Ta\u2018til so\u2018rovi') + '</span><span class="id">' + esc(q.rid) + '</span></div>' +
+      '<div class="ttl">' + esc(q.name) + '</div><div class="meta">' + (q.ext ? esc(q.ext) + ' ta\u2018tilini <b>' + esc(q.to) + '</b> gacha uzaytirish (+' + esc(q.from) + ' dan)' : esc(q.from === q.to ? q.from : q.from + ' \u2013 ' + q.to)) + ' \u00b7 ' + esc(q.type) + (q.reason ? '<br>\u00ab' + esc(q.reason) + '\u00bb' : '') + '</div>' +
+      '<div class="btns" style="margin-top:4px"><button class="btn d" data-act="lrNo" data-rid="' + esc(q.rid) + '">Rad etish</button><button class="btn p" data-act="lrOk" data-rid="' + esc(q.rid) + '">' + (q.ext ? 'Uzaytirish' : 'Tasdiqlash') + '</button></div></div>';
+  }
+  function homeView() {
+    var list = D.attToday || [], c = attCounts(list);
+    var att = attCard();
     var rev = D.tasks.filter(function (t) { return t.status === 'Tekshiruvda' && t.canReview && !t.by; }).sort(sortOpen);
     var ext2 = D.tasks.filter(function (t) { return t.extPending && openWork(t); });
     var pend = D.pending || [];
-    var lreqs = (D.leaveReqs || []).map(function (q) {
-      return '<div class="card"><div class="row"><span class="chip c-blue">' + (q.ext ? '\u23e9 Ta\u2018tilni uzaytirish' : '\ud83c\udfd6 Ta\u2018til so\u2018rovi') + '</span><span class="id">' + esc(q.rid) + '</span></div>' +
-        '<div class="ttl">' + esc(q.name) + '</div><div class="meta">' + (q.ext ? esc(q.ext) + ' ta\u2018tilini <b>' + esc(q.to) + '</b> gacha uzaytirish (+' + esc(q.from) + ' dan)' : esc(q.from === q.to ? q.from : q.from + ' \u2013 ' + q.to)) + ' \u00b7 ' + esc(q.type) + (q.reason ? '<br>\u00ab' + esc(q.reason) + '\u00bb' : '') + '</div>' +
-        '<div class="btns" style="margin-top:4px"><button class="btn d" data-act="lrNo" data-rid="' + esc(q.rid) + '">Rad etish</button><button class="btn p" data-act="lrOk" data-rid="' + esc(q.rid) + '">' + (q.ext ? 'Uzaytirish' : 'Tasdiqlash') + '</button></div></div>';
-    });
+    var lreqs = (D.leaveReqs || []).map(lreqCard);
     var cards = rev.map(reviewCard).concat(lreqs).concat(ext2.map(function (t) {
       return '<div class="card"><button class="card" style="border:0;padding:0;gap:8px" data-act="open" data-id="' + esc(t.id) + '">' +
         '<div class="row"><span class="chip c-blue">Uzaytirish so\u2018rovi</span><span class="id">' + esc(t.id) + '</span></div>' +
@@ -923,7 +928,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       (D.fin ? (function () { var o = 0; (D.fin.sum || []).forEach(function (x) { if (x.overdue > 0) o += x.overdue; }); return '<button data-act="ledger" data-v="fin"><b' + (o ? ' class="warn"' : '') + '>' + mln(o).replace(/<small>/, '<small style="font-size:16px;margin-left:4px;color:var(--navy-muted)">') + '</b><span>muddati o\u2018tgan to\u2018lov</span></button>'; })() : '') + '</div>';
     return header('Assalomu alaykum, Boss', dateLine(), ledger) + '<main class="main lift"><div class="hcols"><div class="hc">' + att +
       sect('Sizni kutyapti', cnt(cards.length), cards.length ? cards.join('') : emptyCard('Hozircha sizni kutayotgan narsa yo\u2018q \u2713')) + '</div><div class="hc">' +
-      mtHome + (od.length ? sect('Kechikkan vazifalar', '', odHtml) : '') +
+      taxSoonBlock() + mtHome + (od.length ? sect('Kechikkan vazifalar', '', odHtml) : '') +
       sect('Mening ishlarim', '', mineHtml) + '</div></div></main>';
   }
 
@@ -980,10 +985,11 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
           return '<button class="' + cls + (dmy(selMs) === d.date ? ' k-t' : '') + '"' + (fut ? ' disabled style="opacity:.55"' : ' data-act="calDay" data-date="' + d.date + '"') + ' aria-label="' + d.d + '-' + OY[mo - 1] + '">' + d.d + '</button>';
         }).join('') + '</div>' +
         '<div class="leg"><span><i style="background:#CDEBD8;border:1px solid var(--green)"></i>Hammasi vaqtida</span><span><i style="background:#E0A800"></i>Kechikish bor</span><span><i style="background:var(--red)"></i>Kelmagan bor</span></div>' +
-        '<button class="btn h44" style="flex:none" data-act="tabelAsk">\ud83d\udcc4 Excel tabel</button></section>';
+        (D.me.role === 'rahbar' ? '<button class="btn h44" style="flex:none" data-act="tabelAsk">\ud83d\udcc4 Excel tabel</button>' : '') + '</section>';
     }
-    return wtop('Hodimlar', refBtn(), segStaff() + '<div class="datesw"><button class="ib" data-act="attPrev" aria-label="Oldingi kun">' + I.prev + '</button><span>' + esc(label) + '</span>' +
-      '<button class="ib" data-act="attNext" aria-label="Keyingi kun"' + (isToday ? ' disabled style="color:#A7A399"' : '') + '>' + I.next + '</button></div>') +
+    var dsw = '<div class="datesw"><button class="ib" data-act="attPrev" aria-label="Oldingi kun">' + I.prev + '</button><span>' + esc(label) + '</span>' +
+      '<button class="ib" data-act="attNext" aria-label="Keyingi kun"' + (isToday ? ' disabled style="color:#A7A399"' : '') + '>' + I.next + '</button></div>';
+    return (D.me.role === 'rahbar' ? wtop('Hodimlar', refBtn(), segStaff() + dsw) : backBar('Davomat', refBtn()) + '<div class="wtop" style="padding-top:8px">' + dsw + '</div>') +
       '<main class="main gap16">' +
       '<div class="tiles t4" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="tile c-green"><b>' + c.came + '</b><span>Keldi</span></div><div class="tile c-amber"><b>' + c.late + '</b><span>Kechikdi</span></div>' +
       '<div class="tile c-red"><b>' + c.absent + '</b><span>Kelmadi</span></div><div class="tile c-gray"><b>' + c.wait + '</b><span>Javobsiz</span></div></div>' +
@@ -1026,7 +1032,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   // ---------- mijozdan so'rov (AiManager orqali guruhga boradi) ----------
   function segClients() {
     var n = (D.outq || []).filter(function (o) { return o.status === 'Javob keldi' && o.rtime && o.rtime > now() - 3 * 86400000; }).length;
-    var segs = [['list', 'Mijozlar']].concat(D.fin ? [['fin', 'Moliya']] : D.docs ? [['docs', 'Hujjatlar']] : [], [['oq', 'So\u2018rovlar' + (n ? ' \u00b7 ' + n : '')]]);
+    var tl = (D.taxCal || []).filter(function (x) { return x.state === 'Kechikdi'; }).length;
+    var segs = [['list', 'Mijozlar']].concat(D.fin ? [['fin', 'Moliya']] : D.docs ? [['docs', 'Hujjatlar']] : [], D.taxCal ? [['tax', 'Hisobotlar' + (tl ? ' \u00b7 ' + tl : '')]] : [], [['oq', 'So\u2018rovlar' + (n ? ' \u00b7 ' + n : '')]]);
     return '<div class="seg' + (segs.length >= 4 ? ' seg4' : '') + '" style="grid-template-columns:repeat(' + segs.length + ',minmax(0,1fr))">' + segs.map(function (x) {
       return '<button class="' + (S.clSeg === x[0] ? 'on' : '') + '" data-act="clSeg" data-v="' + x[0] + '" aria-pressed="' + (S.clSeg === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
@@ -1118,6 +1125,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<label class="kv"><span>Email</span><input class="inp" type="email" data-cf="email" maxlength="120" value="' + esc(f.email) + '"></label></div>' +
       '<label class="kv"><span>Manzil</span><input class="inp" data-cf="addr" maxlength="300" value="' + esc(f.addr) + '"></label>' +
       '<label class="kv"><span>Xizmatlar</span><input class="inp" data-cf="svc" maxlength="300" value="' + esc(f.svc) + '"></label>' +
+      '<div class="kv"><span>Soliq belgilari</span></div><div class="pills">' + (D.taxTags || ['QQS', 'Aylanma', 'Foyda', 'Xodimli', 'Mol-mulk']).map(function (x) { var on = (f.tags || []).indexOf(x) >= 0; return '<button class="pill' + (on ? ' on' : '') + '" style="min-height:36px" data-act="cfTag" data-v="' + esc(x) + '" aria-pressed="' + on + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<div class="xs" style="margin-top:-6px">Qaysi hisobotlar bo\u2018yicha avtomatik vazifa yaratilishini belgilaydi (Hisobotlar bo\u2018limi).</div>' +
       '<label class="kv"><span>Izoh</span><textarea rows="2" data-cf="note" maxlength="500">' + esc(f.note) + '</textarea></label>' +
       '<div class="xs">Tarif, oylik to\u2018lov va shartnomani rahbar o\u2018zgartiradi. Mas\u2018ul buxgalterni kartadagi \u00abMas\u2018ulni o\u2018zgartirish\u00bb tugmasi bilan almashtiring.</div>' +
       '<div class="btns"><button class="btn h44" data-act="cfCancel">Bekor</button><button class="btn p h44" data-act="cfSave">Saqlash</button></div></div>';
@@ -1137,6 +1146,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<label class="kv"><span>Email</span><input class="inp" type="email" data-cf="email" maxlength="120" value="' + esc(f.email) + '"></label>' +
       '<label class="kv"><span>Manzil</span><input class="inp" data-cf="addr" maxlength="300" value="' + esc(f.addr) + '"></label>' +
       '<label class="kv"><span>Xizmatlar</span><input class="inp" data-cf="svc" maxlength="300" value="' + esc(f.svc) + '" placeholder="Buxgalteriya, soliq hisobotlari, kadrlar"></label>' +
+      '<div class="kv"><span>Soliq belgilari</span></div><div class="pills">' + (D.taxTags || ['QQS', 'Aylanma', 'Foyda', 'Xodimli', 'Mol-mulk']).map(function (x) { var on = (f.tags || []).indexOf(x) >= 0; return '<button class="pill' + (on ? ' on' : '') + '" style="min-height:36px" data-act="cfTag" data-v="' + esc(x) + '" aria-pressed="' + on + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<div class="xs" style="margin-top:-6px">Qaysi hisobotlar bo\u2018yicha avtomatik vazifa yaratilishini belgilaydi (Hisobotlar bo\u2018limi).</div>' +
       '<label class="kv"><span>Izoh</span><textarea rows="2" data-cf="note" maxlength="500">' + esc(f.note) + '</textarea></label>' +
       '<div class="btns"><button class="btn h44" data-act="cfCancel">Bekor</button><button class="btn p h44" data-act="cfSave">Saqlash</button></div></div>';
   }
@@ -1165,7 +1176,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     cd.loading = true;
     call('client_card', { cid: cid }).then(function (res) {
       cd.loading = false;
-      if (res && res.ok) { cd.c = res.client; cd.tl = res.timeline || []; cd.tasks = res.tasks || null; cd.reps = res.reps || []; cd.msgs = res.msgs || []; cd.err = null; } else cd.err = (res && res.msg) || 'Ochib bo\u2018lmadi';
+      if (res && res.ok) { cd.c = res.client; cd.tl = res.timeline || []; cd.tasks = res.tasks || null; cd.reps = res.reps || []; cd.msgs = res.msgs || []; cd.tax = res.tax || []; cd.err = null; } else cd.err = (res && res.msg) || 'Ochib bo\u2018lmadi';
       render();
     }).catch(function () { cd.loading = false; if (!cd.tl) cd.err = 'Internetga ulanib bo\u2018lmadi'; render(); });
   }
@@ -1185,7 +1196,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       (mgr ? kv('Aloqa shaxsi', esc(c.contact)) + kv('Telefon', c.phone ? '<a href="tel:' + esc(c.phone.replace(/[^\d+]/g, '')) + '">' + esc(c.phone) + '</a>' : '') +
       kv('Email', c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' : '') : '') + kv('STIR', esc(c.inn)) +
       kv('Mas\u2018ul hodim', esc(c.resp)) + kv('Manzil', esc(c.addr)) +
-      (c.svc ? kv('Xizmatlar', esc(c.svc), true) : '') + (c.note ? kv('Izoh', esc(c.note), true) : '') + '</div></section>';
+      (c.svc ? kv('Xizmatlar', esc(c.svc), true) : '') + (c.tags && c.tags.length ? kv('Soliq belgilari', c.tags.map(function (x) { return '<span class="chip c-gray" style="margin-right:4px">' + esc(x) + '</span>'; }).join(''), true) : '') +
+      (c.note ? kv('Izoh', esc(c.note), true) : '') + '</div></section>';
     var money = '';
     if (boss) {
       var pay = c.fee ? Math.round(c.fee * (1 - (c.disc || 0) / 100)) : 0, ce = contractState(c);
@@ -1208,7 +1220,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       (boss || c.canResp ? '<button class="btn h44" data-act="respAsk" data-cid="' + esc(cid) + '">Mas\u2018ulni o\u2018zgartirish</button>' : '') +
       (mgr ? '<button class="btn h44" data-act="clientEdit" data-cid="' + esc(cid) + '">Tahrirlash</button>' : '') +
       (repsFor(cid, cd, mgr).length && (mgr || inMy) && !offC ? '<button class="btn h44" data-act="rsAsk" data-cid="' + esc(cid) + '">Rahbarlarga yuborish</button>' : '') + '</div>';
-    var left = head + money + tiles + btns + repsSect(cid, cd, mgr) +
+    var left = head + money + tiles + btns + clientTaxSect(cid, cd, mgr) + repsSect(cid, cd, mgr) +
       (!boss && cd.tasks ? coTasksSect(cid, cd) : sect(boss ? 'Vazifalar' : 'Sizning vazifalaringiz', '<span class="meta">' + tasks.length + ' ta</span>', tasks.length ? tasks.map(function (t) { return taskCard(t, first(t.emp)); }).join('') : emptyCard('Ochiq vazifa yo\u2018q'))) +
       (boss ? recSection(cid) + '<button class="btn h44 ' + (offC ? '' : 'd') + '" style="flex:none" data-act="clientToggle" data-cid="' + esc(cid) + '">' + (offC ? 'Faollashtirish' : 'Faolsizlantirish') + '</button>' : '');
     return backBar(esc(c.name), refC) + '<main class="main wide gap16"><div class="cols2"><div class="col">' + left + '</div><div class="col">' + msgsSect(cid, cd, mgr || inMy) + timelineSect(cid, cd) + '</div></div></main>';
@@ -1665,6 +1677,81 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<div class="info">' + I.info + '<span>Yangi hujjat mijoz kartasidan tayyorlanadi: Mijozlar \u2192 mijoz \u2192 \u00abShartnoma tayyorlash\u00bb yoki \u00abTo\u2018lov hisobi\u00bb.</span></div>' +
       chips + (shown.length ? '<div class="list">' + shown.map(function (d) { return docRow(d, true); }).join('') + '</div>' : emptyCard('Hali hujjat tayyorlanmagan'));
   }
+  // ---------- HISOBOT MUDDATLARI (soliq kalendari) ----------
+  var TAX_CHIP = { 'Topshirildi': 'c-green', 'Kechikdi': 'c-red', "O'tkazib yuborildi": 'c-gray', 'Kutilmoqda': 'c-amber', 'Vazifa berildi': 'c-blue' };
+  function taxOpen(x) { return x.state !== 'Topshirildi' && x.state !== "O'tkazib yuborildi"; }
+  function taxLeft(due) { var d = dayNo(due) - dayNo(now()); return d < 0 ? -d + ' kun o\u2018tdi' : d === 0 ? 'bugun' : d === 1 ? 'ertaga' : d + ' kun qoldi'; }
+  function taxChip(x) { return '<span class="chip ' + (TAX_CHIP[x.state] || 'c-gray') + '">' + esc(x.state === 'Kutilmoqda' ? 'vazifa berilmagan' : x.state === 'Vazifa berildi' ? 'jarayonda' : x.state.toLowerCase()) + '</span>'; }
+  function taxRow(x, mgr, noClient) {
+    var t = x.task && D.tasks ? D.tasks.filter(function (k) { return k.id === x.task; })[0] : null;
+    var sub = [noClient ? '' : esc(x.client), esc(x.period), x.emp ? esc(first(x.emp)) : '', x.task ? esc(x.task) : ''].filter(function (v) { return v; }).join(' \u00b7 ');
+    var acts = mgr ? (taxOpen(x) ? '<button class="lnk" data-act="hmSkipAsk" data-id="' + esc(x.id) + '">O\u2018tkazib yuborish</button>' : x.state === "O'tkazib yuborildi" ? '<button class="lnk" data-act="hmReopen" data-id="' + esc(x.id) + '">Qayta ochish</button>' : '') : '';
+    var note = x.note && (x.state === 'Kutilmoqda' || x.state === "O'tkazib yuborildi") ? '<div class="xs" style="color:var(--amber)">' + esc(x.note) + '</div>' : '';
+    var inner = '<div class="grow"><div class="nm">' + esc(x.name) + '</div><div class="xs">' + sub + '</div>' + note + '</div>' + taxChip(x);
+    return '<div class="li" style="align-items:flex-start;gap:10px">' + (t ? '<button style="all:unset;display:flex;gap:10px;flex:1;min-width:0;cursor:pointer" data-act="open" data-id="' + esc(t.id) + '">' + inner + '</button>' : '<div style="display:flex;gap:10px;flex:1;min-width:0">' + inner + '</div>') +
+      (acts ? '<div style="flex:none;align-self:center">' + acts + '</div>' : '') + '</div>';
+  }
+  function taxGroups(list, mgr) {
+    var g = {}, keys = [];
+    list.forEach(function (x) { var k = x.due ? dayNo(x.due) : 0; if (!g[k]) { g[k] = []; keys.push(k); } g[k].push(x); });
+    return keys.sort(function (a, b) { return a - b; }).map(function (k) {
+      var x0 = g[k][0], p = x0.due ? P(x0.due) : null, open = g[k].some(taxOpen);
+      var head = p ? p.d + '-' + OY[p.mo - 1] + ', ' + HAFTA[p.wd] : 'Muddatsiz';
+      return '<section class="sec"><div class="sh"><h2>' + esc(head) + '</h2><span class="meta"' + (open && x0.due && dayNo(x0.due) < dayNo(now()) ? ' style="color:var(--red)"' : '') + '>' + (x0.due && open ? taxLeft(x0.due) : g[k].length + ' ta') + '</span></div>' +
+        '<div class="list">' + g[k].map(function (x) { return taxRow(x, mgr); }).join('') + '</div></section>';
+    }).join('');
+  }
+  function taxTypeCard(h, boss) {
+    var st = h.status === 'Faol' ? '<span class="chip c-green">faol</span>' : '<span class="chip c-amber">qoralama</span>';
+    var who = [h.types.length ? h.types.join(', ') : 'barcha turdagi mijozlar', h.tag ? '\u00ab' + esc(h.tag) + '\u00bb belgili' : ''].filter(function (v) { return v; }).join(', ');
+    return '<div class="li" style="align-items:flex-start;gap:10px"><div class="grow"><div class="nm">' + esc(h.name) + '</div><div class="xs">' + esc(h.when) + '</div>' +
+      '<div class="xs">' + who + ' \u00b7 hozir ' + h.clients + ' ta mijoz \u00b7 vazifa ' + h.lead + ' kun oldin</div>' + (h.note ? '<div class="xs">' + esc(h.note) + '</div>' : '') + '</div>' + st +
+      (boss ? '<button class="lnk" style="flex:none;align-self:center" data-act="htEdit" data-id="' + esc(h.id) + '">Tahrirlash</button>' : '') + '</div>';
+  }
+  function taxBody() {
+    var boss = D.me.role === 'rahbar', mgr = boss || D.me.role === 'ib', all = D.taxCal || [], f = S.taxF || 'near', t0 = dayNo(now());
+    var open = all.filter(taxOpen), late = open.filter(function (x) { return x.due && dayNo(x.due) < t0; }), soon = open.filter(function (x) { return x.due && dayNo(x.due) >= t0 && dayNo(x.due) <= t0 + 7; });
+    var noTask = open.filter(function (x) { return x.state === 'Kutilmoqda'; }), done = all.filter(function (x) { return x.state === 'Topshirildi' && x.done && P(x.done).mo === P(now()).mo && P(x.done).y === P(now()).y; });
+    var F = { near: function (x) { return taxOpen(x); }, late: function (x) { return taxOpen(x) && x.due && dayNo(x.due) < t0; }, done: function (x) { return !taxOpen(x); }, all: function () { return true; } };
+    var defs = [['near', 'Ochiq', open.length], ['late', 'Kechikkan', late.length], ['done', 'Yopilgan', all.length - open.length], ['all', 'Hammasi', all.length]];
+    var chips = '<div class="chips">' + defs.map(function (d) { return '<button class="fc' + (f === d[0] ? ' on' : '') + '" data-act="taxF" data-v="' + d[0] + '" aria-pressed="' + (f === d[0]) + '">' + d[1] + ' <span>' + d[2] + '</span></button>'; }).join('') + '</div>';
+    var shown = all.filter(F[f] || F.near);
+    if (f === 'done') shown = shown.slice().sort(function (a, b) { return (b.due || 0) - (a.due || 0); });
+    var types = D.taxTypes || [], act = types.filter(function (h) { return h.status === 'Faol'; });
+    var tiles = '<div class="tiles t4" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="tile c-red"><b>' + late.length + '</b><span>kechikkan</span></div>' +
+      '<div class="tile c-amber"><b>' + soon.length + '</b><span>7 kun ichida</span></div><div class="tile c-gray"><b>' + noTask.length + '</b><span>vazifa berilmagan</span></div>' +
+      '<div class="tile c-green"><b>' + done.length + '</b><span>bu oy topshirildi</span></div></div>';
+    var listHtml = !types.length ? '' : shown.length ? (f === 'done' ? '<div class="list">' + shown.slice(0, 80).map(function (x) { return taxRow(x, mgr); }).join('') + '</div>' : taxGroups(shown, mgr)) :
+      emptyCard(f === 'late' ? 'Muddati o\u2018tgan hisobot yo\u2018q \u2713' : act.length ? 'Hozircha ochiq hisobot yo\u2018q. Vazifalar muddatdan bir necha kun oldin avtomatik yaratiladi.' : 'Hisobot turlarini faollashtiring \u2014 vazifalar shundan keyin yaratiladi.');
+    var typeHead = '<span class="row" style="gap:14px">' + (mgr && act.length ? '<button class="lnk" data-act="taxRun">Hozir tekshirish</button>' : '') + (boss ? '<button class="lnk" data-act="htNew">Yangi tur</button>' : '') + '</span>';
+    var typesHtml = types.length ? '<div class="list">' + types.map(function (h) { return taxTypeCard(h, boss); }).join('') + '</div>' :
+      '<div class="card" style="gap:10px"><div class="nm">Hali hisobot turlari yo\u2018q</div><div class="xs">Har bir hisobot turi uchun muddat (masalan, keyingi oyning 20-kuni) va qaysi mijozlarga tegishliligini kiriting. Muddatdan bir necha kun oldin mas\u2018ul buxgalterga avtomatik vazifa boradi.</div>' +
+        (boss ? '<div class="btns"><button class="btn h44" data-act="htNew">Yangi tur</button><button class="btn p h44" data-act="htSeed">Namuna ro\u2018yxatni qo\u2018shish</button></div><div class="xs">Namunada asosiy hisobotlar bor (INPS, JShDS, aylanma soliq, QQS, foyda solig\u2018i, mol-mulk, yillik moliyaviy hisobot). Ular qoralama bo\u2018lib qo\u2018shiladi: muddatlarni tekshirib, keyin faollashtiring.</div>' : '') + '</div>';
+    var drafts = types.filter(function (h) { return h.status !== 'Faol'; }).length;
+    return tiles + (types.length ? chips : '') + listHtml +
+      sect('Hisobot turlari', typeHead, (drafts && boss ? '<div class="info">' + I.info + '<span>' + drafts + ' ta tur qoralamada. Muddatini tekshirib, \u00abTahrirlash\u00bb ichida faollashtiring \u2014 shundan keyin vazifalar yaratiladi.</span></div>' : '') + typesHtml) +
+      '<div class="xs">Mijozga qaysi hisobotlar tegishliligi uning turi va \u00absoliq belgilari\u00bbdan aniqlanadi (mijoz kartasi \u2192 Tahrirlash). Muddat dam olish yoki bayram kuniga to\u2018g\u2018ri kelsa, keyingi ish kuniga suriladi.</div>';
+  }
+  function taxView() {
+    var body = '<main class="main gap16">' + taxBody() + '</main>';
+    return D.me.role === 'rahbar' && !(top() && top().type === 'tax') ? wtop('Mijozlar', refBtn(), segClients()) + body : backBar('Hisobot muddatlari', refBtn()) + body;
+  }
+  function clientTaxSect(cid, cd, mgr) {
+    var l = (cd && cd.tax) || [];
+    if (!l.length) return '';
+    var open = l.filter(taxOpen).sort(function (a, b) { return a.due - b.due; }), closed = l.filter(function (x) { return !taxOpen(x); }).sort(function (a, b) { return (b.due || 0) - (a.due || 0); }).slice(0, 3);
+    return sect('Hisobot muddatlari', '<span class="meta">' + open.length + ' ta ochiq</span>', '<div class="list">' + open.concat(closed).map(function (x) {
+      return taxRow({ id: x.id, name: x.name + (x.due ? ' \u2014 ' + dm(x.due) : ''), client: x.client, period: x.period, emp: x.emp, task: x.task, state: x.state, note: x.note, due: x.due }, mgr, true);
+    }).join('') + '</div>');
+  }
+  function taxSoonBlock() {
+    var all = (D.taxCal || []).filter(taxOpen), t0 = dayNo(now()), l = all.filter(function (x) { return x.due && dayNo(x.due) <= t0 + 7; }).sort(function (a, b) { return a.due - b.due; });
+    if (!l.length) return '';
+    return sect('Hisobot muddatlari', '<button class="lnk" data-act="taxOpen">Hammasi</button>', '<div class="list">' + l.slice(0, 5).map(function (x) {
+      return '<button class="li" data-act="taxOpen"><div class="grow"><div class="nm">' + esc(x.name) + '</div><div class="xs">' + esc(x.client) + (x.emp ? ' \u00b7 ' + esc(first(x.emp)) : '') + '</div></div>' +
+        '<span class="xs" style="flex:none;font-weight:600;color:' + (dayNo(x.due) < t0 ? 'var(--red)' : dayNo(x.due) <= t0 + 2 ? 'var(--amber)' : 'var(--muted)') + '">' + esc(dm(x.due)) + ' \u00b7 ' + taxLeft(x.due) + '</span></button>';
+    }).join('') + (l.length > 5 ? '<div class="xs" style="padding:8px 12px">yana ' + (l.length - 5) + ' ta</div>' : '') + '</div>');
+  }
   function docsView() { return wtop('Mijozlar', refBtn(), segClients()) + '<main class="main wide gap16">' + docsBody() + '</main>'; }
   function docSetView() {
     var st = S.dset, rk = st.rk, tab = st.tab;
@@ -2020,7 +2107,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (a.status === 'Keldi') { line = 'Keldingiz \u00b7 ' + esc(a.arr) + (a.late > 0 ? ' (' + a.late + ' daqiqa kechikish)' : ''); cls = a.late > 0 ? 'c-amber' : 'c-green'; }
     else if (a.status === 'Kechikmoqda') { line = 'Kechikishingiz yozildi'; cls = 'c-amber'; ic = I.clock; again = '<button class="btn p h44" data-act="attCame">Yetib keldim</button>'; }
     else { line = 'Bugun kelmasligingiz yozildi'; cls = 'c-red'; ic = I.x; }
-    return '<section class="card big"><div class="row" style="gap:12px"><div class="av ' + cls + '" style="width:44px;height:44px">' + ic + '</div><div class="grow"><div class="ttl">' + line + '</div><div class="meta">' + (a.reason ? '\u00ab' + esc(a.reason) + '\u00bb \u00b7 ' : '') + 'Rahbarga yuborildi</div></div></div>' + again + nlTxt + '</section>';
+    return '<section class="card big"><div class="row" style="gap:12px"><div class="av ' + cls + '" style="width:44px;height:44px">' + ic + '</div><div class="grow"><div class="ttl">' + line + '</div><div class="meta">' + (a.reason ? '\u00ab' + esc(a.reason) + '\u00bb \u00b7 ' : '') + 'Rahbariyatga yuborildi</div></div></div>' + again + nlTxt + '</section>';
   }
   function myCard(t) {
     var s = st(t), od = overdue(t);
@@ -2056,12 +2143,12 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var form = f && f.ext ? '<div class="card" style="gap:10px"><div class="nm">Ta\u2018tilingiz ' + esc(f.ext) + ' gacha. Qaysi kungacha uzaytirishni so\u2018raysiz?</div>' +
       '<label class="kv"><span>Yangi tugash sanasi</span><input type="date" data-lr="to" value="' + esc(f.to) + '" min="' + esc(f.from) + '"></label>' +
       '<label class="kv"><span>Sabab (ixtiyoriy)</span><textarea rows="2" data-lr="reason" maxlength="500">' + esc(f.reason) + '</textarea></label>' +
-      '<div class="btns"><button class="btn h44" data-act="lrClose">Bekor</button><button class="btn p h44" data-act="lrSend">Yuborish</button></div><span class="xs">Rahbar tasdiqlasa, ta\u2018tilingiz shu kungacha uzayadi.</span></div>' :
+      '<div class="btns"><button class="btn h44" data-act="lrClose">Bekor</button><button class="btn p h44" data-act="lrSend">Yuborish</button></div><span class="xs">' + (D.me.leaveTo === 'ib' ? 'Ish boshqaruvchi' : 'Rahbar') + ' tasdiqlasa, ta\u2018tilingiz shu kungacha uzayadi.</span></div>' :
       f ? '<div class="card" style="gap:10px"><div class="grid2"><label class="kv"><span>Boshlanishi</span><input type="date" data-lr="from" value="' + esc(f.from) + '" min="' + today + '"></label>' +
       '<label class="kv"><span>Tugashi</span><input type="date" data-lr="to" value="' + esc(f.to) + '" min="' + today + '"></label></div>' +
       '<label class="kv"><span>Turi</span><select data-lr="type">' + ['Mehnat ta\u2018tili', 'Kasallik varaqasi', 'O\u2018z hisobidan ta\u2018til'].map(function (n, i) { return '<option value="' + i + '"' + (+f.type === i ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
       '<label class="kv"><span>Sabab (ixtiyoriy)</span><textarea rows="2" data-lr="reason" maxlength="500">' + esc(f.reason) + '</textarea></label>' +
-      '<div class="btns"><button class="btn h44" data-act="lrClose">Bekor</button><button class="btn p h44" data-act="lrSend">Yuborish</button></div><span class="xs">So\u2018rov rahbarga boradi, javob botga keladi.</span></div>' :
+      '<div class="btns"><button class="btn h44" data-act="lrClose">Bekor</button><button class="btn p h44" data-act="lrSend">Yuborish</button></div><span class="xs">So\u2018rov ' + (D.me.leaveTo === 'ib' ? 'Ish boshqaruvchiga' : 'rahbarga') + ' boradi, javob botga keladi.</span></div>' :
       (lvNow ? '<button class="dash s" data-act="lrExt">\u23e9 Ta\u2018tilni uzaytirish (' + esc(lvNow.to.slice(0, 5)) + ' dan keyin)</button>' : '') + '<button class="dash s" data-act="lrOpen">\ud83c\udfd6 Ta\u2018til yoki javob so\u2018rash</button>';
     return sect('Ta\u2018til', '', (list ? '<div class="list">' + list + '</div>' : '') + form);
   }
@@ -2071,10 +2158,12 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var h = P(now()).h, g = h < 11 ? 'Xayrli tong' : h < 17 ? 'Xayrli kun' : 'Xayrli kech', sh = D.me.shift;
     var body = attBlock();
     if (D.me.role === 'ib') {
+      if (D.attToday) body += attCard();
       var chk = D.tasks.filter(function (t) { return t.canReview && t.status === 'Tekshiruvda'; }).sort(sortOpen);
-      if (chk.length) body += sect('Tekshirishingiz kerak', cnt(chk.length), chk.map(reviewCard).join(''));
+      var ibCards = (D.leaveReqs || []).map(lreqCard).concat(chk.map(reviewCard));
+      if (ibCards.length) body += sect('Sizni kutyapti', cnt(ibCards.length), ibCards.join(''));
     }
-    if (D.me.role === 'ib') body += mtHomeBlock();
+    if (D.me.role === 'ib') body += taxSoonBlock() + mtHomeBlock();
     body += eodBlock();
     body += sect('Bugungi vazifalarim', '<span class="meta">' + mine.length + ' ta</span>', mine.length ? work.map(myCard).join('') + rev.map(myCard).join('') : emptyCard('Ochiq vazifangiz yo\u2018q \u2713'));
     body += leaveReqBlock();
@@ -2459,6 +2548,34 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         '<div class="xs">Yangi va eski mas\u2018ulga botda xabar boradi, o\u2018zgarish mijoz tarixiga yoziladi.</div>' +
         '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="respSave"' + (!s.sid || s.sid === rcl.sid ? ' disabled' : '') + '>Saqlash</button></div>';
     }
+    if (s.kind === 'htForm') {
+      var hper = s.period, hy = hper === 'Yillik', cfgT = (D.taxCfg && D.taxCfg.types) || ['MChJ', 'YaTT', 'AJ', 'Universitet', 'Boshqa'];
+      var monOpts = hy ? OY.map(function (n, i) { return [i + 1, n.charAt(0).toUpperCase() + n.slice(1) + ' (keyingi yil)']; }) : [[0, 'shu oy (davr ichida)'], [1, 'keyingi oy'], [2, '2 oydan keyin'], [3, '3 oydan keyin']];
+      var hh = D.taxTypes ? D.taxTypes.filter(function (x) { return x.id === s.id; })[0] : null;
+      inner = '<h3>' + (s.id ? 'Hisobot turi' : 'Yangi hisobot turi') + '</h3>' + (hh ? '<div class="meta">' + esc(hh.id) + ' \u00b7 ' + (hh.status === 'Faol' ? 'faol' : 'qoralama') + ' \u00b7 hozir ' + hh.clients + ' ta mijozga tegishli</div>' : '') +
+        '<label class="kv"><span>Nomi</span><input class="inp" data-dm="name" maxlength="120" value="' + esc(s.name) + '" placeholder="Masalan: QQS hisoboti"></label>' +
+        '<div class="kv"><span>Davriylik</span></div><div class="pills">' + ['Oylik', 'Choraklik', 'Yillik'].map(function (x) { return '<button class="pill' + (hper === x ? ' on' : '') + '" style="min-height:38px" data-act="htPer" data-v="' + x + '" aria-pressed="' + (hper === x) + '">' + x + '</button>'; }).join('') + '</div>' +
+        '<div class="grid2"><label class="kv"><span>Muddat kuni</span><input class="inp" type="number" min="1" max="31" inputmode="numeric" data-dm="day" value="' + esc(s.day) + '"></label>' +
+        '<label class="kv"><span>' + (hy ? 'Oyi' : (hper === 'Oylik' ? 'Hisobot oyidan' : 'Chorakdan') + ' keyin') + '</span><select class="inp" data-dm="mon">' + monOpts.map(function (o) { return '<option value="' + o[0] + '"' + (+s.mon === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label></div>' +
+        (hper === 'Choraklik' ? '<label class="row" style="gap:8px;font-size:14px"><input type="checkbox" data-dm="q4"' + (s.q4 ? ' checked' : '') + '> 4-chorak uchun ham (o\u2018chirilsa, 4-chorak o\u2018rniga yillik hisobot topshiriladi)</label>' : '') +
+        '<div class="kv"><span>Mijoz turlari</span></div><div class="pills">' + cfgT.map(function (x) { var on = s.types.indexOf(x) >= 0; return '<button class="pill' + (on ? ' on' : '') + '" style="min-height:36px" data-act="htType" data-v="' + esc(x) + '" aria-pressed="' + on + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+        '<div class="xs" style="margin-top:-6px">' + (s.types.length ? 'Faqat tanlangan turdagi mijozlarga.' : 'Hech biri tanlanmasa \u2014 barcha turdagi mijozlarga.') + '</div>' +
+        '<div class="kv"><span>Soliq belgisi</span></div><div class="pills"><button class="pill' + (!s.tag ? ' on' : '') + '" style="min-height:36px" data-act="htTag" data-v="">Belgisiz (hammaga)</button>' + (D.taxTags || []).map(function (x) { return '<button class="pill' + (s.tag === x ? ' on' : '') + '" style="min-height:36px" data-act="htTag" data-v="' + esc(x) + '" aria-pressed="' + (s.tag === x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+        '<div class="grid2"><label class="kv"><span>Vazifa necha kun oldin</span><input class="inp" type="number" min="1" max="60" inputmode="numeric" data-dm="lead" value="' + esc(s.lead) + '"></label>' +
+        '<label class="kv"><span>Eslatma necha kun oldin</span><input class="inp" type="number" min="0" max="30" inputmode="numeric" data-dm="rem" value="' + esc(s.rem) + '"></label></div>' +
+        '<label class="kv"><span>Izoh (vazifa matniga qo\u2018shiladi)</span><textarea rows="2" data-dm="note" maxlength="300">' + esc(s.note) + '</textarea></label>' +
+        '<div class="xs">Dam olish yoki bayram kuniga to\u2018g\u2018ri kelsa, muddat keyingi ish kuniga suriladi.</div>' +
+        '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="htSave">Saqlash</button></div>' +
+        (hh ? '<div class="btns">' + (hh.status === 'Faol' ? '<button class="btn h44" data-act="htStatus" data-v="Qoralama">Qoralamaga qaytarish</button>' : '<button class="btn h44 p" data-act="htStatus" data-v="Faol">Faollashtirish</button>') +
+          '<button class="btn h44 d" data-act="htStatus" data-v="O\'chirilgan">O\u2018chirish</button></div>' : '');
+    }
+    if (s.kind === 'hmSkip') {
+      var hx = (D.taxCal || []).filter(function (x) { return x.id === s.id; })[0] || (function () { var f2 = null; Object.keys(CARDS).forEach(function (k) { ((CARDS[k] && CARDS[k].tax) || []).forEach(function (x) { if (x.id === s.id) f2 = x; }); }); return f2; })() || {};
+      inner = '<h3>Hisobotni o\u2018tkazib yuborasizmi?</h3><div class="meta">' + esc(hx.name || '') + ' \u00b7 ' + esc(hx.client || '') + ' \u00b7 ' + esc(hx.period || '') + '</div>' +
+        '<label class="kv"><span>Sabab (ixtiyoriy)</span><textarea rows="2" data-dm="note" maxlength="200" placeholder="Masalan: mijoz o\u2018zi topshirdi, faoliyat yo\u2018q">' + esc(s.note) + '</textarea></label>' +
+        '<div class="xs">Bog\u2018langan vazifa avtomatik bekor qilinmaydi \u2014 kerak bo\u2018lsa uni alohida bekor qiling.</div>' +
+        '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 d" data-act="hmSkip">O\u2018tkazib yuborish</button></div>';
+    }
     if (s.kind === 'repForm') {
       var rfc = clientById(s.cid) || (CARDS[s.cid] && CARDS[s.cid].c) || {}, rfFree = ((D && D.reps) || []).filter(function (r) { return !(r.links || []).some(function (x) { return x.cid === s.cid; }); });
       var rfOld = s.mode === 'old';
@@ -2537,6 +2654,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       if (D.leads) out.push({ g: 'Tezkor', k: 'act', a: 'leadNew', t: 'Lid qo\u2018shish', s: 'Yangi murojaat', ic: I.funnel });
       if (D.fin) out.push({ g: 'Tezkor', k: 'act', a: 'payAddAsk', t: 'To\u2018lov kiritish', s: 'Mijozdan kelgan pul', ic: I.plus }, { g: 'Tezkor', k: 'act', a: 'debt', t: 'Qarzdorlar', s: 'Muddati o\u2018tgan to\u2018lovlar', ic: I.list });
       if (D.me.role === 'rahbar') out.push({ g: 'Tezkor', k: 'act', a: 'docs', t: 'Hujjatlar', s: 'Shartnoma va to\u2018lov hisoblari', ic: I.list });
+      if (D.taxCal) out.push({ g: 'Tezkor', k: 'act', a: 'tax', t: 'Hisobot muddatlari', s: 'Soliq va hisobot kalendari', ic: I.cal });
       return out;
     }
     function m(str) { return normName(str).indexOf(q) >= 0; }
@@ -2567,6 +2685,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (it.k === 'client') { S.clientForm = null; S.tlf = 'all'; push({ type: 'client', cid: it.id }); loadCard(it.id); return; }
     if (it.k === 'lead') { S.lnext = null; push({ type: 'lead', id: it.id }); loadLead(it.id); return; }
     if (it.k === 'staff') { push({ type: 'staff', sid: it.id }); return; }
+    if (it.a === 'tax') { S.pal = null; ACT.taxOpen(); return; }
     if (it.a === 'docs') { S.tab = 'clients'; S.clSeg = D.fin ? 'fin' : 'docs'; S.finSeg = 'docs'; S.stack = []; render(); return; }
     if (it.a === 'debt') { S.tab = 'clients'; S.clSeg = 'fin'; S.finSeg = 'debt'; S.stack = []; render(); return; }
     if (ACT[it.a]) ACT[it.a](document.body, {}); else render();
@@ -2610,6 +2729,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (tp && tp.type === 'leadform') return leadFormView();
     if (tp && tp.type === 'docset') return docSetView();
     if (tp && tp.type === 'access') return accessView();
+    if (tp && tp.type === 'att') return attView();
+    if (tp && tp.type === 'tax') return taxView();
     if (tp && tp.type === 'recur') return recurView();
     if (tp && tp.type === 'tpl') return tplView();
     if (tp && tp.type === 'kpi') return kpiView();
@@ -2617,7 +2738,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (tp && tp.type === 'mtnew') return mtNewView();
     if (tp && tp.type === 'meets') return backBar('Uchrashuvlar', refBtn()) + '<main class="main gap16">' + mtListBody() + '</main>';
     var r = D.me.role, v;
-    if (r === 'rahbar') v = S.tab === 'tasks' ? tasksView('tasks', 'Vazifalar', D.tasks, true) : S.tab === 'staff' ? staffView() : S.tab === 'ld' && D.leads ? leadsView() : S.tab === 'clients' ? (S.clSeg === 'oq' ? oqView() : S.clSeg === 'fin' && D.fin ? finView() : S.clSeg === 'docs' && D.docs ? docsView() : clientsView()) : S.tab === 'report' ? reportView() : homeView();
+    if (r === 'rahbar') v = S.tab === 'tasks' ? tasksView('tasks', 'Vazifalar', D.tasks, true) : S.tab === 'staff' ? staffView() : S.tab === 'ld' && D.leads ? leadsView() : S.tab === 'clients' ? (S.clSeg === 'oq' ? oqView() : S.clSeg === 'fin' && D.fin ? finView() : S.clSeg === 'docs' && D.docs ? docsView() : S.clSeg === 'tax' && D.taxCal ? taxView() : clientsView()) : S.tab === 'report' ? reportView() : homeView();
     else v = S.tab === 'ld' && D.leads ? leadsView() : S.tab === 'mt' ? mtView() : S.tab === 'oq' ? oqView() : S.tab === 'my' ? myTasksView() : S.tab === 'given' ? tasksView('given', 'Men bergan vazifalar', D.tasks.filter(function (t) { return t.canReview; }), false) : S.tab === 'res' ? resultsView() : todayView();
     return v + navView() + fabView();
   }
@@ -2705,7 +2826,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   function attr(el, k) { return el.getAttribute('data-' + k); }
   var ACT = {
     seg: function (el) { S.staffSeg = attr(el, 'v'); S.attDay = null; render(); window.scrollTo(0, 0); },
-    attOpen: function () { S.tab = 'staff'; S.staffSeg = 'att'; S.stack = []; S.attDay = null; render(); window.scrollTo(0, 0); },
+    attOpen: function () { S.attDay = null; if (D.me.role !== 'rahbar') { push({ type: 'att' }); return; } S.tab = 'staff'; S.staffSeg = 'att'; S.stack = []; render(); window.scrollTo(0, 0); },
     tab: function (el) { var nt = attr(el, 'tab'); if (nt === 'att') { nt = 'staff'; S.staffSeg = 'att'; } else if (nt !== S.tab) S.staffSeg = 'list'; S.tab = nt; S.stack = []; S.attDay = null; if (S.tab === 'report') loadReport(); render(); window.scrollTo(0, 0); },
     open: function (el) { push({ type: 'detail', id: attr(el, 'id') }); },
     back: back,
@@ -2778,11 +2899,11 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     recDelAsk: function (el) { S.sheet = { kind: 'recDel', rid: attr(el, 'rid') }; render(); },
     recDel: function () { run('rec_del', { rid: S.sheet.rid }); },
     clientOpen: function (el) { var cid = attr(el, 'cid'); S.clientForm = null; S.tlf = 'all'; push({ type: 'client', cid: cid }); loadCard(cid); },
-    clientNew: function () { S.clientForm = { cid: null, name: '', type: 'MChJ', inn: '', sid: '', phone: '', note: '', tariff: '', fee: '', disc: '', cnum: '', cdate: '', cend: '', contact: '', email: '', addr: '', svc: '' }; render(); var i = app.querySelector('[data-cf=name]'); if (i) i.focus(); },
+    clientNew: function () { S.clientForm = { cid: null, name: '', type: 'MChJ', inn: '', sid: '', phone: '', note: '', tariff: '', fee: '', disc: '', cnum: '', cdate: '', cend: '', contact: '', email: '', addr: '', svc: '', tags: [] }; render(); var i = app.querySelector('[data-cf=name]'); if (i) i.focus(); },
     clientEdit: function (el) {
       var ecid = attr(el, 'cid'), c = clientById(ecid) || (CARDS[ecid] && CARDS[ecid].c) ? Object.assign({}, (CARDS[ecid] && CARDS[ecid].c) || {}, clientById(ecid) || {}) : null; if (!c) return;
       S.clientForm = { cid: c.cid, name: c.name, type: c.type || 'MChJ', inn: c.inn, sid: c.sid, phone: c.phone, note: c.note, tariff: c.tariff || '', fee: c.fee ? String(c.fee) : '', disc: c.disc ? String(c.disc) : '',
-        cnum: c.cnum || '', cdate: c.cdate || '', cend: c.cend || '', contact: c.contact || '', email: c.email || '', addr: c.addr || '', svc: c.svc || '' };
+        cnum: c.cnum || '', cdate: c.cdate || '', cend: c.cend || '', contact: c.contact || '', email: c.email || '', addr: c.addr || '', svc: c.svc || '', tags: (c.tags || []).slice() };
       render(); window.scrollTo(0, 0);
     },
     cfTariff: function (el) { var v = attr(el, 'v'); S.clientForm.tariff = S.clientForm.tariff === v ? '' : v; render(); },
@@ -3050,8 +3171,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       var fee = String(f.fee || '').replace(/[\s\u00a0]/g, '');
       if (fee && !/^\d+$/.test(fee)) { toast('Oylik to\u2018lovni faqat raqam bilan yozing', true); return render(); }
       var body = { name: f.name, type: f.type, inn: inn, sid: f.sid, phone: f.phone, note: f.note, tariff: f.tariff || '', fee: fee, disc: f.disc || '', cnum: f.cnum || '',
-        cdate: f.cdate || '', cend: f.cend || '', contact: f.contact || '', email: f.email || '', addr: f.addr || '', svc: f.svc || '' };
-      if (D.me.role !== 'rahbar') body = { name: f.name, type: f.type, inn: inn, phone: f.phone || '', note: f.note || '', contact: f.contact || '', email: f.email || '', addr: f.addr || '', svc: f.svc || '' };
+        cdate: f.cdate || '', cend: f.cend || '', contact: f.contact || '', email: f.email || '', addr: f.addr || '', svc: f.svc || '', tags: f.tags || [] };
+      if (D.me.role !== 'rahbar') body = { name: f.name, type: f.type, inn: inn, phone: f.phone || '', note: f.note || '', contact: f.contact || '', email: f.email || '', addr: f.addr || '', svc: f.svc || '', tags: f.tags || [] };
       if (f.cid) body.cid = f.cid;
       var ecid = f.cid;
       run(f.cid ? 'client_edit' : 'client_add', body, function () { S.clientForm = null; if (ecid) loadCard(ecid); });
@@ -3171,6 +3292,25 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     lateSend: function () { var s = S.sheet; if (!s.text || !s.text.trim()) { toast('Sababini yozing', true); return render(); } run('att', { kind: 'late', reason: s.text }); },
     absSend: function (el) { var r = attr(el, 'v') || (S.sheet.text || '').trim(); if (!r) { toast('Sababini tanlang yoki yozing', true); return render(); } run('att', { kind: 'absent', reason: r }); },
     sheetClose: function () { S.sheet = null; render(); },
+    taxF: function (el) { S.taxF = attr(el, 'v'); render(); },
+    taxOpen: function () { if (D.me.role === 'rahbar') { S.tab = 'clients'; S.clSeg = 'tax'; S.stack = []; render(); window.scrollTo(0, 0); } else push({ type: 'tax' }); },
+    taxRun: function () { run('tax_run', {}); },
+    htSeed: function () { run('ht_seed', {}); },
+    htNew: function () { S.sheet = { kind: 'htForm', id: '', name: '', period: 'Oylik', day: 15, mon: 1, types: [], tag: '', lead: 7, rem: 2, q4: true, note: '' }; render(); },
+    htEdit: function (el) { var h = (D.taxTypes || []).filter(function (x) { return x.id === attr(el, 'id'); })[0]; if (!h) return; S.sheet = { kind: 'htForm', id: h.id, name: h.name, period: h.period, day: h.day, mon: h.mon, types: h.types.slice(), tag: h.tag, lead: h.lead, rem: h.rem, q4: h.q4, note: h.note }; render(); },
+    htPer: function (el) { var v = attr(el, 'v'); if (S.sheet.period !== v) { S.sheet.period = v; S.sheet.mon = v === 'Yillik' ? 3 : 1; } render(); },
+    htType: function (el) { var v = attr(el, 'v'), l = S.sheet.types, i = l.indexOf(v); if (i >= 0) l.splice(i, 1); else l.push(v); render(); },
+    htTag: function (el) { S.sheet.tag = attr(el, 'v'); render(); },
+    htSave: function () {
+      var h = S.sheet;
+      if (!String(h.name || '').trim()) { toast('Hisobot nomini yozing', true); return render(); }
+      run('ht_save', { id: h.id || '', name: h.name, period: h.period, day: +h.day, mon: +h.mon, types: h.types, tag: h.tag, lead: +h.lead, rem: +h.rem, q4: !!h.q4, note: h.note || '' });
+    },
+    htStatus: function (el) { run('ht_status', { id: S.sheet.id, status: attr(el, 'v') }); },
+    hmSkipAsk: function (el) { S.sheet = { kind: 'hmSkip', id: attr(el, 'id'), note: '' }; render(); },
+    hmSkip: function () { var id = S.sheet.id; run('hm_skip', { id: id, note: S.sheet.note || '' }, function () { Object.keys(CARDS).forEach(function (k) { if (CARDS[k] && (CARDS[k].tax || []).some(function (x) { return x.id === id; })) loadCard(k); }); }); },
+    hmReopen: function (el) { var id = attr(el, 'id'); run('hm_reopen', { id: id }, function () { Object.keys(CARDS).forEach(function (k) { if (CARDS[k] && (CARDS[k].tax || []).some(function (x) { return x.id === id; })) loadCard(k); }); }); },
+    cfTag: function (el) { var v = attr(el, 'v'), f = S.clientForm; f.tags = f.tags || []; var i = f.tags.indexOf(v); if (i >= 0) f.tags.splice(i, 1); else f.tags.push(v); render(); },
     lgStart: function () { loginStart(); },
     lgCancel: function () { S.login = { stage: 'start' }; render(); },
     menu: function () { S.sheet = { kind: 'menu' }; render(); },
