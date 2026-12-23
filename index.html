@@ -420,6 +420,8 @@ html.tg{--safe:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bott
 html.desk .taxr{flex-direction:row;align-items:center!important}
 /* o'rta kenglikdagi kompyuter oynasi: ko'rsatkichlar 3 ustunda */
 html.desk:not(.wide) .ledger{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* menyusiz sahifalar (kirish, yuklanish, xato) — chap menyu joyi qoldirilmaydi, markazda turadi */
+html.desk .wrap.nonav{padding-left:0}
 html.desk:not(.wide) .ledger button{border-top:1px solid rgba(236,232,223,.16);padding:12px 14px}
 html.desk:not(.wide) .ledger button:nth-child(-n+3){border-top:0}
 html.desk:not(.wide) .ledger button:nth-child(3n+1){border-left:0;padding-left:0}
@@ -1484,6 +1486,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (S.toast) html += '<div class="toast' + (S.toast.err ? ' err' : '') + '" role="status">' + esc(S.toast.msg) + '</div>';
     if (K.busy) html += '<div class="busy" aria-hidden="true"></div>';
     app.innerHTML = html;
+    app.classList.toggle('nonav', !app.querySelector(':scope > .nav'));
     window.scrollTo(0, y);
   }
   function cabGate() {
@@ -2803,6 +2806,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (S.toast) html += '<div class="toast' + (S.toast.err ? ' err' : '') + '" role="status">' + esc(S.toast.msg) + '</div>';
     if (S.busy && D) html += '<div class="busy" aria-hidden="true"></div>';
     app.innerHTML = html;
+    app.classList.toggle('nonav', !app.querySelector(':scope > .nav'));
     if (S.busy) Array.prototype.forEach.call(app.querySelectorAll('button[data-act]'), function (b) { var a = b.getAttribute('data-act'); if (a !== 'back' && a !== 'viewClose') b.disabled = true; });
     window.scrollTo(0, y);
     if (fin) { var el = app.querySelector('[data-in="' + fin + '"]'); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
