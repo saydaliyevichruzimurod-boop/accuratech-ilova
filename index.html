@@ -418,6 +418,15 @@ html.tg{--safe:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bott
 .taxr .tx-acts{display:flex;justify-content:flex-end;gap:14px;font-size:13px}
 .taxr .tx-acts .lnk{font-size:13px;color:var(--muted)}
 html.desk .taxr{flex-direction:row;align-items:center!important}
+/* Kalit va hujjat muddatlari */
+html:not(.desk) .seg5{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html:not(.desk) .seg5::-webkit-scrollbar{display:none}
+html:not(.desk) .seg5 button{flex:1 0 auto;padding:0 14px;overflow:visible;text-overflow:clip}
+.kmr{align-items:center;gap:12px}
+.kmr .av{font-size:17px;border-radius:10px}
+.kmd{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;font-size:13px;text-align:right}
+.kmd b{font-weight:600;white-space:nowrap}
+.kmh{margin:0;padding:0 0 0 18px;font-size:13px;color:var(--muted);display:grid;gap:4px}
 /* o'rta kenglikdagi kompyuter oynasi: ko'rsatkichlar 3 ustunda */
 html.desk:not(.wide) .ledger{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* menyusiz sahifalar (kirish, yuklanish, xato) — chap menyu joyi qoldirilmaydi, markazda turadi */
@@ -978,7 +987,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       (D.fin ? (function () { var o = 0; (D.fin.sum || []).forEach(function (x) { if (x.overdue > 0) o += x.overdue; }); return '<button data-act="ledger" data-v="fin"><b' + (o ? ' class="warn"' : '') + '>' + mln(o).replace(/<small>/, '<small style="font-size:16px;margin-left:4px;color:var(--navy-muted)">') + '</b><span>muddati o\u2018tgan to\u2018lov</span></button>'; })() : '') + '</div>';
     return header('Assalomu alaykum, Boss', dateLine(), ledger) + '<main class="main lift"><div class="hcols"><div class="hc">' + att +
       sect('Sizni kutyapti', cnt(cards.length), cards.length ? cards.join('') : emptyCard('Hozircha sizni kutayotgan narsa yo\u2018q \u2713')) + '</div><div class="hc">' +
-      taxSoonBlock() + mtHome + (od.length ? sect('Kechikkan vazifalar', '', odHtml) : '') +
+      taxSoonBlock() + keysSoonBlock() + mtHome + (od.length ? sect('Kechikkan vazifalar', '', odHtml) : '') +
       sect('Mening ishlarim', '', mineHtml) + '</div></div></main>';
   }
 
@@ -1083,12 +1092,15 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   function segClients() {
     var n = (D.outq || []).filter(function (o) { return o.status === 'Javob keldi' && o.rtime && o.rtime > now() - 3 * 86400000; }).length;
     var tl = (D.taxCal || []).filter(function (x) { return x.state === 'Kechikdi'; }).length;
-    var segs = [['list', 'Mijozlar']].concat(D.fin ? [['fin', 'Moliya']] : D.docs ? [['docs', 'Hujjatlar']] : [], D.taxCal ? [['tax', 'Hisobotlar' + (tl ? ' \u00b7 ' + tl : '')]] : [], [['oq', 'So\u2018rovlar' + (n ? ' \u00b7 ' + n : '')]]);
-    return '<div class="seg' + (segs.length >= 4 ? ' seg4' : '') + '" style="grid-template-columns:repeat(' + segs.length + ',minmax(0,1fr))">' + segs.map(function (x) {
+    var kl = (D.keys || []).filter(function (k) { return k.left !== null && k.left <= 7; }).length;
+    var segs = [['list', 'Mijozlar']].concat(D.fin ? [['fin', 'Moliya']] : D.docs ? [['docs', 'Hujjatlar']] : [], D.taxCal ? [['tax', 'Hisobotlar' + (tl ? ' \u00b7 ' + tl : '')]] : [], D.keys ? [['keys', 'Kalitlar' + (kl ? ' \u00b7 ' + kl : '')]] : [], [['oq', 'So\u2018rovlar' + (n ? ' \u00b7 ' + n : '')]]);
+    return '<div class="seg' + (segs.length >= 5 ? ' seg4 seg5' : segs.length >= 4 ? ' seg4' : '') + '" style="grid-template-columns:repeat(' + segs.length + ',minmax(0,1fr))">' + segs.map(function (x) {
       return '<button class="' + (S.clSeg === x[0] ? 'on' : '') + '" data-act="clSeg" data-v="' + x[0] + '" aria-pressed="' + (S.clSeg === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
   function segOq() {
-    return '<div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + [['cl', D.allClients ? 'Korxonalar' : 'Korxonalarim'], ['oq', 'So\u2018rovlar']].map(function (x) {
+    var kl = (D.keys || []).filter(function (k) { return k.left !== null && k.left <= 7; }).length;
+    var sg = [['cl', D.allClients ? 'Korxonalar' : 'Korxonalarim']].concat(D.keys ? [['keys', 'Kalitlar' + (kl ? ' \u00b7 ' + kl : '')]] : [], [['oq', 'So\u2018rovlar']]);
+    return '<div class="seg" style="grid-template-columns:repeat(' + sg.length + ',minmax(0,1fr))">' + sg.map(function (x) {
       var on = (S.oqSeg || 'cl') === x[0];
       return '<button class="' + (on ? 'on' : '') + '" data-act="oqSeg" data-v="' + x[0] + '" aria-pressed="' + on + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
@@ -1130,6 +1142,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   var OQC = { 'Yangi': ['Navbatda', 'c-gray'], 'Yuborildi': ['Yuborildi', 'c-blue'], 'Javob keldi': ['Javob keldi', 'c-green'], "Guruh yo'q": ['Guruh ulanmagan', 'c-red'], 'Xato': ['Yuborilmadi', 'c-red'] };
   function oqView() {
     var boss = D.me.role === 'rahbar', list = D.outq || [], can = (D.myClients || []).length > 0;
+    if (!boss && can && S.oqSeg === 'keys' && D.keys) return keysView();
     if (!boss && can && (S.oqSeg || 'cl') === 'cl') return wtop(D.allClients ? 'Korxonalar' : 'Korxonalarim', refBtn(), segOq()) + '<main class="main gap16">' + myClientsList() + '</main>';
     var top = boss ? wtop('Mijozlar', refBtn(), segClients()) : wtop(can ? 'Korxonalarim' : 'So\u2018rovlar', refBtn(), can ? segOq() : '');
     var body = (can ? '<button class="btn p h48" data-act="oqNew">' + I.plus + 'Mijozdan hujjat so\u2018rash</button>' : '') +
@@ -1203,7 +1216,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   }
   var TARIFS = ['ASOS', 'BIZNES', 'KORPORATIV', 'PREMIUM', 'Nol hisobot', 'Boshqa'];
   var MLOG = ["Qo'ng'iroq", 'Uchrashuv', 'Xabar', 'Izoh'];
-  var LOGI = { "Qo'ng'iroq": '\ud83d\udcde', 'Uchrashuv': '\ud83e\udd1d', 'Xabar': '\ud83d\udcac', 'Izoh': '\ud83d\udcdd', 'Bosqich': '\u27a1\ufe0f' };
+  var LOGI = { "Qo'ng'iroq": '\ud83d\udcde', 'Uchrashuv': '\ud83e\udd1d', 'Xabar': '\ud83d\udcac', 'Izoh': '\ud83d\udcdd', 'Bosqich': '\u27a1\ufe0f', 'Muddat': '\ud83d\udd11' };
   var STC = { 'Yangi': 'c-gray', 'Bajarilmoqda': 'c-blue', 'Tekshiruvda': 'c-amber', 'Bajarildi': 'c-green', 'Bekor qilindi': 'c-gray', 'Rejalashtirilgan': 'c-gray' };
   var CARDS = {};
   function sum(n) { return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
@@ -1270,7 +1283,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       (boss || c.canResp ? '<button class="btn h44" data-act="respAsk" data-cid="' + esc(cid) + '">Mas\u2018ulni o\u2018zgartirish</button>' : '') +
       (mgr ? '<button class="btn h44" data-act="clientEdit" data-cid="' + esc(cid) + '">Tahrirlash</button>' : '') +
       (repsFor(cid, cd, mgr).length && (mgr || inMy) && !offC ? '<button class="btn h44" data-act="rsAsk" data-cid="' + esc(cid) + '">Rahbarlarga yuborish</button>' : '') + '</div>';
-    var left = head + money + tiles + btns + clientTaxSect(cid, cd, mgr) + repsSect(cid, cd, mgr) +
+    var left = head + money + tiles + btns + clientTaxSect(cid, cd, mgr) + clientKeysSect(cid, offC) + repsSect(cid, cd, mgr) +
       (!boss && cd.tasks ? coTasksSect(cid, cd) : sect(boss ? 'Vazifalar' : 'Sizning vazifalaringiz', '<span class="meta">' + tasks.length + ' ta</span>', tasks.length ? tasks.map(function (t) { return taskCard(t, first(t.emp)); }).join('') : emptyCard('Ochiq vazifa yo\u2018q'))) +
       (boss ? recSection(cid) + '<button class="btn h44 ' + (offC ? '' : 'd') + '" style="flex:none" data-act="clientToggle" data-cid="' + esc(cid) + '">' + (offC ? 'Faollashtirish' : 'Faolsizlantirish') + '</button>' : '');
     return backBar(esc(c.name), refC) + '<main class="main wide gap16"><div class="cols2"><div class="col">' + left + '</div><div class="col">' + msgsSect(cid, cd, mgr || inMy) + timelineSect(cid, cd) + '</div></div></main>';
@@ -1571,7 +1584,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
           '<div class="list"><button class="li msg' + (lastM.unread ? ' new' : '') + '" style="text-align:left;border:0;width:100%;font:inherit;cursor:pointer" data-act="cabTab" data-v="msgs"><div class="mt">' + (lastM.unread ? '<span class="chip c-blue">Yangi</span>' : '') + '<b style="font-size:14px">' + esc(lastM.subj || 'Xabar') + '</b><span class="xs" style="margin-left:auto">' + dmy(lastM.at) + '</span></div>' +
           (lastM.text ? '<div class="xs" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(lastM.text) + '</div>' : '') + (lastM.files && lastM.files.length ? '<div class="xs">' + lastM.files.length + ' ta fayl</div>' : '') + '</button></div>') : '') +
         sect('Shartnoma', '', '<div class="card"><div class="grid2">' + kv('Tarif', esc(co.tariff)) + kv('Oylik to\u2018lov', co.pay ? sum(co.pay) + ' so\u2018m' : '') + kv('Shartnoma raqami', esc(co.cnum)) + kv('Amal qiladi', co.cdate ? isoTxt(co.cdate) + ' \u2013 ' + (co.cend ? isoTxt(co.cend) : 'muddatsiz') : '') + '</div></div>') +
-        '</div><div class="hc">' + sect('Oxirgi hujjatlar', (co.docs || []).length > 3 ? '<button class="lnk" data-act="cabTab" data-v="docs">Hammasi</button>' : '', (co.docs || []).length ? '<div class="list">' + co.docs.slice(0, 3).map(cabDocRow).join('') + '</div>' : emptyCard('Hali hujjat yo\u2018q')) +
+        cabKeysSect(co) + '</div><div class="hc">' + sect('Oxirgi hujjatlar', (co.docs || []).length > 3 ? '<button class="lnk" data-act="cabTab" data-v="docs">Hammasi</button>' : '', (co.docs || []).length ? '<div class="list">' + co.docs.slice(0, 3).map(cabDocRow).join('') + '</div>' : emptyCard('Hali hujjat yo\u2018q')) +
         sect('Oxirgi so\u2018rovlaringiz', '', cabReqRows(co, 3)) +
         cabPwCard() + '<div class="info">' + I.info + '<span>Savol yoki yangi topshiriq bo\u2018lsa, korxona guruhida yozing' + (K.d.acc && K.d.acc.phone ? ' yoki qo\u2018ng\u2018iroq qiling: <a href="tel:' + esc(K.d.acc.phone.replace(/[^\d+]/g, '')) + '">' + esc(K.d.acc.phone) + '</a>' : '') + '.</span></div></div></div></main>';
     }
@@ -1802,6 +1815,90 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       return '<button class="li" data-act="taxOpen"><div class="grow"><div class="nm">' + esc(x.name) + '</div><div class="xs">' + esc(x.client) + (x.emp ? ' \u00b7 ' + esc(first(x.emp)) : '') + '</div></div>' +
         '<span class="xs" style="flex:none;font-weight:600;color:' + (dayNo(x.due) < t0 ? 'var(--red)' : dayNo(x.due) <= t0 + 2 ? 'var(--amber)' : 'var(--muted)') + '">' + esc(dm(x.due)) + ' \u00b7 ' + taxLeft(x.due) + '</span></button>';
     }).join('') + (l.length > 5 ? '<div class="xs" style="padding:8px 12px">yana ' + (l.length - 5) + ' ta</div>' : '') + '</div>');
+  }
+  // ---------- KALIT VA HUJJAT MUDDATLARI (E-IMZO, litsenziya, shartnoma) ----------
+  var KM_TUR = ['E-IMZO kaliti', 'Litsenziya', 'Shartnoma', 'Ishonchnoma', 'Sertifikat', 'Boshqa'];
+  var KM_EGA = ['Korxona', 'Direktor', 'Bosh buxgalter', "Ta'sischi", 'Accuratech buxgalteri', 'Boshqa'];
+  var KM_NAMUNA = { 'E-IMZO kaliti': 'Masalan: direktor kaliti', 'Litsenziya': 'Masalan: faoliyat litsenziyasi', 'Shartnoma': 'Masalan: ofis ijarasi', 'Ishonchnoma': 'Masalan: soliq idorasi uchun', 'Sertifikat': 'Masalan: sifat sertifikati', 'Boshqa': 'Hujjat nomi' };
+  function kmCfg() { return (D && D.keyCfg) || { types: KM_TUR, owners: KM_EGA }; }
+  function kmById(id) { var l = (D && D.keys) || []; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function kmTitle(k) { return k.name && k.name !== k.type ? k.type + ' \u2014 ' + k.name : k.type; }
+  function kmIcon(k) { return k.type === 'E-IMZO kaliti' ? '\ud83d\udd11' : '\ud83d\udcc4'; }
+  function kmLeftTxt(l) { return l === null || l === undefined ? '' : l > 0 ? l + ' kun qoldi' : l === 0 ? 'bugun tugaydi' : 'muddati ' + (-l) + ' kun oldin tugagan'; }
+  function kmChip(l) {
+    if (l === null || l === undefined) return '';
+    var t = l < 0 ? 'tugagan' : l === 0 ? 'bugun' : l + ' kun', c = l <= 7 ? 'c-red' : l <= 30 ? 'c-amber' : 'c-gray';
+    return '<span class="chip ' + c + '">' + t + '</span>';
+  }
+  function isoLeft(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? dayNo(Date.UTC(+m[1], +m[2] - 1, +m[3], 7)) - dayNo(now()) : null; }
+  function isoPlusYears(iso, y) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '') || /^(\d{4})-(\d{2})-(\d{2})$/.exec(todayIso()), yy = +m[1] + y, mo = +m[2], d = +m[3];
+    if (mo === 2 && d === 29 && !((yy % 4 === 0 && yy % 100 !== 0) || yy % 400 === 0)) d = 28;
+    return yy + '-' + p2(mo) + '-' + p2(d);
+  }
+  function kmRow(k, noClient, cab) {
+    var sub = [noClient ? '' : esc(k.client), k.owner ? esc(k.owner) : '', k.num ? '\u2116 ' + esc(k.num) : ''].filter(function (v) { return v; }).join(' \u00b7 ');
+    var inner = '<div class="av" aria-hidden="true">' + kmIcon(k) + '</div><div class="grow"><div class="nm">' + esc(kmTitle(k)) + '</div>' + (sub ? '<div class="xs">' + sub + '</div>' : '') + '</div>' +
+      '<span class="kmd"><b>' + esc(isoTxt(k.to)) + '</b>' + kmChip(k.left) + '</span>';
+    return cab ? '<div class="li kmr">' + inner + '</div>' : '<button class="li kmr" data-act="kmOpen" data-id="' + esc(k.id) + '" aria-label="' + esc(kmTitle(k) + ', ' + (noClient ? '' : k.client + ', ') + isoTxt(k.to) + ', ' + kmLeftTxt(k.left)) + '">' + inner + '</button>';
+  }
+  function kmCanAdd() { return (D.myClients || []).length > 0; }
+  function kmContracts() {
+    if (D.me.role !== 'rahbar') return '';
+    var l = (D.clientsAll || []).filter(function (c) { return c.status !== 'Faol emas' && c.cend; }).map(function (c) { return { c: c, left: isoLeft(c.cend) }; })
+      .filter(function (x) { return x.left !== null && x.left <= 60; }).sort(function (a, b) { return a.left - b.left; });
+    if (!l.length) return '';
+    return sect('Accuratech xizmat shartnomalari', '<span class="meta">60 kun ichida</span>', '<div class="list">' + l.map(function (x) {
+      return '<button class="li kmr" data-act="clientOpen" data-cid="' + esc(x.c.cid) + '"><div class="av" aria-hidden="true">\ud83e\udd1d</div><div class="grow"><div class="nm">' + esc(x.c.name) + '</div><div class="xs">Xizmat shartnomasi' + (x.c.cnum ? ' \u2116 ' + esc(x.c.cnum) : '') + (x.c.tariff ? ' \u00b7 ' + esc(x.c.tariff) : '') + '</div></div>' +
+        '<span class="kmd"><b>' + esc(isoTxt(x.c.cend)) + '</b>' + kmChip(x.left) + '</span></button>';
+    }).join('') + '</div><div class="xs">Faqat sizga ko\u2018rinadi. Uzaytirish uchun mijoz kartasida shartnoma sanasini yangilang.</div>');
+  }
+  function keysBody() {
+    var all = D.keys || [], f = S.kmF || 'near';
+    var exp = all.filter(function (k) { return k.left !== null && k.left < 0; }), wk = all.filter(function (k) { return k.left !== null && k.left >= 0 && k.left <= 7; }),
+      mo = all.filter(function (k) { return k.left !== null && k.left > 7 && k.left <= 30; }), near = exp.concat(wk, mo);
+    var tc = function (n, c) { return n ? c : 'c-gray'; };
+    var tiles = '<div class="tiles t4" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="tile ' + tc(exp.length, 'c-red') + '"><b>' + exp.length + '</b><span>muddati tugagan</span></div>' +
+      '<div class="tile ' + tc(wk.length, 'c-red') + '"><b>' + wk.length + '</b><span>7 kun ichida</span></div><div class="tile ' + tc(mo.length, 'c-amber') + '"><b>' + mo.length + '</b><span>30 kun ichida</span></div>' +
+      '<div class="tile c-gray"><b>' + all.length + '</b><span>jami yozuv</span></div></div>';
+    var defs = [['near', 'Yaqin', near.length], ['exp', 'Tugagan', exp.length], ['all', 'Hammasi', all.length]];
+    var chips = '<div class="chips">' + defs.map(function (d) { return '<button class="fc' + (f === d[0] ? ' on' : '') + '" data-act="kmF" data-v="' + d[0] + '" aria-pressed="' + (f === d[0]) + '">' + d[1] + ' <span>' + d[2] + '</span></button>'; }).join('') + '</div>';
+    var add = kmCanAdd() ? '<div class="btns"><button class="dash s" data-act="kmNew">' + I.plus + 'Yangi yozuv</button></div>' : '';
+    var lst = function (l) { return '<div class="list">' + l.map(function (k) { return kmRow(k, false); }).join('') + '</div>'; };
+    var listHtml;
+    if (!all.length) listHtml = '<div class="card" style="gap:10px"><div class="nm">Hali yozuv yo\u2018q</div><div class="xs">Har korxonaning E-IMZO kalitlari, litsenziyasi, shartnomalari va ishonchnomalarining tugash sanasini kiriting. 30 va 7 kun qolganda hamda muddat tugagan kuni mas\u2018ul buxgalterga, rahbariyatga va korxona rahbarlari kabinetiga eslatma boradi.</div>' +
+      (kmCanAdd() ? '<div class="btns"><button class="btn p h44" data-act="kmNew">Birinchi yozuvni qo\u2018shish</button></div>' : '') + '</div>';
+    else if (f === 'near') listHtml = near.length ? (exp.length ? sect('Muddati tugagan', '<span class="meta" style="color:var(--red)">' + exp.length + ' ta</span>', lst(exp)) : '') +
+      (wk.length ? sect('7 kun ichida', '<span class="meta">' + wk.length + ' ta</span>', lst(wk)) : '') + (mo.length ? sect('30 kun ichida', '<span class="meta">' + mo.length + ' ta</span>', lst(mo)) : '') :
+      emptyCard('30 kun ichida tugaydigan kalit yoki hujjat yo\u2018q \u2713');
+    else { var sh = f === 'exp' ? exp : all; listHtml = sh.length ? lst(sh) : emptyCard('Muddati tugagan yozuv yo\u2018q \u2713'); }
+    return tiles + (all.length ? chips : '') + add + listHtml + kmContracts() +
+      '<div class="xs">Eslatma 30 va 7 kun qolganda hamda muddat tugagan kuni boradi: mas\u2018ul buxgalterga Telegram\u2019da, rahbar va Ish boshqaruvchiga kunlik ro\u2018yxatda, korxona rahbarlariga kabinetda. Parol va PIN-kod bu yerga yozilmaydi.</div>';
+  }
+  function keysView() {
+    var body = '<main class="main gap16">' + keysBody() + '</main>', tp = top();
+    if (tp && tp.type === 'keys') return backBar('Kalit va hujjat muddatlari', refBtn()) + body;
+    if (D.me.role === 'rahbar') return wtop('Mijozlar', refBtn(), segClients()) + body;
+    return wtop(D.allClients ? 'Korxonalar' : 'Korxonalarim', refBtn(), segOq()) + body;
+  }
+  function keysSoonBlock() {
+    var l = (D.keys || []).filter(function (k) { return k.left !== null && k.left <= 30; });
+    if (!l.length) return '';
+    return sect('Kalit va hujjat muddatlari', '<button class="lnk" data-act="kmList">Hammasi</button>', '<div class="list">' + l.slice(0, 5).map(function (k) { return kmRow(k, false); }).join('') +
+      (l.length > 5 ? '<button class="li" data-act="kmList"><span class="xs">yana ' + (l.length - 5) + ' ta</span></button>' : '') + '</div>');
+  }
+  function clientKeysSect(cid, offC) {
+    var l = (D.keys || []).filter(function (k) { return k.cid === cid; });
+    var add = offC ? '' : '<button class="lnk" data-act="kmNew" data-cid="' + esc(cid) + '">Qo\u2018shish</button>';
+    return sect('Kalitlar va muddatlar', add, l.length ? '<div class="list">' + l.map(function (k) { return kmRow(k, true); }).join('') + '</div>' :
+      '<div class="card" style="gap:10px"><div class="xs">E-IMZO kalitlari, litsenziya va shartnomalarning tugash sanasini kiriting \u2014 30 va 7 kun qolganda eslatma boradi.</div>' +
+      (offC ? '' : '<div class="btns"><button class="btn h44" data-act="kmNew" data-cid="' + esc(cid) + '">E-IMZO kalitini qo\u2018shish</button></div>') + '</div>');
+  }
+  function cabKeysSect(co) {
+    var l = co.keys || [];
+    if (!l.length) return '';
+    return sect('Kalitlar va hujjatlar muddati', '', '<div class="list">' + l.map(function (k) { return kmRow(k, true, true); }).join('') + '</div>' +
+      '<div class="xs">Muddat tugashidan 30 va 7 kun oldin \u00abXabarlar\u00bb bo\u2018limiga eslatma keladi. Yangilagach, buxgalteringizga xabar bering.</div>');
   }
   function docsView() { return wtop('Mijozlar', refBtn(), segClients()) + '<main class="main wide gap16">' + docsBody() + '</main>'; }
   function docSetView() {
@@ -2214,9 +2311,10 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       var ibCards = (D.leaveReqs || []).map(lreqCard).concat(chk.map(reviewCard));
       if (ibCards.length) body += sect('Sizni kutyapti', cnt(ibCards.length), ibCards.join(''));
     }
-    if (D.me.role === 'ib') body += taxSoonBlock() + mtHomeBlock();
+    if (D.me.role === 'ib') body += taxSoonBlock() + keysSoonBlock() + mtHomeBlock();
     body += eodBlock();
     body += sect('Bugungi vazifalarim', '<span class="meta">' + mine.length + ' ta</span>', mine.length ? work.map(myCard).join('') + rev.map(myCard).join('') : emptyCard('Ochiq vazifangiz yo\u2018q \u2713'));
+    if (D.me.role !== 'ib') body += keysSoonBlock();
     body += leaveReqBlock();
     return header(esc(g) + ', ' + esc(first(D.me.name)), dateLine() + (D.me.leave ? ' \u00b7 ta\u2018tildasiz' : sh ? ' \u00b7 ish vaqti ' + esc(sh[0]) + '\u2013' + esc(sh[1]) : '')) +
       '<main class="main lift one">' + body + '</main>';
@@ -2599,6 +2697,55 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         '<div class="xs">Yangi va eski mas\u2018ulga botda xabar boradi, o\u2018zgarish mijoz tarixiga yoziladi.</div>' +
         '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="respSave"' + (!s.sid || s.sid === rcl.sid ? ' disabled' : '') + '>Saqlash</button></div>';
     }
+    if (s.kind === 'kmForm') {
+      var kc = kmCfg(), kcl = (D.myClients || []).slice().sort(function (a, b) { return a.name.localeCompare(b.name); }), kcn = (kcl.filter(function (c) { return c.cid === s.cid; })[0] || {}).name || s.client || '';
+      inner = '<h3>' + (s.id ? 'Yozuvni tahrirlash' : 'Kalit yoki hujjat muddati') + '</h3>' +
+        (s.id || s.lockCid ? '<div class="meta">' + esc(kcn) + (s.id ? ' \u00b7 ' + esc(s.id) : '') + '</div>' :
+          '<label class="kv"><span>Korxona</span><select class="inp" data-dm="cid"><option value="">Tanlang</option>' + kcl.map(function (c) { return '<option value="' + esc(c.cid) + '"' + (s.cid === c.cid ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></label>') +
+        '<div class="kv"><span>Turi</span></div><div class="pills">' + kc.types.map(function (x) { return '<button class="pill' + (s.type === x ? ' on' : '') + '" style="min-height:36px" data-act="kmType" data-v="' + esc(x) + '" aria-pressed="' + (s.type === x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+        '<label class="kv"><span>Nomi (ixtiyoriy)</span><input class="inp" data-dm="name" maxlength="120" value="' + esc(s.name) + '" placeholder="' + esc(KM_NAMUNA[s.type] || '') + '"></label>' +
+        '<div class="kv"><span>Kimniki</span></div><div class="pills">' + [''].concat(kc.owners).map(function (x) { return '<button class="pill' + ((s.owner || '') === x ? ' on' : '') + '" style="min-height:36px" data-act="kmOwner" data-v="' + esc(x) + '" aria-pressed="' + ((s.owner || '') === x) + '">' + esc(x || 'Ko\u2018rsatilmagan') + '</button>'; }).join('') + '</div>' +
+        '<div class="grid2"><label class="kv"><span>Berilgan sana</span><input class="inp" type="date" data-dm="from" value="' + esc(s.from) + '"></label>' +
+        '<label class="kv"><span>Tugash sanasi</span><input class="inp" type="date" data-dm="to" value="' + esc(s.to) + '"></label></div>' +
+        '<div class="row" style="gap:8px;flex-wrap:wrap"><span class="xs">Berilgan sanadan (yoki bugundan):</span><button class="pill" style="min-height:32px" data-act="kmPlus" data-v="1">+1 yil</button><button class="pill" style="min-height:32px" data-act="kmPlus" data-v="2">+2 yil</button></div>' +
+        '<label class="kv"><span>Raqami (ixtiyoriy)</span><input class="inp" data-dm="num" maxlength="60" value="' + esc(s.num) + '" placeholder="Litsenziya, shartnoma yoki ishonchnoma raqami"></label>' +
+        '<label class="kv"><span>Izoh</span><textarea rows="2" data-dm="note" maxlength="500" placeholder="Masalan: kalit direktor kompyuterida">' + esc(s.note) + '</textarea></label>' +
+        '<div class="info">' + I.info + '<span>Parol va PIN-kodni bu yerga yozmang \u2014 ular saqlanmaydi.</span></div>' +
+        '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="kmSave">Saqlash</button></div>';
+    }
+    if (s.kind === 'kmView') {
+      var kk = kmById(s.id);
+      if (!kk) inner = '<h3>Yozuv topilmadi</h3><div class="btns"><button class="btn h44" data-act="sheetClose">Yopish</button></div>';
+      else {
+        var kv2 = function (a, b) { return '<div class="kv"><span>' + a + '</span><b>' + (b || '\u2014') + '</b></div>'; };
+        var remL = String(kk.rem || '').split(',').filter(function (x) { return x; }).slice(-1).map(function (x) { return x === 'x' ? 'muddat tugaganda' : x + ' kun qolganda'; });
+        var inCard = top() && top().type === 'client' && top().cid === kk.cid;
+        inner = '<h3>' + kmIcon(kk) + ' ' + esc(kmTitle(kk)) + '</h3><div class="meta">' + esc(kk.client) + (kk.owner ? ' \u00b7 ' + esc(kk.owner) : '') + ' \u00b7 ' + esc(kk.id) + '</div>' +
+          '<div class="card" style="gap:10px"><div class="row" style="justify-content:space-between;gap:10px"><div><div class="xs">Tugash sanasi</div><div class="nm" style="font-size:18px">' + esc(isoTxt(kk.to)) + '</div></div>' + kmChip(kk.left) + '</div>' +
+          '<div class="xs" style="font-weight:600;color:' + (kk.left !== null && kk.left <= 7 ? 'var(--red)' : kk.left !== null && kk.left <= 30 ? 'var(--amber)' : 'var(--muted)') + '">' + esc(kmLeftTxt(kk.left)) + '</div>' +
+          '<div class="grid2">' + kv2('Berilgan', esc(isoTxt(kk.from))) + kv2('Raqami', esc(kk.num)) + kv2('Yozgan', esc(kk.by)) + kv2('Eslatma yuborilgan', esc(remL.join(', ') || 'hali yo\u2018q')) + '</div>' +
+          (kk.note ? '<div class="kv"><span>Izoh</span><b style="font-weight:500;white-space:pre-wrap">' + esc(kk.note) + '</b></div>' : '') + '</div>' +
+          ((kk.hist || []).length ? '<div class="kv"><span>Tarix</span></div><ul class="kmh">' + kk.hist.slice().reverse().map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' : '') +
+          '<div class="btns"><button class="btn h44 p" data-act="kmRenewAsk">Yangilandi \u2014 yangi sana</button><button class="btn h44" data-act="kmEdit">Tahrirlash</button></div>' +
+          '<div class="btns">' + (inCard ? '' : '<button class="btn h44" data-act="kmClient" data-cid="' + esc(kk.cid) + '">Korxona kartasi</button>') + '<button class="btn h44 d" data-act="kmOffAsk">Ro\u2018yxatdan olish</button></div>';
+      }
+    }
+    if (s.kind === 'kmRenew') {
+      var kr = kmById(s.id) || {};
+      inner = '<h3>Yangi muddatni kiriting</h3><div class="meta">' + esc(kmTitle(kr)) + ' \u00b7 ' + esc(kr.client || '') + '</div>' +
+        '<div class="xs">Hozirgi tugash sanasi: <b>' + esc(isoTxt(kr.to)) + '</b>. Yangi sana kiritilgach, eslatmalar shu sana bo\u2018yicha qaytadan hisoblanadi; korxona rahbarlariga \u00abyangilandi\u00bb xabari boradi.</div>' +
+        '<div class="grid2"><label class="kv"><span>Yangi tugash sanasi</span><input class="inp" type="date" data-dm="to" min="' + esc(todayIso()) + '" value="' + esc(s.to) + '"></label>' +
+        '<label class="kv"><span>Berilgan sana (ixtiyoriy)</span><input class="inp" type="date" data-dm="from" value="' + esc(s.from) + '"></label></div>' +
+        '<div class="row" style="gap:8px;flex-wrap:wrap"><span class="xs">Hozirgi sanadan:</span><button class="pill" style="min-height:32px" data-act="kmPlus" data-v="1">+1 yil</button><button class="pill" style="min-height:32px" data-act="kmPlus" data-v="2">+2 yil</button></div>' +
+        '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="kmRenew">Saqlash</button></div>';
+    }
+    if (s.kind === 'kmOff') {
+      var ko = kmById(s.id) || {};
+      inner = '<h3>Ro\u2018yxatdan olasizmi?</h3><div class="meta">' + esc(kmTitle(ko)) + ' \u00b7 ' + esc(ko.client || '') + '</div>' +
+        '<div class="xs">Masalan, kalit endi ishlatilmasa yoki hujjat bekor qilingan bo\u2018lsa. Eslatmalar to\u2018xtaydi, yozuv jadvalda tarix uchun qoladi.</div>' +
+        '<label class="kv"><span>Sabab (ixtiyoriy)</span><textarea rows="2" data-dm="note" maxlength="200" placeholder="Masalan: direktor almashdi">' + esc(s.note) + '</textarea></label>' +
+        '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 d" data-act="kmOff">Ro\u2018yxatdan olish</button></div>';
+    }
     if (s.kind === 'htForm') {
       var hper = s.period, hy = hper === 'Yillik', cfgT = (D.taxCfg && D.taxCfg.types) || ['MChJ', 'YaTT', 'AJ', 'Universitet', 'Boshqa'];
       var monOpts = hy ? OY.map(function (n, i) { return [i + 1, n.charAt(0).toUpperCase() + n.slice(1) + ' (keyingi yil)']; }) : [[0, 'shu oy (davr ichida)'], [1, 'keyingi oy'], [2, '2 oydan keyin'], [3, '3 oydan keyin']];
@@ -2706,6 +2853,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       if (D.fin) out.push({ g: 'Tezkor', k: 'act', a: 'payAddAsk', t: 'To\u2018lov kiritish', s: 'Mijozdan kelgan pul', ic: I.plus }, { g: 'Tezkor', k: 'act', a: 'debt', t: 'Qarzdorlar', s: 'Muddati o\u2018tgan to\u2018lovlar', ic: I.list });
       if (D.me.role === 'rahbar') out.push({ g: 'Tezkor', k: 'act', a: 'docs', t: 'Hujjatlar', s: 'Shartnoma va to\u2018lov hisoblari', ic: I.list });
       if (D.taxCal) out.push({ g: 'Tezkor', k: 'act', a: 'tax', t: 'Hisobot muddatlari', s: 'Soliq va hisobot kalendari', ic: I.cal });
+      if (D.keys && (D.myClients || []).length) out.push({ g: 'Tezkor', k: 'act', a: 'keys', t: 'Kalit va hujjat muddatlari', s: 'E-IMZO, litsenziya, shartnoma', ic: I.cal });
       return out;
     }
     function m(str) { return normName(str).indexOf(q) >= 0; }
@@ -2737,6 +2885,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (it.k === 'lead') { S.lnext = null; push({ type: 'lead', id: it.id }); loadLead(it.id); return; }
     if (it.k === 'staff') { push({ type: 'staff', sid: it.id }); return; }
     if (it.a === 'tax') { S.pal = null; ACT.taxOpen(); return; }
+    if (it.a === 'keys') { S.pal = null; ACT.kmList(); return; }
     if (it.a === 'docs') { S.tab = 'clients'; S.clSeg = D.fin ? 'fin' : 'docs'; S.finSeg = 'docs'; S.stack = []; render(); return; }
     if (it.a === 'debt') { S.tab = 'clients'; S.clSeg = 'fin'; S.finSeg = 'debt'; S.stack = []; render(); return; }
     if (ACT[it.a]) ACT[it.a](document.body, {}); else render();
@@ -2782,6 +2931,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (tp && tp.type === 'access') return accessView();
     if (tp && tp.type === 'att') return attView();
     if (tp && tp.type === 'tax') return taxView();
+    if (tp && tp.type === 'keys') return keysView();
     if (tp && tp.type === 'recur') return recurView();
     if (tp && tp.type === 'tpl') return tplView();
     if (tp && tp.type === 'kpi') return kpiView();
@@ -2789,7 +2939,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (tp && tp.type === 'mtnew') return mtNewView();
     if (tp && tp.type === 'meets') return backBar('Uchrashuvlar', refBtn()) + '<main class="main gap16">' + mtListBody() + '</main>';
     var r = D.me.role, v;
-    if (r === 'rahbar') v = S.tab === 'tasks' ? tasksView('tasks', 'Vazifalar', D.tasks, true) : S.tab === 'staff' ? staffView() : S.tab === 'ld' && D.leads ? leadsView() : S.tab === 'clients' ? (S.clSeg === 'oq' ? oqView() : S.clSeg === 'fin' && D.fin ? finView() : S.clSeg === 'docs' && D.docs ? docsView() : S.clSeg === 'tax' && D.taxCal ? taxView() : clientsView()) : S.tab === 'report' ? reportView() : homeView();
+    if (r === 'rahbar') v = S.tab === 'tasks' ? tasksView('tasks', 'Vazifalar', D.tasks, true) : S.tab === 'staff' ? staffView() : S.tab === 'ld' && D.leads ? leadsView() : S.tab === 'clients' ? (S.clSeg === 'oq' ? oqView() : S.clSeg === 'fin' && D.fin ? finView() : S.clSeg === 'docs' && D.docs ? docsView() : S.clSeg === 'tax' && D.taxCal ? taxView() : S.clSeg === 'keys' && D.keys ? keysView() : clientsView()) : S.tab === 'report' ? reportView() : homeView();
     else v = S.tab === 'ld' && D.leads ? leadsView() : S.tab === 'mt' ? mtView() : S.tab === 'oq' ? oqView() : S.tab === 'my' ? myTasksView() : S.tab === 'given' ? tasksView('given', 'Men bergan vazifalar', D.tasks.filter(function (t) { return t.canReview; }), false) : S.tab === 'res' ? resultsView() : todayView();
     return v + navView() + fabView();
   }
@@ -2807,6 +2957,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (S.busy && D) html += '<div class="busy" aria-hidden="true"></div>';
     app.innerHTML = html;
     app.classList.toggle('nonav', !app.querySelector(':scope > .nav'));
+    var sg5 = app.querySelector('.seg5'), sg5on = sg5 && sg5.querySelector('.on');
+    if (sg5on && sg5.scrollWidth > sg5.clientWidth) sg5.scrollLeft = Math.max(0, sg5on.offsetLeft - (sg5.clientWidth - sg5on.offsetWidth) / 2);
     if (S.busy) Array.prototype.forEach.call(app.querySelectorAll('button[data-act]'), function (b) { var a = b.getAttribute('data-act'); if (a !== 'back' && a !== 'viewClose') b.disabled = true; });
     window.scrollTo(0, y);
     if (fin) { var el = app.querySelector('[data-in="' + fin + '"]'); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
@@ -3345,6 +3497,30 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     absSend: function (el) { var r = attr(el, 'v') || (S.sheet.text || '').trim(); if (!r) { toast('Sababini tanlang yoki yozing', true); return render(); } run('att', { kind: 'absent', reason: r }); },
     sheetClose: function () { S.sheet = null; render(); },
     taxF: function (el) { S.taxF = attr(el, 'v'); render(); },
+    kmF: function (el) { S.kmF = attr(el, 'v'); render(); },
+    kmList: function () {
+      if (D.me.role === 'rahbar') { S.tab = 'clients'; S.clSeg = 'keys'; S.stack = []; }
+      else if ((D.myClients || []).length) { S.tab = 'oq'; S.oqSeg = 'keys'; S.stack = []; }
+      else { push({ type: 'keys' }); return; }
+      render(); window.scrollTo(0, 0);
+    },
+    kmOpen: function (el) { S.sheet = { kind: 'kmView', id: attr(el, 'id') }; render(); },
+    kmNew: function (el) { var cid = attr(el, 'cid') || ''; S.sheet = { kind: 'kmForm', id: '', cid: cid, lockCid: !!cid, type: 'E-IMZO kaliti', name: '', owner: 'Direktor', ownerSet: false, num: '', from: '', to: '', note: '' }; render(); },
+    kmEdit: function () { var k = kmById(S.sheet.id); if (!k) return; S.sheet = { kind: 'kmForm', id: k.id, cid: k.cid, client: k.client, type: k.type, name: k.name, owner: k.owner, ownerSet: true, num: k.num, from: k.from, to: k.to, note: k.note || '' }; render(); },
+    kmType: function (el) { var s = S.sheet; s.type = attr(el, 'v'); if (!s.id && !s.ownerSet) s.owner = s.type === 'E-IMZO kaliti' ? 'Direktor' : 'Korxona'; render(); },
+    kmOwner: function (el) { S.sheet.owner = attr(el, 'v'); S.sheet.ownerSet = true; render(); },
+    kmPlus: function (el) { var s = S.sheet, y = +attr(el, 'v'), base = s.kind === 'kmRenew' ? (kmById(s.id) || {}).to : s.from; s.to = isoPlusYears(base || todayIso(), y); render(); },
+    kmSave: function () {
+      var s = S.sheet;
+      if (!s.cid) { toast('Korxonani tanlang', true); return render(); }
+      if (!s.to) { toast('Tugash sanasini kiriting', true); return render(); }
+      run('km_save', { id: s.id || '', cid: s.cid, type: s.type, name: s.name || '', owner: s.owner || '', num: s.num || '', from: s.from || '', to: s.to, note: s.note || '' });
+    },
+    kmRenewAsk: function () { S.sheet = { kind: 'kmRenew', id: S.sheet.id, to: '', from: '' }; render(); },
+    kmRenew: function () { var s = S.sheet; if (!s.to) { toast('Yangi tugash sanasini kiriting', true); return render(); } run('km_renew', { id: s.id, to: s.to, from: s.from || '' }); },
+    kmOffAsk: function () { S.sheet = { kind: 'kmOff', id: S.sheet.id, note: '' }; render(); },
+    kmOff: function () { run('km_off', { id: S.sheet.id, note: S.sheet.note || '' }); },
+    kmClient: function (el) { S.sheet = null; ACT.clientOpen(el); },
     taxOpen: function () { if (D.me.role === 'rahbar') { S.tab = 'clients'; S.clSeg = 'tax'; S.stack = []; render(); window.scrollTo(0, 0); } else push({ type: 'tax' }); },
     taxRun: function () { run('tax_run', {}); },
     htSeed: function () { run('ht_seed', {}); },
