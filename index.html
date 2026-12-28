@@ -283,6 +283,24 @@ html.desk .nav .mm{display:none}
 .uqp.off{color:var(--muted);text-decoration:line-through}
 .uqcols{display:flex;flex-direction:column;gap:20px}
 .uqs .sk{border:0;background:none;padding:0;font:inherit;font-size:13px;color:var(--muted);text-decoration:underline;text-decoration-color:var(--input);text-underline-offset:3px;white-space:nowrap;min-height:24px}
+.dmr{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line2)}
+.dmr:last-child{border-bottom:0}
+.dmr .d{display:flex;flex-direction:column;line-height:1.25}
+.dmr .d b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dmr .d span{font-size:12px;color:var(--muted)}
+.dmr .g{display:flex;flex-direction:column;gap:1px;min-width:0}
+.dmr .g b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.dmr.old{opacity:.55}
+.dmr .lnk{min-height:36px}
+.uqv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:11px 14px;border-bottom:1px solid var(--line2);font-size:14px;align-items:baseline}
+.uqv:last-child{border-bottom:0}
+.uqv b{font-weight:600}
+.uqv .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.uqv .xs{font-variant-numeric:tabular-nums}
+.uqmn{display:grid;grid-template-columns:30px minmax(0,1fr) 150px;gap:10px;align-items:center;padding:7px 14px;border-bottom:1px solid var(--line2);font-size:14px}
+.uqmn:last-child{border-bottom:0}
+.uqmn .n{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.uqmn select{height:40px;font-size:14px;padding:0 8px}
 .uqx{display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.6;overflow-wrap:anywhere;max-width:68ch}
 .uqx b{font-size:13px;font-weight:600;color:var(--muted)}
 .uqx.w{background:var(--amber-bg);border-radius:12px;padding:12px 14px}
@@ -1386,7 +1404,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<button data-act="ledger" data-v="att"><b>' + lgHere + '<small style="font-size:18px;color:var(--navy-muted)"> / ' + lgWork + '</small></b><span>bugun ishda</span></button>' +
       (D.leads ? '<button data-act="ledger" data-v="ld"><b>' + lgLeads + '</b><span>ochiq lid</span></button>' : '') +
       (D.fin ? (function () { var o = 0; (D.fin.sum || []).forEach(function (x) { if (x.overdue > 0) o += x.overdue; }); return '<button data-act="ledger" data-v="fin"><b' + (o ? ' class="warn"' : '') + '>' + mln(o).replace(/<small>/, '<small style="font-size:16px;margin-left:4px;color:var(--navy-muted)">') + '</b><span>muddati o\u2018tgan to\u2018lov</span></button>'; })() : '') + '</div>';
-    return header('Assalomu alaykum, Boss', dateLine(), ledger) + '<main class="main lift"><div class="hcols"><div class="hc">' + att +
+    return header('Assalomu alaykum, Boss', dateLine(), ledger) + '<main class="main lift"><div class="hcols"><div class="hc">' + att + damHint() +
       sect('Sizni kutyapti', cnt(cards.length), cards.length ? cards.join('') : emptyCard('Hozircha sizni kutayotgan narsa yo\u2018q \u2713')) + '</div><div class="hc">' +
       xbBlock(3) + taxSoonBlock() + keysSoonBlock() + mtHome + (od.length ? sect('Kechikkan vazifalar', '', odHtml) : '') +
       sect('Mening ishlarim', '', mineHtml) + '</div></div></main>';
@@ -1430,6 +1448,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       var det = esc(a.pos || '');
       if (a.status === 'Keldi') det += ' \u00b7 ' + esc(a.arr) + ' da keldi' + (a.late > 0 ? ' (' + a.late + ' daq)' : '');
       else if (onLeave(a)) det += ' \u00b7 ' + esc(a.reason);
+      else if (a.reason && a.status === 'Dam olish') det += ' \u00b7 ' + esc(a.reason);
       else if (a.reason) det += ' \u00b7 \u00ab' + esc(a.reason) + '\u00bb';
       else if (a.status === 'Kutilmoqda' && a.start) det += ' \u00b7 ' + esc(a.start) + ' da so\u2018raldi';
       var lbl = a.status === 'Keldi' && a.late > 0 ? 'Kechikdi' : a.status === 'Javob bermadi' ? 'Javobsiz' : a.status === "Ta'tilda" ? 'Ta\u2018tilda' : a.status === "Ma'lumot yo'q" ? 'Yo\u2018q' : a.status;
@@ -1453,7 +1472,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<main class="main gap16">' +
       '<div class="tiles t4" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="tile c-green"><b>' + c.came + '</b><span>Keldi</span></div><div class="tile c-amber"><b>' + c.late + '</b><span>Kechikdi</span></div>' +
       '<div class="tile c-red"><b>' + c.absent + '</b><span>Kelmadi</span></div><div class="tile c-gray"><b>' + c.wait + '</b><span>Javobsiz</span></div></div>' +
-      sect('Hodimlar holati', '', rows) + cal + '</main>';
+      sect('Hodimlar holati', '', rows) + cal + (D.dam && D.dam.can ? '<button class="btn h44" style="flex:none" data-act="damOpen">Dam olish kunlarini belgilash</button>' : '') + '</main>';
   }
 
   // ---------- RAHBAR: hodimlar ----------
@@ -1956,6 +1975,52 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<div class="info">' + I.info + '<span>Bu yerda hodimlarga brauzer va telefondagi ilova uchun login-parol berasiz yoki kirishini taqiqlaysiz. ' + (D.me.role === 'rahbar' ? '\u00abRuxsatlar\u00bbda qo\u2018shimcha bo\u2018lim ochasiz. Login-parolni Ish boshqaruvchi ham buxgalter, stajor va operatorlarga bera oladi, har amali haqida sizga xabar keladi. Ruxsatni faqat siz berasiz.' : 'Siz buxgalter, stajor va operatorlar kirishini boshqarasiz, har amal haqida rahbarga xabar boradi.') + '</span></div>' +
       boss2Sect() + (D.me.role === 'rahbar' && rows ? sect('Hodimlar', '', rows) : rows || emptyCard('Hodim yo\u2018q')) + '</main>';
   }
+  // ---------- DAM OLISH KUNLARI ----------
+  var DMK = { f: 'Rasmiy bayram', a: 'Yakshanbadagi bayram uchun', b: 'Rasmiy dam olish kuni', k: 'Faqat bizda dam', i: 'Ish kuni' };
+  function dmMs(iso) { var a = String(iso).split('-'); return Date.UTC(+a[0], +a[1] - 1, +a[2], 12) - TZ; }
+  function dmTxt(f, t) { var a = P(f), b = P(t); return dayNo(f) === dayNo(t) ? a.d + '-' + OY[a.mo - 1] : a.mo === b.mo ? a.d + '\u2013' + b.d + '-' + OY[b.mo - 1] : a.d + '-' + OY[a.mo - 1] + ' \u2013 ' + b.d + '-' + OY[b.mo - 1]; }
+  function dmGet() {
+    var y = S.damY = S.damY || P(now()).y, m = S.damD || (S.damD = {}), o = m[y]; if (o && (o.loading || !o.stale)) return o;
+    var n = m[y] = { data: o && o.data, loading: true };
+    call('dam_list', { y: y }).then(function (r) { if (m[y] !== n) return; n.loading = false; if (r && r.ok) n.data = r; else n.err = (r && r.msg) || 'Yuklab bo\u2018lmadi'; render(); }).catch(function () { if (m[y] !== n) return; n.loading = false; n.err = 'Internetga ulanib bo\u2018lmadi'; render(); });
+    return n;
+  }
+  function dmStale() { Object.keys(S.damD || {}).forEach(function (k) { S.damD[k].stale = true; }); uqStale(); }
+  // Bosh sahifada: yaqin 7 kundagi dam kuni; rahbarga — tasdiqlangan, lekin hali belgilanmagan kun
+  function damHint() {
+    var d = D.dam; if (!d) return '';
+    var g = (d.sug || [])[0]; if (g) return '<div class="card"><div class="row"><span class="chip c-amber">Belgilanmagan</span></div><div class="ttl">' + dmTxt(dmMs(g.f), dmMs(g.t)) + ': ' + uqS(g.n) + '</div><div class="meta">Belgilamasangiz, bot hodimlardan davomat so\u2018raydi va eslatma yuboradi.</div><div class="btns" style="margin-top:4px"><button class="btn p" data-act="damSug" data-f="' + g.f + '" data-t="' + g.t + '" data-n="' + esc(g.n) + '" data-k="b">Belgilash</button></div></div>';
+    var x = d.up.filter(function (z) { return z.off && dayNo(z.f) - dayNo(now()) <= 7; })[0]; if (!x) return '';
+    var n = dayNo(x.f) - dayNo(now());
+    return '<button class="card" data-act="damOpen" style="gap:4px"><div class="ttl">' + (n <= 0 ? 'Bugun dam olish kuni' : n === 1 ? 'Ertaga dam olish kuni' : dmTxt(x.f, x.t) + ', ' + HAFTA[P(x.f).wd] + ' \u2014 dam olish kuni') + '</div><div class="meta">' + uqS(x.n) + (dayNo(x.t) > dayNo(x.f) && n <= 1 ? ', ' + dmTxt(x.f, x.t) : '') + '</div></button>';
+  }
+  function damView() {
+    var o = dmGet(), r = o.data, can = D.dam && D.dam.can, cy = P(now()).y, hd = backBar('Dam olish kunlari');
+    var yr = '<div class="seg" role="group" aria-label="Yil">' + [cy, cy + 1, cy + 2].map(function (y) { return '<button class="' + (S.damY === y ? 'on' : '') + '" data-act="damY" data-v="' + y + '" aria-pressed="' + (S.damY === y) + '">' + y + '</button>'; }).join('') + '</div>';
+    if (!r) return hd + '<main class="main gap16">' + yr + uqWait(o) + '</main>';
+    var row = function (f, t, n, sub, right, cls) { return '<div class="dmr' + (cls || '') + '"><div class="d"><b>' + (dayNo(f) === dayNo(t) ? P(f).d : P(f).mo === P(t).mo ? P(f).d + '\u2013' + P(t).d : dm(f)) + '</b><span>' + OY[P(f).mo - 1].slice(0, 3) + ', ' + HAFTA[P(f).wd].slice(0, 3) + '</span></div><div class="g"><b>' + uqS(n) + '</b><span class="xs">' + sub + '</span></div>' + (right || '<span></span>') + '</div>'; };
+    var sg = can ? r.sug.map(function (x) { return row(dmMs(x.f), dmMs(x.t), x.n, uqS(x.note), '<button class="lnk" data-act="damSug" data-f="' + x.f + '" data-t="' + x.t + '" data-n="' + esc(x.n) + '" data-k="b">Belgilash</button>'); }).join('') : '';
+    return hd + '<main class="main gap16">' + yr +
+      (can ? '<button class="btn p h48" style="flex:none" data-act="damNew">' + I.plus + 'Kun belgilash</button>' : '') +
+      (sg ? sect('Hali belgilanmagan', cnt(r.sug.length), '<div class="list">' + sg + '</div>') : '') +
+      sect(r.y + '-yil', '', '<div class="list">' + r.list.map(function (x) { var old = dayNo(x.t) < dayNo(now());
+        return row(x.f, x.t, x.n, (x.k === 'i' ? '<span style="color:var(--blue);font-weight:600">Ish kuni</span>' : DMK[x.k]) + (x.k === 'k' ? ', soliq muddati surilmaydi' : ''), !can || old ? '' : x.id ? '<button class="lnk" data-act="damEdit" data-id="' + esc(x.id) + '">O\u2018zgartirish</button>' : '<button class="lnk" data-act="damWork" data-f="' + isoOf(x.f) + '" data-n="' + esc(x.n) + '">Ishlaymiz</button>', old ? ' old' : ''); }).join('') + '</div>') +
+      '<div class="info">' + I.info + '<span>Dam olish kunida bot davomat so\u2018ramaydi va eslatma yubormaydi, tabelda bayram bo\u2018lib turadi, dars muddatlari keyingi ish kuniga suriladi.' + (can ? ' Farmon chiqib, sanalar o\u2018zgarsa, shu yerda tuzatasiz.' : '') + '</span></div></main>';
+  }
+  function damTasks(f) { if (!f.f || f.k === 'i') return 0; var a = f.f, b = f.t && f.t >= f.f ? f.t : f.f; return (D.tasks || []).filter(function (t) { return isOpen(t) && t.due && isoOf(t.due) >= a && isoOf(t.due) <= b; }).length; }
+  function damForm() {
+    var f = S.damF; if (!f) return backBar('Kun belgilash') + '<main class="main gap16">' + emptyCard('Kun tanlanmagan') + '</main>';
+    var n = damTasks(f), one = f.k === 'i', ok = f.f && (one || !f.t || f.t >= f.f), kinds = [['b', 'Rasmiy dam olish kuni', 'Bayram, hayit yoki farmon bilan qo\u2018shilgan kun. Soliq muddatlari ham keyingi ish kuniga suriladi.'], ['k', 'Faqat bizda dam', 'Korxona o\u2018zi bergan dam. Soliq muddatlari o\u2018zgarmaydi.'], ['i', 'Ish kuni', 'Ko\u2018chirilgan ish kuni yoki bayramda ishlaymiz.']];
+    var tog = function (id, k, b, d) { return '<div class="rx"><div class="grow"><b id="dm-' + id + '">' + b + '</b><div class="xs">' + d + '</div></div><button class="sw' + (f[k] ? ' on' : '') + '" role="switch" aria-checked="' + !!f[k] + '" aria-labelledby="dm-' + id + '" data-act="damTog" data-k="' + k + '"><i></i></button></div>'; };
+    var tg2 = (f.f && (f.t || f.f) >= isoOf(now()) ? tog('n', 'notify', 'Hodimlarga xabar yuborish', one ? 'Botda: qaysi kun ish kuni va soat nechadan.' : 'Botda: qaysi kun dam va qachon ishga chiqiladi.') : '') + (n ? tog('s', 'shift', n + ' ta vazifa muddatini surish', 'Shu kunlarga tushgan muddatlar keyingi ish kuniga o\u2018tadi. Soliq hisobotlariga tegilmaydi.') : '');
+    return backBar(f.id ? 'Kunni o\u2018zgartirish' : 'Kun belgilash') + '<main class="main gap16" style="padding-bottom:calc(150px + var(--safe));gap:20px">' +
+      '<div class="list" role="radiogroup" aria-label="Turi">' + kinds.map(function (z) { var on = f.k === z[0]; return '<button class="uqw' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-act="damK" data-v="' + z[0] + '"><i class="bx rd"></i><span class="grow"><b class="nm" style="font-size:15px">' + z[1] + '</b><span class="xs">' + z[2] + '</span></span></button>'; }).join('') + '</div>' +
+      '<div class="card" style="gap:14px"><div class="grid2"><label class="kv"><span>' + (one ? 'Sana' : 'Qaysi kundan') + '</span><input class="inp" type="date" data-uqf="d_f" value="' + esc(f.f) + '"></label>' + (one ? '' : '<label class="kv"><span>Qaysi kungacha</span><input class="inp" type="date" data-uqf="d_t" min="' + esc(f.f) + '" value="' + esc(f.t || f.f) + '"></label>') + '</div>' +
+      '<label class="kv"><span>Nomi</span><input class="inp" data-uqf="d_n" maxlength="80" value="' + esc(f.n) + '" placeholder="' + (one ? 'Ko\u2018chirilgan ish kuni' : 'Dam olish kuni') + '"></label>' +
+      (one ? '' : '<div class="pills">' + (f.k === 'b' ? ['Ramazon hayiti', 'Qurbon hayiti', 'Qo\u2018shimcha dam olish kuni'] : ['Jamoa dam olishi', 'Korxona tug\u2018ilgan kuni']).map(function (x) { return '<button class="pill" style="min-height:38px;font-size:13px" data-act="damN" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div>') + '</div>' +
+      (tg2 ? '<div class="list">' + tg2 + '</div>' : '') + (f.id ? '<button class="btn h44 d" style="flex:none" data-act="damDelAsk">Olib tashlash</button>' : '') +
+      '</main><div class="foot"><div class="in"><button class="btn h48 ' + (ok ? 'p' : 'off') + '" data-act="damSave"' + (ok ? '' : ' disabled') + '>Saqlash</button><span class="hint' + (f.f && !ok ? ' r' : '') + '">' + (!f.f ? 'Sanani tanlang' : !ok ? 'Tugash sanasi boshlanishidan oldin' : dmTxt(dmMs(f.f), dmMs(one ? f.f : f.t || f.f)) + ', ' + HAFTA[P(dmMs(f.f)).wd]) + '</span></div></div>';
+  }
   // ---------- O'QUV REJASI ----------
   var UQT = { D: 'Dars', M: 'Missiya', I: 'Imtihon', L: 'Loyiha' }, UQP = { 1: 'Har ish kuni 1 dars', 2: '2 ish kunida 1 dars', 3: '3 ish kunida 1 dars' };
   function uqS(t) { return esc(String(t == null ? '' : t).replace(/([oOgG])'/g, '$1\u2018').replace(/'/g, '\u2019')); }
@@ -1972,6 +2037,30 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   }
   function uqWait(o) { return o.err ? '<div class="card empty">' + uqS(o.err) + '<button class="btn h44" style="flex:none;margin-top:12px" data-act="uqRef">Qayta urinish</button></div>' : spinCard(); }
   function uqRef() { return '<button class="ib" data-act="uqRef" aria-label="Yangilash">' + I.ref + '</button>'; }
+  function uqMin(m) { m = Math.round(+m || 0); var h = Math.floor(m / 60), r = m % 60; return h ? h + ' soat' + (r ? ' ' + r + ' daqiqa' : '') : r + ' daqiqa'; }
+  function uqHrs(m) { return m < 90 ? uqMin(m) : (Math.round(m / 30) / 2 + '').replace('.', ',') + ' soat'; }
+  var UQVT = [30, 60, 90, 120, 180];
+  // Kunlik vaqt yoki tugash sanasi tanlash; wd — ertadan boshlab ish kunlari satri
+  function uqWdIdx(wd, n) { var c = 0; for (var i = 0; i < wd.length; i++) if (wd[i] === '1' && ++c >= n) return i; return -1; }
+  function uqEndTxt(wd, min, m) { var i = min ? uqWdIdx(wd, Math.ceil(min / m)) : -1; return !min ? '' : i < 0 ? '2 yildan ko\u2018p' : dmy(now() + (i + 1) * 86400000) + ' gacha'; }
+  function uqNeed(wd, min, iso) { var n = iso ? dayNo(dmMs(iso)) - dayNo(now()) : 0, c = 0; for (var i = 0; i < n && i < wd.length; i++) if (wd[i] === '1') c++; return c ? Math.max(15, Math.ceil(min / c / 5) * 5) : 0; }
+  function uqTimePick(f, wd, min, pre) {
+    var need = f.vd ? uqNeed(wd, min, f.vd) : 0;
+    return '<div class="list" role="radiogroup" aria-label="O\u2018qish vaqti">' + UQVT.map(function (m) { var on = f.vm === m; return '<button class="uqw' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-act="uqVt" data-v="' + m + '"><i class="bx rd"></i><span class="grow"><b class="nm" style="font-size:15px">Kuniga ' + uqMin(m) + '</b></span><span class="c">' + uqEndTxt(wd, min, m) + '</span></button>'; }).join('') +
+      '<button class="uqw' + (f.vm === 0 ? ' on' : '') + '" role="radio" aria-checked="' + (f.vm === 0) + '" data-act="uqVt" data-v="0"><i class="bx rd"></i><span class="grow"><b class="nm" style="font-size:15px">Aniq sanagacha tugatsin</b><span class="xs">Kuniga qancha o\u2018qish kerakligi hisoblanadi</span></span></button></div>' +
+      (f.vm === 0 ? '<div class="card" style="gap:8px"><label class="kv"><span>Tugash sanasi</span><input class="inp" type="date" data-uqf="' + pre + 'vd" min="' + isoOf(now() + 86400000) + '" value="' + esc(f.vd || '') + '"></label>' + (f.vd ? '<div class="xs" style="font-size:13px' + (need > 180 || !need ? ';color:var(--red)' : '') + '">' + (!need ? 'Bu sanagacha ish kuni yo\u2018q' : need > 480 ? 'Ulgurib bo\u2018lmaydi: kuniga ' + uqMin(need) + ' kerak' : 'Kuniga taxminan ' + uqMin(need) + (need > 180 ? '. Bu ish bilan birga og\u2018ir bo\u2018lishi mumkin' : '')) + '</div>' : '') + '</div>' : '');
+  }
+  function uqPlanOf(f) { return f.vm === 0 ? (f.vd ? { d: f.vd } : null) : { m: f.vm || 60 }; }
+  function uqPlanOk(f, wd, min) { if (f.vm !== 0) return true; var n = f.vd ? uqNeed(wd, min, f.vd) : 0; return n > 0 && n <= 480; }
+  // Vaqt bo'limi: jami soat, kunlik vaqt, tugash sanasi va bosqichlar jadvali
+  function uqTimeSect(x, men, set) {
+    var t = x.tm; if (!t || !t.tot) return ''; var fin = x.status === 'end', nm = {}; x.stages.forEach(function (g) { nm[g.s] = g; });
+    var chip = fin || !t.m || x.status === 'off' || x.lvl ? '' : t.lag ? '<span class="chip c-red">rejadan ' + t.lag + ' dars orqada</span>' : t.ahead ? '<span class="chip c-green">rejadan ' + t.ahead + ' dars oldinda</span>' : '<span class="chip c-green">reja bo\u2018yicha</span>';
+    return sect('O\u2018qish vaqti', chip, '<div class="ohk"><div><b>' + Math.round(t.tot / 60) + '<small style="font-size:15px;font-weight:500;color:var(--muted)"> soat</small></b><span>jami dastur</span></div><div><b style="font-size:16px;line-height:26px">' + (t.m ? uqMin(t.m) : '\u2014') + '</b><span>kuniga</span></div><div><b style="font-size:16px;line-height:26px">' + (fin ? dmy(x.end) : t.d ? dmy(dmMs(t.d)) : t.end ? dmy(t.end) : '\u2014') + '</b><span>' + (fin ? 'tugatdi' : t.d ? 'tugatish muddati' : 'reja bo\u2018yicha tugaydi') + '</span></div></div>' +
+      '<div class="list">' + t.st.map(function (z) { var g = nm[z.s] || {}, dn = g.acc === g.total, lt = !dn && z.to && z.to < now(); return '<div class="uqv"><b>' + (z.s ? z.s + '. ' : '') + uqS(g.name) + '</b><span class="r">' + uqHrs(z.min) + '</span><span class="xs">' + g.total + ' dars' + (dn ? ', <span style="color:var(--green)">o\u2018tilgan</span>' : '') + '</span><span class="xs r"' + (lt ? ' style="color:var(--red)"' : '') + '>' + (z.to && !dn ? dm(z.from) + ' \u2013 ' + dmy(z.to) : '') + '</span></div>'; }).join('') + '</div>' +
+      (t.spent ? '<div class="meta">Topshirilgan darslarga ' + uqHrs(t.spent) + ' ketgan, taxminiy vaqti ' + uqHrs(t.norm) + ' edi.</div>' : '') +
+      (!fin && !t.m && set ? '<div class="meta">Kunlik vaqt belgilanmagan. \u00abSozlash\u00bbda belgilasangiz, har bosqichning sanasi chiqadi.</div>' : ''));
+  }
   function uqDue(c) { return c.late ? '<span style="color:var(--red);font-weight:600">' + c.late + ' ish kuni kechikdi</span>' : 'muddat ' + (dayNo(c.due) === dayNo(now()) ? 'bugun, ' + hm(c.due) : dayNo(c.due) === dayNo(now()) + 1 ? 'ertaga, ' + hm(c.due) : dm(c.due) + ', ' + hm(c.due)); }
   function uqKind(k) { return '<span class="chip ' + (k === 'I' ? 'c-amber' : k === 'D' ? 'c-gray' : 'c-blue') + '">' + UQT[k] + '</span>'; }
   function uqChip(r) {
@@ -1991,7 +2080,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (m.status === 'off') return sect('O\u2018quv rejam', '', '<div class="card"><div class="meta">Reja vaqtincha to\u2018xtatilgan.</div></div>');
     if (m.lvl) return sect('O\u2018quv rejam', '', '<div class="card"><div class="ttl">Avval daraja testi</div><div class="meta">Bilgan bosqichlaringiz o\u2018tkazib yuboriladi.</div><div class="btns" style="margin-top:4px"><button class="btn p h44" data-act="uqLvl">Testni ochish</button></div></div>');
     var rp = m.rep && m.rep.due >= 3 ? '<button class="btn h44" data-act="uqRep">Takrorlash, ' + Math.min(5, m.rep.due) + ' ta savol</button>' : '';
-    return sect('Bugungi dars', '', c ? '<div class="card"><div class="btw"><span class="chip ' + (c.st === 'r' ? 'c-red">Tuzatish kerak' : 'c-gray">' + UQT[c.k]) + '</span><span class="xs">' + uqDue(c) + '</span></div><div class="ttl">' + c.num + '. ' + uqS(c.n) + '</div>' + b +
+    return sect('Bugungi dars', '', c ? '<div class="card"><div class="btw"><span class="chip ' + (c.st === 'r' ? 'c-red">Tuzatish kerak' : 'c-gray">' + UQT[c.k]) + '</span><span class="xs">' + uqDue(c) + '</span></div><div class="ttl">' + c.num + '. ' + uqS(c.n) + '</div><div class="meta">Taxminan ' + uqMin(c.mn) + (m.tm && m.tm.lag > 1 ? ', rejadan ' + m.tm.lag + ' dars orqadasiz' : '') + '</div>' + b +
       '<div class="btns" style="margin-top:4px"><button class="btn p h44" data-act="uqLes" data-lid="' + esc(c.lid) + '">Darsni ochish</button>' + rp + '</div></div>' :
       '<button class="card" data-act="uqOpen"><div class="ttl">' + (m.hold === 'wait' ? 'Ustoz ishlaringizni tekshiryapti' : 'Yangi dars tayyorlanmoqda') + '</div><div class="meta">' + (m.hold === 'wait' ? 'Tekshirilgach, keyingi dars ochiladi.' : 'Tez orada ochiladi.') + '</div>' + b + '</button>' + (rp ? '<div class="btns">' + rp + '</div>' : ''));
   }
@@ -2019,15 +2108,15 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var top1 = x.status === 'end' ? '<div class="card big"><div class="uqh">Dasturni tugatdingiz</div><div class="meta">' + (x.end ? dmy(x.end) + ' kuni yakunlandi. ' : '') + 'Barcha darslar pastda, istalgan payt qaytib o\u2018qishingiz mumkin.</div>' + uqCertBtn(x, '') + '</div>' :
       x.status === 'off' ? '<div class="card big"><div class="uqh">Reja vaqtincha to\u2018xtatilgan</div><div class="meta">Davom etganda sizga xabar keladi.</div></div>' :
       x.lvl ? '<div class="card big"><div class="uqh">Avval daraja testi</div><div class="meta">Har bosqichdan 5 ta savol. 4 tasiga to\u2018g\u2018ri javob bersangiz, o\u2018sha bosqich o\u2018tkazib yuboriladi.</div><button class="btn p h48" data-act="uqLvl">Testni ochish</button></div>' :
-      c ? '<div class="card big"><div class="btw"><span class="chip ' + (c.st === 'r' ? 'c-red">Tuzatish kerak' : 'c-gray">' + (c.s ? c.s + '-bosqich, ' : '') + (st ? uqS(st.name) : '')) + '</span></div><div class="uqh">' + c.num + '. ' + uqS(c.n) + '</div><div class="meta">' + UQT[c.k] + ', ' + uqDue(c) + '</div><button class="btn p h48" data-act="uqLes" data-lid="' + esc(c.lid) + '">Darsni ochish</button></div>' :
+      c ? '<div class="card big"><div class="btw"><span class="chip ' + (c.st === 'r' ? 'c-red">Tuzatish kerak' : 'c-gray">' + (c.s ? c.s + '-bosqich, ' : '') + (st ? uqS(st.name) : '')) + '</span></div><div class="uqh">' + c.num + '. ' + uqS(c.n) + '</div><div class="meta">' + UQT[c.k] + ', taxminan ' + uqMin(c.mn) + ', ' + uqDue(c) + '</div><button class="btn p h48" data-act="uqLes" data-lid="' + esc(c.lid) + '">Darsni ochish</button></div>' :
       '<div class="card big"><div class="uqh">' + (x.hold === 'wait' ? 'Ustoz tekshiryapti' : 'Yangi dars tayyorlanmoqda') + '</div><div class="meta">' + (x.hold === 'wait' ? uqS(x.mentor.name) + ' ' + x.wait + ' ta ishingizni ko\u2018rgach, keyingi dars ochiladi.' : 'Keyingi dars ertalab ochiladi.') + '</div></div>';
-    return top1 + uqFig(x) + '<div class="meta" style="line-height:1.6">' + uqS(x.prog) + '. Ustozingiz: <b style="color:var(--ink)">' + uqS(x.mentor.name) + '</b>. ' + UQP[x.pace] + '.' + uqEta(x) + '</div>' + uqRepCard(x) + sect('Bosqichlar', '', uqMap(x, '')) + uqWeak(x);
+    return top1 + uqFig(x) + '<div class="meta" style="line-height:1.6">' + uqS(x.prog) + '. Ustozingiz: <b style="color:var(--ink)">' + uqS(x.mentor.name) + '</b>. ' + (x.tm.m ? '' : UQP[x.pace] + '.' + uqEta(x)) + '</div>' + uqRepCard(x) + uqTimeSect(x, false) + sect('Bosqichlar', '', uqMap(x, '')) + uqWeak(x);
   }
   function uqRow(x) {
-    var c = x.cur, st = x.status === 'end' ? '<span class="chip c-green">tugatgan</span>' : x.status === 'off' ? '<span class="chip c-gray">to\u2018xtatilgan</span>' : x.leave ? '<span class="chip c-blue">ta\u2018tilda</span>' : x.lvl ? '<span class="chip c-gray">daraja testida</span>' : x.ask ? '<span class="chip c-blue">savoli bor</span>' : c && c.late ? '<span class="chip c-red">' + c.late + ' kun kechikdi</span>' : x.wait ? '<span class="chip c-amber">' + x.wait + ' ta tekshiruvda</span>' : '';
+    var c = x.cur, st = x.status === 'end' ? '<span class="chip c-green">tugatgan</span>' : x.status === 'off' ? '<span class="chip c-gray">to\u2018xtatilgan</span>' : x.leave ? '<span class="chip c-blue">ta\u2018tilda</span>' : x.lvl ? '<span class="chip c-gray">daraja testida</span>' : x.ask ? '<span class="chip c-blue">savoli bor</span>' : x.status === 'on' && x.tm.lag > 1 ? '<span class="chip c-red">' + x.tm.lag + ' dars orqada</span>' : c && c.late ? '<span class="chip c-red">' + c.late + ' kun kechikdi</span>' : x.wait ? '<span class="chip c-amber">' + x.wait + ' ta tekshiruvda</span>' : '';
     return '<button class="rn" data-act="uqOne" data-sid="' + esc(x.sid) + '"><div class="top"><div><div class="nm" style="font-size:15px">' + uqS(x.name) + '</div><div class="xs">' + esc(x.pos) + '. ' + uqS(x.prog) + ', ustozi ' + uqS(x.mentor.name) + '</div></div>' + st + '</div>' +
       '<div class="m"><i style="width:' + Math.round(x.sent * 100 / x.total) + '%;background:var(--navy)"></i></div><div class="nums"><span>darslar <b>' + x.sent + '/' + x.total + '</b></span><span>o\u2018zlashtirish <b>' + (x.pct === null ? '\u2014' : x.pct + '%') + '</b></span>' + (x.level ? '<span>daraja <b>' + uqS(x.level) + '</b></span>' : '') + '</div>' +
-      (c && x.status === 'on' ? '<div class="xs">Hozir: ' + c.num + '. ' + uqS(c.n) + '</div>' : '') + '</button>';
+      (c && x.status === 'on' ? '<div class="xs">Hozir: ' + c.num + '. ' + uqS(c.n) + (x.tm.m ? '. Kuniga ' + uqMin(x.tm.m) + ', ' + dmy(x.tm.d ? dmMs(x.tm.d) : x.tm.end) + ' gacha' : '') + '</div>' : '') + '</button>';
   }
   function uqView(sub) {
     var o = uqGet('uq_home'), h = o.data, own = !sub && uqLearn(), title = own ? 'O\u2018quv rejam' : 'O\u2018quv rejasi';
@@ -2049,7 +2138,6 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   var UQPR = [['full', 'To\u2018liq dastur', null, 'Umumiy bosqich va buxgalteriyaning 9 bosqichi. Stajyorga.'], ['gen', 'Accuratech’da ishlash', [0], 'Umumiy bosqich: ilova, maxfiylik, mijoz bilan muloqot. Har qanday hodimga.'], ['base', 'Buxgalteriya asoslari', [0, 1, 2], 'Umumiy bosqich, provodka, hujjat, kassa va bank. Operator va boshqalarga.'], ['pro', 'Malaka oshirish', [5, 6, 8], 'Soliqlar, moliyaviy hisobot, hisob siyosati. Tajribali buxgalterga.'], ['own', 'O\u2018zim tanlayman', null, 'Kerakli bosqichlarni belgilaysiz.']];
   function uqPick(f) { return f.pr === 'full' ? [] : f.pr === 'own' ? f.st : UQPR.filter(function (z) { return z[0] === f.pr; })[0][2]; }
   function uqCnt(h, st) { return h.stages.reduce(function (a, z) { return a + (!st.length || st.indexOf(z.s) >= 0 ? z.c : 0); }, 0); }
-  function uqTime(n) { var w = Math.max(1, Math.round(n / 5.5)); return w < 9 ? w + ' haftada' : Math.round(n / 23) + ' oyda'; }
   function uqProgPick(h, f) {
     return '<div class="list" role="radiogroup" aria-label="Dastur">' + UQPR.map(function (z) { var on = f.pr === z[0], c = z[0] === 'own' ? (f.st.length ? uqCnt(h, f.st) : 0) : uqCnt(h, z[2] || []);
       return '<button class="uqw' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-act="uqPr" data-v="' + z[0] + '"><i class="bx rd"></i><span class="grow"><b class="nm" style="font-size:15px">' + z[1] + '</b><span class="xs">' + z[3] + '</span></span>' + (c ? '<span class="c">' + c + ' dars</span>' : '') + '</button>'; }).join('') + '</div>' +
@@ -2059,7 +2147,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var o = uqGet('uq_home'), h = o.data, hd = backBar('O\u2018quv rejasiga qo\u2018shish'), f = S.uqN;
     if (!h || !f) return hd + '<main class="main gap16">' + uqWait(o) + '</main>';
     var cand = h.cand || []; f.sids = f.sids.filter(function (x) { return cand.some(function (c) { return c.sid === x; }); });
-    var n = f.sids.length, all = n === cand.length && n > 0, st = uqPick(f), les = f.pr === 'own' && !st.length ? 0 : uqCnt(h, st), ok = n && les;
+    var n = f.sids.length, all = n === cand.length && n > 0, st = uqPick(f), les = f.pr === 'own' && !st.length ? 0 : uqCnt(h, st), min = les ? h.stages.reduce(function (a, z) { return a + (!st.length || st.indexOf(z.s) >= 0 ? z.m : 0); }, 0) : 0, wd = h.wd[(cand.filter(function (c) { return c.sid === f.sids[0]; })[0] || {}).sch] || h.wd.Buxgalter || '', ok = n && les && uqPlanOk(f, wd, min);
     var ms = (h.mentors || []).filter(function (z) { return !(n === 1 && z.sid === f.sids[0]); });
     if (!ms.some(function (z) { return z.sid === f.mentor; })) f.mentor = ((ms.filter(function (z) { return z.pos === 'Buxgalter'; })[0]) || ms[0] || {}).sid || 'boss';
     var selfM = n > 1 && f.sids.indexOf(f.mentor) >= 0, mn = (ms.filter(function (z) { return z.sid === f.mentor; })[0] || {}).name;
@@ -2067,11 +2155,11 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       sect('Kim o\u2018qiydi', '<button class="lnk" data-act="uqAll">' + (all ? 'Belgini olish' : 'Hammasini belgilash') + '</button>', '<div class="list">' + cand.map(function (c) { var on = f.sids.indexOf(c.sid) >= 0;
         return '<button class="uqw' + (on ? ' on' : '') + '" role="checkbox" aria-checked="' + on + '" data-act="uqWho" data-sid="' + esc(c.sid) + '"><i class="bx"></i><span class="grow"><b class="nm" style="font-size:15px">' + uqS(c.name) + '</b><span class="xs">' + esc(c.pos || 'Hodim') + (c.old ? '. Avval o\u2018qigan, natijalari saqlangan' : '') + '</span></span></button>'; }).join('') + '</div>') +
       sect('Qaysi dastur', '', uqProgPick(h, f)) +
-      sect('Tartib', '', '<div class="card" style="gap:14px"><label class="kv"><span>Ustoz: ishini tekshirib, baholaydi</span><select data-uqf="n_mentor">' + ms.map(function (z) { return '<option value="' + esc(z.sid) + '"' + (z.sid === f.mentor ? ' selected' : '') + '>' + uqS(z.name) + (z.pos ? ' \u2014 ' + esc(z.pos) : '') + '</option>'; }).join('') + '</select></label>' +
+      sect('Qancha vaqtda o\u2018qiydi', min ? '<span class="xs">jami ' + uqHrs(min) + '</span>' : '', uqTimePick(f, wd, min, 'n_')) +
+      sect('Ustoz va daraja', '', '<div class="card" style="gap:14px"><label class="kv"><span>Ustoz: ishini tekshirib, baholaydi</span><select data-uqf="n_mentor">' + ms.map(function (z) { return '<option value="' + esc(z.sid) + '"' + (z.sid === f.mentor ? ' selected' : '') + '>' + uqS(z.name) + (z.pos ? ' \u2014 ' + esc(z.pos) : '') + '</option>'; }).join('') + '</select></label>' +
         (selfM ? '<div class="xs">' + uqS(mn) + ' o\u2018ziga ustoz bo\u2018lolmaydi, uning ishini siz tekshirasiz.</div>' : '') +
-        '<label class="kv"><span>Sur\u2019at</span><select data-uqf="n_pace">' + [1, 2, 3].map(function (k) { return '<option value="' + k + '"' + (+f.pace === k ? ' selected' : '') + '>' + UQP[k] + '</option>'; }).join('') + '</select></label>' +
         '<div class="btw" style="gap:14px;align-items:flex-start;padding-top:12px;border-top:1px solid var(--line2)"><div class="grow"><b id="uqlv" style="font-size:15px;font-weight:600">Avval daraja testi</b><div class="xs" style="line-height:1.5">Tajribali hodimga. Bilgan bosqichlari o\u2018tkazib yuboriladi, bilmaganidan boshlaydi.</div></div><button class="sw' + (f.level ? ' on' : '') + '" role="switch" aria-checked="' + !!f.level + '" aria-labelledby="uqlv" data-act="uqLv"><i></i></button></div></div>') +
-      '</main><div class="foot"><div class="in"><button class="btn h48 ' + (ok ? 'p' : 'off') + '" data-act="uqNew"' + (ok ? '' : ' disabled') + '>' + (n > 1 ? n + ' ta hodimni qo\u2018shish' : 'Qo\u2018shish') + '</button><span class="hint">' + (!n ? 'Kamida bitta hodimni belgilang' : !les ? 'Kamida bitta bosqichni belgilang' : les + ' ta dars, taxminan ' + uqTime(les * f.pace) + ' tugaydi. ' + (n > 1 ? 'Har biriga' : 'Hodimga') + ' botda xabar boradi') + '</span></div></div>';
+      '</main><div class="foot"><div class="in"><button class="btn h48 ' + (ok ? 'p' : 'off') + '" data-act="uqNew"' + (ok ? '' : ' disabled') + '>' + (n > 1 ? n + ' ta hodimni qo\u2018shish' : 'Qo\u2018shish') + '</button><span class="hint">' + (!n ? 'Kamida bitta hodimni belgilang' : !les ? 'Kamida bitta bosqichni belgilang' : !ok ? 'Tugash sanasini tanlang' : les + ' ta dars, ' + uqHrs(min) + '. ' + (n > 1 ? 'Har biriga' : 'Hodimga') + ' botda xabar boradi') + '</span></div></div>';
   }
   function uqStgView(tp) {
     var o = uqGet('uq_home'), h = o.data, f = S.uqN, hd = backBar('Dasturni o\u2018zgartirish');
@@ -2125,9 +2213,9 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (!x) return hd + '<main class="main gap16">' + uqWait(o) + '</main>';
     x.__sid = x.sid; var c = x.cur;
     var st = x.status === 'end' ? 'Dasturni ' + dmy(x.end) + ' kuni tugatdi.' : x.status === 'off' ? 'Reja vaqtincha to\u2018xtatilgan.' : x.lvl ? 'Daraja testini hali topshirmagan.' : c ? 'Hozir: <b style="color:var(--ink)">' + c.num + '. ' + uqS(c.n) + '</b>, ' + uqDue(c) + '.' : x.wait ? 'Keyingi dars ' + x.wait + ' ta ish tekshirilgach ochiladi.' : 'Keyingi dars ertalab ochiladi.';
-    return hd + '<main class="main gap16 wide">' + uqFig(x) + '<div class="btw" style="flex-wrap:wrap;gap:12px"><div class="meta" style="flex:1;min-width:220px;line-height:1.6">' + st + '<br>' + uqS(x.prog) + ', ustozi ' + uqS(x.mentor.name) + '. ' + UQP[x.pace] + ', ' + dmy(x.start) + ' dan beri.' + uqEta(x) + (x.rep.n ? '<br>Takrorlash: ' + uqRepTxt(x.rep) + '.' : '') + '</div>' +
+    return hd + '<main class="main gap16 wide">' + uqFig(x) + '<div class="btw" style="flex-wrap:wrap;gap:12px"><div class="meta" style="flex:1;min-width:220px;line-height:1.6">' + st + '<br>' + uqS(x.prog) + ', ustozi ' + uqS(x.mentor.name) + '. ' + (x.tm.m ? '' : UQP[x.pace] + ', ') + dmy(x.start) + ' dan beri.' + (x.tm.m ? '' : uqEta(x)) + (x.rep.n ? '<br>Takrorlash: ' + uqRepTxt(x.rep) + '.' : '') + '</div>' +
       (r.can.enroll || (r.can.set && x.status !== 'end') ? '<button class="btn h44" style="flex:none;padding:0 16px" data-act="uqSetAsk" data-sid="' + esc(x.sid) + '">Sozlash</button>' : '') + '</div>' +
-      sect('O\u2018zlashtirish xaritasi', '<span class="xs">katakni bossangiz, dars ochiladi</span>', uqMap(x, x.sid)) + uqWeak(x) + uqCertBtn(x, x.sid) + '</main>';
+      uqTimeSect(x, true, r.can.set) + sect('O\u2018zlashtirish xaritasi', '<span class="xs">katakni bossangiz, dars ochiladi</span>', uqMap(x, x.sid)) + uqWeak(x) + uqCertBtn(x, x.sid) + '</main>';
   }
   function uqFiles(list, d, sid, lid) {
     return list.map(function (f, i) { return '<button class="fbt" data-act="uqFile" data-i="' + i + '"' + (d ? ' data-d="1"' : '') + ' data-sid="' + esc(sid || '') + '" data-lid="' + esc(lid) + '" data-t="' + esc(f.t) + '" data-name="' + esc(f.name || '') + '"><span class="badge ' + badgeCls(f) + '">' + esc((ext(f.name) || (f.t === 'photo' ? 'rasm' : 'fayl')).toUpperCase().slice(0, 4)) + '</span><span>' + esc(f.name || 'Fayl ' + (i + 1)) + '</span></button>'; }).join('');
@@ -2142,7 +2230,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var o = uqGet('uq_lesson', x), q = o.data;
     if (!q) return backBar('Dars', uqRef()) + '<main class="main gap16">' + uqWait(o) + '</main>';
     var l = q.lesson, r = q.res, men = q.role === 'men', self = q.role === 'self', sid = q.sid, act = self && r && (r.st === 'o' || r.st === 'r');
-    var L = '<div class="card big" style="gap:14px"><div class="row" style="flex-wrap:wrap">' + uqKind(l.k) + (sid ? (act && r.late && r.st === 'o' ? '' : uqChip(r)) : l.st === 'h' ? '<span class="chip c-red">Dasturdan olingan</span>' : l.st === 'e' ? '<span class="chip c-gray">O\u2018zgartirilgan</span>' : '') + (r && r.due && act ? '<span class="xs">' + uqDue(r) + '</span>' : '') + '</div>' +
+    var L = '<div class="card big" style="gap:14px"><div class="row" style="flex-wrap:wrap">' + uqKind(l.k) + (sid ? (act && r.late && r.st === 'o' ? '' : uqChip(r)) : l.st === 'h' ? '<span class="chip c-red">Dasturdan olingan</span>' : l.st === 'e' ? '<span class="chip c-gray">O\u2018zgartirilgan</span>' : '') + '<span class="xs">taxminan ' + uqMin(l.mn) + '</span>' + (r && r.due && act ? '<span class="xs">' + uqDue(r) + '</span>' : '') + '</div>' +
       '<h2 class="uqh">' + uqS(l.n) + '</h2>' + (l.t ? '<div class="uqt">' + uqS(l.t) + '</div>' : '') + (l.e ? '<div class="uqx"><b>Misol</b>' + uqS(l.e) + '</div>' : '') + (l.w ? '<div class="uqx w"><b>Ko\u2018p uchraydigan xato</b>' + uqS(l.w) + '</div>' : '') + '</div>' +
       (l.sc && l.sc.length ? sect('O\u2018zingizni tekshiring', '<span class="xs">bahoga ta\u2019sir qilmaydi</span>', '<div class="card" style="gap:20px">' + l.sc.map(function (z, i) { var pk = (S.uqSc || {})[l.lid + i]; return '<div class="col" style="gap:10px"><div class="uqq" style="font-size:15px">' + uqS(z.q) + '</div>' + uqOpts(z, pk, 'uqSc', ' data-k="' + esc(l.lid + i) + '"') + '</div>'; }).join('') + '</div>') : '') +
       sect('Topshiriq', '', '<div class="card" style="gap:14px"><ol class="uql">' + l.q.map(function (t) { return '<li><span>' + uqS(t) + '</span></li>'; }).join('') + '</ol>' + (l.r ? '<div class="meta" style="padding-top:12px;border-top:1px solid var(--line2)">Topshirasiz: <b style="color:var(--ink)">' + uqS(l.r) + '</b></div>' : '') + '</div>') +
@@ -2157,11 +2245,12 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       if (r.note && (r.st === 'r' || r.st === 'a')) R += sect(self ? 'Ustoz izohi' : 'Yozilgan izoh', '<span class="xs">' + uqS(r.by) + (r.chk ? ', ' + when(r.chk) : '') + '</span>', '<div class="card"' + (r.st === 'r' ? ' style="border-color:#F3C7C3"' : '') + '><div class="uqa">' + uqS(r.note) + '</div></div>');
       if (act) {
         var f = uqForm(l.lid, r), need = l.quiz && !r.test.ok;
+        var tmq = '<div class="kv"><span>Qancha vaqt ketdi (ixtiyoriy)</span><div class="pills">' + [30, 60, 90, 120, 180].map(function (z) { return '<button class="pill' + (f.min === z ? ' on' : '') + '" style="min-height:38px;padding:0 12px;font-size:13px" aria-pressed="' + (f.min === z) + '" data-act="uqFMin" data-v="' + z + '">' + (z === 180 ? '3 soat va ko\u2018p' : uqMin(z)) + '</button>'; }).join('') + '</div></div>';
         R += sect('Topshirish', '', '<div class="card" style="gap:12px"><label class="kv"><span>Javobingiz</span><textarea data-uqf="text" rows="6" maxlength="4000" placeholder="Natija, savol yoki xulosangizni yozing">' + esc(f.text) + '</textarea></label>' +
           (r.st === 'r' && r.files.length && !f.files.length ? '<div class="xs">Oldingi fayllar saqlanadi. Yangi fayl qo\u2018shsangiz, ular almashadi.</div>' + uqFiles(r.files, false, '', l.lid) : '') +
-          f.files.map(function (z, i) { return fileRow(z, 'uqFileDel', i); }).join('') + (f.files.length < 5 ? '<button class="dash s" data-act="uqPick">' + I.clip + 'Fayl qo\u2018shish</button>' : '') +
+          f.files.map(function (z, i) { return fileRow(z, 'uqFileDel', i); }).join('') + (f.files.length < 5 ? '<button class="dash s" data-act="uqPick">' + I.clip + 'Fayl qo\u2018shish</button>' : '') + tmq +
           '<button class="btn p h48' + (need ? ' off' : '') + '" data-act="uqSend"' + (need ? ' disabled' : '') + '>' + (r.st === 'r' ? 'Qayta topshirish' : 'Ustozga topshirish') + '</button>' + (need ? '<div class="xs" style="text-align:center">Avval testdan o\u2018ting</div>' : '') + '</div>');
-      } else if (r.ans || r.files.length) R += sect(self ? 'Topshirganingiz' : 'Topshirgan ishi', r.sub ? '<span class="xs">' + when(r.sub) + '</span>' : '', '<div class="card" style="gap:10px">' + (r.ans ? '<div class="uqa">' + esc(r.ans) + '</div>' : '') + uqFiles(r.files, false, men ? sid : '', l.lid) + '</div>');
+      } else if (r.ans || r.files.length) R += sect(self ? 'Topshirganingiz' : 'Topshirgan ishi', r.sub ? '<span class="xs">' + when(r.sub) + (r.min ? ', ' + uqMin(r.min) + ' ketgan' : '') + '</span>' : '', '<div class="card" style="gap:10px">' + (r.ans ? '<div class="uqa">' + esc(r.ans) + '</div>' : '') + uqFiles(r.files, false, men ? sid : '', l.lid) + '</div>');
       if (men && (r.st === 's' || r.st === 'a')) {
         var g = S.uqG && S.uqG.k === sid + l.lid ? S.uqG : (S.uqG = { k: sid + l.lid, g: 0, note: '', open: r.st === 's' });
         if (!g.open) R += '<button class="btn h44" style="flex:none" data-act="uqRegrade">Bahoni o\u2018zgartirish</button>';
@@ -2209,12 +2298,23 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var o = uqGet('uq_prog'), p = o.data, hd = backBar('O\u2018quv dasturi', uqRef());
     if (!p) return hd + '<main class="main gap16">' + uqWait(o) + '</main>';
     var n = 0, tot = p.list.filter(function (l) { return l.st !== 'h'; }).length;
-    return hd + '<main class="main gap16"><div class="meta">' + tot + ' ta dars. ' + (p.edit ? 'Darsni bosib o\u2018zgartirasiz. Jamoangizning o\u2018z qoidalarini birinchi bo\u2018limga qo\u2018shing: ular boshqa darslardan oldin ochiladi.' : 'Darsni bossangiz, mazmuni ochiladi.') + '</div>' +
+    var sumM = function (l) { return l.reduce(function (a, z) { return a + (z.st === 'h' ? 0 : z.mn); }, 0); };
+    return hd + '<main class="main gap16"><div class="meta">' + tot + ' ta dars, jami ' + uqHrs(sumM(p.list)) + '. ' + (p.edit ? 'Darsni bosib o\u2018zgartirasiz. Jamoangizning o\u2018z qoidalarini birinchi bo\u2018limga qo\u2018shing: ular boshqa darslardan oldin ochiladi.' : 'Darsni bossangiz, mazmuni ochiladi.') + '</div>' +
+      (p.edit ? '<button class="btn h44" style="flex:none" data-act="uqMins">Dars vaqtlarini belgilash</button>' : '') +
       p.stages.filter(function (g) { return p.edit || p.list.some(function (l) { return l.s === g.s; }); }).map(function (g) {
         var ls = p.list.filter(function (l) { return l.s === g.s; });
-        return sect((g.s ? g.s + '. ' : '') + uqS(g.n), p.edit ? '<button class="lnk" data-act="uqAdd" data-s="' + g.s + '">Dars qo\u2018shish</button>' : '', ls.length ? '<div class="list">' + ls.map(function (l) { if (l.st !== 'h') n++;
-          return '<button class="uqp' + (l.st === 'h' ? ' off' : '') + '" data-act="uqLes" data-lid="' + esc(l.lid) + '"><span class="n">' + (l.st === 'h' ? '\u2014' : n) + '</span><span>' + uqS(l.n) + '</span><span class="row">' + (l.x || l.f ? '<span style="color:var(--muted);display:flex" title="Andoza yoki fayl bor">' + I.clip + '</span>' : '') + (l.st === 'q' ? '<span class="chip c-green">yangi</span>' : l.st === 'e' ? '<span class="chip c-gray">o\u2018zgargan</span>' : '') + (l.k !== 'D' ? uqKind(l.k) : '') + '</span></button>'; }).join('') + '</div>' : emptyCard('Hali dars yo\u2018q'));
+        return sect((g.s ? g.s + '. ' : '') + uqS(g.n) + (ls.length ? ' <span class="xs" style="font-weight:500">' + uqHrs(sumM(ls)) + '</span>' : ''), p.edit ? '<button class="lnk" data-act="uqAdd" data-s="' + g.s + '">Dars qo\u2018shish</button>' : '', ls.length ? '<div class="list">' + ls.map(function (l) { if (l.st !== 'h') n++;
+          return '<button class="uqp' + (l.st === 'h' ? ' off' : '') + '" data-act="uqLes" data-lid="' + esc(l.lid) + '"><span class="n">' + (l.st === 'h' ? '\u2014' : n) + '</span><span>' + uqS(l.n) + '</span><span class="row">' + (l.x || l.f ? '<span style="color:var(--muted);display:flex" title="Andoza yoki fayl bor">' + I.clip + '</span>' : '') + (l.st === 'q' ? '<span class="chip c-green">yangi</span>' : l.st === 'e' ? '<span class="chip c-gray">o\u2018zgargan</span>' : '') + (l.k !== 'D' ? uqKind(l.k) : '') + '<span class="xs" style="white-space:nowrap">' + (l.mn < 60 ? l.mn + ' daq' : (Math.round(l.mn / 15) / 4 + '').replace('.', ',') + ' soat') + '</span></span></button>'; }).join('') + '</div>' : emptyCard('Hali dars yo\u2018q'));
       }).join('') + '</main>';
+  }
+  function uqMinsView() {
+    var o = uqGet('uq_prog'), p = o.data, hd = backBar('Dars vaqtlari'), M = S.uqM || (S.uqM = {}); if (!p) return hd + '<main class="main gap16">' + uqWait(o) + '</main>';
+    var val = function (l) { return M[l.lid] || l.mn; }, ch = p.list.filter(function (l) { return M[l.lid] && M[l.lid] !== l.mn; }).length, act = p.list.filter(function (l) { return l.st !== 'h'; }), tot = act.reduce(function (a, l) { return a + val(l); }, 0), n = 0, OP = [15, 20, 30, 40, 45, 50, 60, 75, 90, 105, 120, 150, 180, 240, 300, 360, 480];
+    return hd + '<main class="main gap16" style="padding-bottom:calc(150px + var(--safe))"><div class="meta">O\u2018qish va topshiriqni bajarishga ketadigan taxminiy vaqt. Hodimning kunlik rejasi va muddatlari shundan hisoblanadi.</div>' + p.stages.map(function (g) {
+      var ls = act.filter(function (l) { return l.s === g.s; }); if (!ls.length) return '';
+      return sect((g.s ? g.s + '. ' : '') + uqS(g.n), '<span class="xs">' + uqHrs(ls.reduce(function (a, l) { return a + val(l); }, 0)) + '</span>', '<div class="list">' + ls.map(function (l) { n++; var v = val(l), op = OP.indexOf(v) < 0 ? OP.concat([v]).sort(function (a, b) { return a - b; }) : OP;
+        return '<label class="uqmn"><span class="n">' + n + '</span><span>' + uqS(l.n) + '</span><select aria-label="' + esc(l.n) + ', vaqti" data-uqf="m_' + esc(l.lid) + '"' + (M[l.lid] && M[l.lid] !== l.mn ? ' style="border-color:var(--navy);font-weight:600"' : '') + '>' + op.map(function (z) { return '<option value="' + z + '"' + (z === v ? ' selected' : '') + '>' + uqMin(z) + '</option>'; }).join('') + '</select></label>'; }).join('') + '</div>');
+    }).join('') + '</main><div class="foot"><div class="in"><button class="btn h48 ' + (ch ? 'p' : 'off') + '" data-act="uqMinsSave"' + (ch ? '' : ' disabled') + '>Saqlash</button><span class="hint">Jami ' + uqHrs(tot) + (ch ? ', ' + ch + ' ta dars vaqti o\u2018zgardi' : '') + '</span></div></div>';
   }
   function uqEditView() {
     var e = S.uqE; if (!e) return backBar('Dars') + '<main class="main gap16">' + emptyCard('Dars tanlanmagan') + '</main>';
@@ -2237,7 +2337,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var h = uqGet('uq_home').data; if (!h) return '<h3>O\u2018quv rejasi</h3>' + spinCard();
     var ms = (h.mentors || []).filter(function (z) { return z.sid !== s.sid; }), end = s.status === 'end';
     return '<h3>Reja sozlamalari</h3>' + (end ? '' : '<label class="kv"><span>Ustoz: ishini tekshirib, baholaydi</span><select data-uqf="s_mentor">' + ms.map(function (z) { return '<option value="' + esc(z.sid) + '"' + (z.sid === s.mentor ? ' selected' : '') + '>' + uqS(z.name) + (z.pos ? ' \u2014 ' + esc(z.pos) : '') + '</option>'; }).join('') + '</select></label>' +
-      '<label class="kv"><span>Sur\u2019at</span><select data-uqf="s_pace">' + [1, 2, 3].map(function (n) { return '<option value="' + n + '"' + (+s.pace === n ? ' selected' : '') + '>' + UQP[n] + '</option>'; }).join('') + '</select></label>') +
+      '<label class="kv"><span>Qancha vaqtda o\u2018qiydi</span><select data-uqf="s_vm">' + (s.vm === -1 ? '<option value="-1" selected>Belgilanmagan</option>' : '') + UQVT.concat(s.vm > 0 && UQVT.indexOf(s.vm) < 0 ? [s.vm] : []).map(function (n) { return '<option value="' + n + '"' + (s.vm === n ? ' selected' : '') + '>Kuniga ' + uqMin(n) + '</option>'; }).join('') + '<option value="0"' + (s.vm === 0 ? ' selected' : '') + '>Aniq sanagacha tugatsin</option></select></label>' + (s.vm === 0 ? '<label class="kv"><span>Tugash sanasi</span><input class="inp" type="date" data-uqf="s_vd" min="' + isoOf(now() + 86400000) + '" value="' + esc(s.vd || '') + '"></label>' : '')) +
       (h.can.enroll ? '<button class="opt" data-act="uqStg">Dasturni o\u2018zgartirish<div class="xs" style="font-weight:400">' + uqS(s.prog) + '</div></button>' + (end ? '' : '<button class="opt" data-act="uqPause">' + (s.status === 'on' ? 'Vaqtincha to\u2018xtatish' : 'Davom ettirish') + '</button>') + '<button class="opt" style="color:var(--red)" data-act="uqDelAsk">O\u2018quv rejasidan chiqarish</button>' : '') +
       '<div class="btns"><button class="btn h44" data-act="sheetClose">' + (end ? 'Yopish' : 'Bekor') + '</button>' + (end ? '' : '<button class="btn h44 p" data-act="uqSet">Saqlash</button>') + '</div>';
   }
@@ -2245,6 +2345,9 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (k === 'text' && S.uqF) { S.uqF.text = v; try { if (v) localStorage.setItem('acc_uq_' + S.uqF.lid, v); else localStorage.removeItem('acc_uq_' + S.uqF.lid); } catch (e) {} return; }
     if (k === 'note' && S.uqG) { S.uqG.note = v; return; }
     if (k === 'q' && S.uqQ) { S.uqQ.text = v; return; }
+    if (k.indexOf('m_') === 0) { (S.uqM = S.uqM || {})[k.slice(2)] = +v; render(); return; }
+    if (k.indexOf('d_') === 0 && S.damF) { S.damF[k.slice(2)] = v; if (k === 'd_f' && (!S.damF.t || S.damF.t < v)) S.damF.t = v; if (k !== 'd_n') render(); return; }
+    if (k === 's_vm' && S.sheet) { S.sheet.vm = +v; render(); return; }
     if (k.indexOf('n_') === 0 && S.uqN) { S.uqN[k.slice(2)] = v; render(); return; }
     if (k.indexOf('e_') === 0 && S.uqE) { S.uqE[k.slice(2)] = v; if (k === 'e_s') { var p = uqGet('uq_prog').data, l = p ? p.list.filter(function (z) { return z.s === +v; }) : []; S.uqE.after = l.length ? l[l.length - 1].lid : ''; render(); } return; }
     if (k.indexOf('s_') === 0 && S.sheet) { S.sheet[k.slice(2)] = v; if (k !== 's_mentor') render(); }
@@ -3508,7 +3611,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var mine = D.tasks.filter(function (t) { return t.mine && isOpen(t); }).sort(sortOpen);
     var work = mine.filter(openWork), rev = mine.filter(function (t) { return t.status === 'Tekshiruvda'; });
     var h = P(now()).h, g = h < 11 ? 'Xayrli tong' : h < 17 ? 'Xayrli kun' : 'Xayrli kech', sh = D.me.shift;
-    var body = attBlock();
+    var body = attBlock() + damHint();
     if (D.me.role === 'ib' || D.assignable || D.staffAll) {
       if (D.attToday) body += attCard();
       var chk = D.tasks.filter(function (t) { return t.canReview && t.status === 'Tekshiruvda'; }).sort(sortOpen);
@@ -3896,6 +3999,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (s.kind === 'menu') inner = '<h3>' + esc(D && D.me ? D.me.name : 'Ish markazi') + '</h3>' +
       (can('sec') ? '<button class="opt" data-act="secOpen">\ud83d\udee1\ufe0f ' + (D.me.role === 'rahbar' ? 'Xavfsizlik va harakatlar tarixi' : 'Harakatlar tarixi') + '</button>' : '') +
       (uqSide() ? '<button class="opt" data-act="uqOpen">\ud83c\udf93 O\u2018quv rejasi' + (D.uq.rev + D.uq.ask ? ' <span class="chip c-amber">' + (D.uq.rev + D.uq.ask) + ' ta kutmoqda</span>' : '') + '</button>' : '') +
+      (D && D.dam ? '<button class="opt" data-act="damOpen">\ud83c\udf89 Dam olish kunlari</button>' : '') +
       (D && D.access ? '<button class="opt" data-act="accessOpen">\ud83d\udc65 ' + (D.me.role === 'rahbar' ? 'Kirish va ruxsatlar' : 'Hodimlar kirishi (login va taqiq)') + '</button>' : '') +
       '<button class="opt" data-act="pwOpen">\ud83d\udd11 Kirish paroli' + (D && D.pw && D.pw.set ? ' <span class="xs">(login: ' + esc(D.pw.login) + ')</span>' : '') + '</button>' +
       (pnState() ? '<button class="opt" data-act="bellOpen">\ud83d\udd14 Bildirishnomalar <span class="xs">(' + (pnState() === 'on' ? 'yoqilgan' : 'o\u2018chirilgan') + ')</span></button>' : '') +
@@ -3903,6 +4007,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       (tg ? '' : '<button class="opt" data-act="logoutAsk">Chiqish</button>') +
       '<div class="xs">Barcha qurilmalardagi kirishni birdaniga yopish uchun botga /chiqish deb yozing.</div><button class="btn h44" style="flex:none" data-act="sheetClose">Yopish</button>';
     if (s.kind === 'more') { var mt0 = tabs(); inner = '<h3>Yana</h3>' + mt0.slice(4).map(function (x) { return '<button class="opt" style="display:flex;align-items:center;gap:12px' + (S.tab === x[0] && !top() ? ';border-color:var(--navy);background:var(--tint)' : '') + '" data-act="tab" data-tab="' + x[0] + '"><span style="display:flex;color:var(--muted)">' + x[2] + '</span>' + x[1] + '</button>'; }).join('') + '<button class="btn h44" style="flex:none" data-act="sheetClose">Yopish</button>'; }
+    if (s.kind === 'damdel') inner = '<h3>' + uqS(S.damF ? S.damF.n : '') + ' olib tashlansinmi?</h3><div class="meta">Bu kun odatdagi tartibga qaytadi.' + (S.damF && S.damF.w ? ' Hodimlarga avval xabar berilgan, bekor bo\u2018lgani ham botda aytiladi.' : '') + '</div><div class="btns"><button class="btn h44" data-act="sheetClose">Yo\u2018q</button><button class="btn h44 d" data-act="damDel">Olib tashlash</button></div>';
     if (s.kind === 'uqset') inner = uqSheet(s);
     if (s.kind === 'uqdel') inner = '<h3>' + uqS(s.name) + 'ni o\u2018quv rejasidan chiqarasizmi?</h3><div class="meta">Unga darslar ko\u2018rinmaydi va eslatma bormaydi. Natijalari saqlanadi: qayta qo\u2018shsangiz, qolgan joyidan davom etadi.</div>' +
       '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 d" data-act="uqDel">Chiqarish</button></div>';
@@ -4118,6 +4223,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       if (can('rent')) out.push({ g: 'Tezkor', k: 'act', a: 'rent', t: 'Mijoz rentabelligi', s: 'Qaysi mijoz foyda, qaysisi zarar keltiryapti', ic: I.list });
       if (D.me.role === 'rahbar') out.push({ g: 'Tezkor', k: 'act', a: 'docs', t: 'Hujjatlar', s: 'Shartnoma va to\u2018lov hisoblari', ic: I.list });
       if (D.sec && D.me.role === 'rahbar') out.push({ g: 'Tezkor', k: 'act', a: 'sec', t: 'Xavfsizlik va harakatlar tarixi', s: 'Kim nimani ochgan va o\u2018zgartirgan', ic: I.shield });
+      if (D.dam) out.push({ g: 'Tezkor', k: 'act', a: 'damOpen', t: 'Dam olish kunlari', s: D.dam.can ? 'Bayram va qo\u2018shimcha dam kunlarini belgilash' : 'Yil davomidagi bayramlar', ic: I.sun });
       if (D.uq) out.push({ g: 'Tezkor', k: 'act', a: 'uqOpen', t: 'O\u2018quv rejasi', s: D.uq.lead ? 'Kim nimani o\u2018rganyapti va qancha o\u2018zlashtirgan' : 'Darslar va topshiriqlar', ic: I.cap });
       if (D.access) out.push({ g: 'Tezkor', k: 'act', a: 'access', t: D.me.role === 'rahbar' ? 'Kirish va ruxsatlar' : 'Hodimlar kirishi', s: D.me.role === 'rahbar' ? 'Login, parol, qo\u2018shimcha bo\u2018limlar' : 'Login, parol va taqiq', ic: I.key });
       if (D.canMeet) out.push({ g: 'Tezkor', k: 'act', a: 'mtNew', t: 'Uchrashuv belgilash', s: 'Kun, vaqt va mavzu', ic: I.cal });
@@ -4179,9 +4285,10 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var t = tabs(), lim = t.length > 6 ? 4 : t.length, rest = t.slice(lim).some(function (x) { return x[0] === S.tab; });   // telefonda ko'pi bilan 6 ta tugma, qolgani «Yana»da
     return '<nav class="nav' + (sub ? ' sub' : '') + '" aria-label="Asosiy menyu" style="grid-template-columns:repeat(' + (lim < t.length ? lim + 1 : lim) + ',minmax(0,1fr))"><div class="nb">' + brand() + '</div>' +
       '<button class="nsearch" data-act="palOpen">' + I.search + 'Qidirish<kbd>' + (MAC ? '\u2318K' : 'Ctrl K') + '</kbd></button>' + t.map(function (x, ti) {
-      var cur = S.tab === x[0] && !(top() && /^(sec|access)$/.test(top().type)) && !(top() && /^uq/.test(top().type) && !uqLearn());
+      var cur = S.tab === x[0] && !(top() && /^(sec|access|dam|damform)$/.test(top().type)) && !(top() && /^uq/.test(top().type) && !uqLearn());
       return '<button class="' + (cur ? 'on' : '') + (ti >= lim ? ' xm' : '') + '" data-act="tab" data-tab="' + x[0] + '"' + (cur ? ' aria-current="page"' : '') + '>' + x[2] + (x[3] ? '<span class="lf">' + x[1] + '</span><span class="ls">' + x[3] + '</span>' : x[1]) + '</button>';
     }).join('') + (lim < t.length ? '<button class="mm' + (rest ? ' on' : '') + '" data-act="moreOpen">' + I.more + 'Yana</button>' : '') + (uqSide() ? '<button class="nx' + (top() && /^uq/.test(top().type) ? ' on' : '') + '" data-act="uqOpen">' + I.cap + 'O\u2018quv rejasi' + (D.uq.rev + D.uq.ask ? '<span class="nbd">' + (D.uq.rev + D.uq.ask) + '</span>' : '') + '</button>' : '') +
+      (D && D.dam && D.dam.can ? '<button class="nx' + (top() && /^dam/.test(top().type) ? ' on' : '') + '" data-act="damOpen">' + I.sun + 'Dam olish kunlari</button>' : '') +
       (D && D.access ? '<button class="nx' + (top() && top().type === 'access' ? ' on' : '') + '" data-act="accessOpen">' + I.key + (D.me.role === 'rahbar' ? 'Kirish va ruxsatlar' : 'Hodimlar kirishi') + '</button>' : '') +
       (can('sec') ? '<button class="nx' + (top() && top().type === 'sec' ? ' on' : '') + '" data-act="secOpen">' + I.shield + (D.me.role === 'rahbar' ? 'Xavfsizlik' : 'Harakatlar tarixi') + '</button>' : '') + (canInstall() ? '<button class="ninst" data-act="install">O\u2018rnatish</button>' : '') + userBlock() + '</nav>';
   }
@@ -4215,6 +4322,9 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (tp && tp.type === 'uqles') return uqLesView(tp);
     if (tp && tp.type === 'uqtest') return uqTestView(tp);
     if (tp && tp.type === 'uqadd') return uqAddView();
+    if (tp && tp.type === 'dam') return damView();
+    if (tp && tp.type === 'damform') return damForm();
+    if (tp && tp.type === 'uqmins') return uqMinsView();
     if (tp && tp.type === 'uqstg') return uqStgView(tp);
     if (tp && tp.type === 'uqrep') return uqRepView();
     if (tp && tp.type === 'uqlvl') return uqLvlView();
@@ -4462,7 +4572,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       var f = S.uqF, tp = top(); if (!f || !tp) return;
       var q = uqGet('uq_lesson', { lid: tp.lid }).data, keep = !!(q && q.res && q.res.files.length && !f.files.length);
       if (String(f.text || '').trim().length < 3 && !f.files.length) { toast('Javobingizni yozing yoki fayl qo\u2018shing', true); return render(); }
-      run('uq_submit', { lid: f.lid, text: f.text, files: f.files, keep: keep }, function () { try { localStorage.removeItem('acc_uq_' + f.lid); } catch (e) {} S.uqF = null; uqStale(); S.stack = S.stack.filter(function (z) { return z.type !== 'uqles'; }); if (!S.stack.length && uqLearn()) S.tab = 'uq'; window.scrollTo(0, 0); });
+      run('uq_submit', { lid: f.lid, text: f.text, files: f.files, keep: keep, min: f.min || 0 }, function () { try { localStorage.removeItem('acc_uq_' + f.lid); } catch (e) {} S.uqF = null; uqStale(); S.stack = S.stack.filter(function (z) { return z.type !== 'uqles'; }); if (!S.stack.length && uqLearn()) S.tab = 'uq'; window.scrollTo(0, 0); });
     },
     uqTest: function (el) { var lid = attr(el, 'lid'); if (top() && top().type === 'uqtest') { uqTestStart(lid); window.scrollTo(0, 0); return; } S.uqT = null; push({ type: 'uqtest', lid: lid }); },
     uqAns: function (el) { var t = S.uqT; if (!t) return; t.ans[+attr(el, 'i')] = +attr(el, 'j'); render(); },
@@ -4477,13 +4587,13 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     uqRet: function () { var g = S.uqG, tp = top(); if (!g || !tp) return; if (g.note.trim().length < 3) { toast('Nimani tuzatish kerakligini yozing', true); return render(); } run('uq_return', { sid: tp.sid, lid: tp.lid, note: g.note }, function () { S.uqG = null; uqStale(); if (top() === tp) S.stack.pop(); }); },
     uqSkipAsk: function (el) { var st = attr(el, 'stage'); S.sheet = { kind: 'uqskip', sid: attr(el, 'sid'), lid: attr(el, 'lid') || '', name: attr(el, 'name') || '' }; if (st !== null) S.sheet.stage = +st; render(); },
     uqSkip: function () { var s = S.sheet, x = { sid: s.sid }; if (s.stage !== undefined) x.stage = s.stage; else x.lid = s.lid; run('uq_skip', x, uqStale); },
-    uqNewAsk: function (el) { var sd = attr(el, 'sid') || ''; S.sheet = null; S.uqN = { sids: sd ? [sd] : [], pr: 'full', st: [], mentor: '', pace: 1, level: false }; push({ type: 'uqadd' }); },
+    uqNewAsk: function (el) { var sd = attr(el, 'sid') || ''; S.sheet = null; S.uqN = { sids: sd ? [sd] : [], pr: 'full', st: [], mentor: '', vm: 60, vd: '', level: false }; push({ type: 'uqadd' }); },
     uqWho: function (el) { var f = S.uqN, x = attr(el, 'sid'), i = f.sids.indexOf(x); if (i >= 0) f.sids.splice(i, 1); else f.sids.push(x); render(); },
     uqAll: function () { var f = S.uqN, c = (uqGet('uq_home').data || {}).cand || []; f.sids = f.sids.length === c.length ? [] : c.map(function (z) { return z.sid; }); render(); },
     uqPr: function (el) { S.uqN.pr = attr(el, 'v'); render(); },
     uqSt: function (el) { var f = S.uqN, x = +attr(el, 'v'), i = f.st.indexOf(x); if (i >= 0) f.st.splice(i, 1); else f.st.push(x); render(); },
     uqLv: function () { S.uqN.level = !S.uqN.level; render(); },
-    uqNew: function () { var f = S.uqN, tp = top(); if (!f || !f.sids.length) return; run('uq_start', { sids: f.sids, mentor: f.mentor, pace: +f.pace, stages: uqPick(f), level: !!f.level }, function () { S.uqN = null; uqStale(); if (top() === tp) S.stack.pop(); if (!(top() && top().type === 'uq')) S.stack.push({ type: 'uq' }); window.scrollTo(0, 0); }); },
+    uqNew: function () { var f = S.uqN, tp = top(); if (!f || !f.sids.length) return; run('uq_start', { sids: f.sids, mentor: f.mentor, plan: uqPlanOf(f), stages: uqPick(f), level: !!f.level }, function () { S.uqN = null; uqStale(); if (top() === tp) S.stack.pop(); if (!(top() && top().type === 'uq')) S.stack.push({ type: 'uq' }); window.scrollTo(0, 0); }); },
     uqStg: function () { var s = S.sheet, x = (uqGet('uq_one', { sid: s.sid }).data || {}).one; if (!x) return; var k = x.stg.join(); S.uqN = { sid: s.sid, name: x.name, pr: !x.stg.length ? 'full' : (UQPR.filter(function (z) { return z[2] && z[2].join() === k; })[0] || ['own'])[0], st: x.stg.slice() }; S.sheet = null; push({ type: 'uqstg' }); },
     uqStSave: function () { var f = S.uqN, tp = top(), st = uqPick(f); run('uq_set', { sid: f.sid, stages: st.length ? st : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }, function () { S.uqN = null; uqStale(); if (top() === tp) S.stack.pop(); }); },
     uqDelAsk: function () { var s = S.sheet; S.sheet = { kind: 'uqdel', sid: s.sid, name: s.name }; render(); },
@@ -4506,8 +4616,24 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     uqLvlSkipAsk: function () { S.sheet = { kind: 'uqlvs' }; render(); },
     uqLvlSkip: function () { run('uq_level', { skip: 1 }, function () { S.uqL = null; uqStale(); S.stack = S.stack.filter(function (z) { return z.type !== 'uqlvl'; }); }); },
     uqCert: function (el) { var x = { cert: 1 }; if (attr(el, 'sid')) x.sid = attr(el, 'sid'); uqDl('uq_cert', x, 'Sertifikat.pdf'); },
-    uqSetAsk: function (el) { var o = uqGet('uq_one', { sid: attr(el, 'sid') }).data; if (!o) return; S.sheet = { kind: 'uqset', name: o.one.name, prog: o.one.prog, sid: o.one.sid, mentor: o.one.mentor.sid, pace: o.one.pace, status: o.one.status }; render(); },
-    uqSet: function () { var s = S.sheet; run('uq_set', { sid: s.sid, mentor: s.mentor, pace: +s.pace }, uqStale); },
+    uqSetAsk: function (el) { var o = uqGet('uq_one', { sid: attr(el, 'sid') }).data; if (!o) return; S.sheet = { kind: 'uqset', name: o.one.name, prog: o.one.prog, sid: o.one.sid, mentor: o.one.mentor.sid, vm: o.one.tm.d ? 0 : o.one.tm.m || -1, vd: o.one.tm.d || '', was: o.one.tm.d || o.one.tm.m || -1, status: o.one.status }; render(); },
+    uqSet: function () { var s = S.sheet, x = { sid: s.sid, mentor: s.mentor }; if (s.vm === 0 && !s.vd) { toast('Tugash sanasini tanlang', true); return render(); } if (s.vm !== -1 && (s.vm === 0 ? s.vd : s.vm) !== s.was) x.plan = uqPlanOf(s); run('uq_set', x, uqStale); },
+    uqVt: function (el) { S.uqN.vm = +attr(el, 'v'); render(); },
+    uqMins: function () { S.uqM = {}; push({ type: 'uqmins' }); },
+    uqMinsSave: function () { var tp = top(); run('uq_mins', { mins: S.uqM }, function () { S.uqM = {}; uqStale(); if (top() === tp) S.stack.pop(); }); },
+    uqFMin: function (el) { var v = +attr(el, 'v'); if (S.uqF) S.uqF.min = S.uqF.min === v ? 0 : v; render(); },
+    damOpen: function () { S.sheet = null; S.pal = null; S.damY = P(now()).y; if (P(now()).mo === 12 && P(now()).d > 15) S.damY++; Object.keys(S.damD || {}).forEach(function (k) { S.damD[k].stale = true; }); push({ type: 'dam' }); },
+    damY: function (el) { S.damY = +attr(el, 'v'); render(); },
+    damNew: function () { S.damF = { id: '', f: '', t: '', n: '', k: 'b', notify: true, shift: false }; push({ type: 'damform' }); },
+    damSug: function (el) { S.damF = { id: '', f: attr(el, 'f'), t: attr(el, 't'), n: attr(el, 'n'), k: attr(el, 'k'), notify: true, shift: false }; push({ type: 'damform' }); },
+    damWork: function (el) { S.damF = { id: '', f: attr(el, 'f'), t: attr(el, 'f'), n: String(attr(el, 'n')).slice(0, 60) + ': ishlaymiz', k: 'i', notify: true, shift: false }; push({ type: 'damform' }); },
+    damEdit: function (el) { var id = attr(el, 'id'), l = ((S.damD || {})[S.damY] || {}).data, x = l && l.list.filter(function (z) { return z.id === id; })[0]; if (!x) return; S.damF = { id: id, f: x.f0 || isoOf(x.f), t: x.t0 || isoOf(x.t), n: x.n, k: x.k, w: x.w, notify: false, shift: false }; push({ type: 'damform' }); },
+    damK: function (el) { S.damF.k = attr(el, 'v'); render(); },
+    damN: function (el) { S.damF.n = attr(el, 'v'); render(); },
+    damTog: function (el) { var k = attr(el, 'k'); S.damF[k] = !S.damF[k]; render(); },
+    damSave: function () { var f = S.damF, tp = top(); run('dam_set', { id: f.id, f: f.f, t: f.k === 'i' ? f.f : f.t || f.f, n: f.n.replace(/\u2018/g, "'"), k: f.k, notify: !!f.notify, shift: !!f.shift && damTasks(f) > 0 }, function () { S.damY = +f.f.slice(0, 4); S.damF = null; dmStale(); if (top() === tp) S.stack.pop(); }); },
+    damDelAsk: function () { S.sheet = { kind: 'damdel' }; render(); },
+    damDel: function () { var f = S.damF, tp = top(); run('dam_del', { id: f.id }, function () { S.damF = null; dmStale(); if (top() === tp) S.stack.pop(); }); },
     uqPause: function () { var s = S.sheet; run('uq_set', { sid: s.sid, status: s.status === 'on' ? 'off' : 'on' }, uqStale); },
     uqAdd: function (el) { var v = +attr(el, 's'), p = uqGet('uq_prog').data, l = p ? p.list.filter(function (z) { return z.s === v; }) : []; S.uqE = { lid: '', s: v, after: l.length ? l[l.length - 1].lid : '', kind: 'D', name: '', theory: '', tasks: '', result: '', note: '', ex: '', mis: '', tpl: '', files: [], old: [] }; push({ type: 'uqedit' }); },
     uqEdit: function () { var tp = top(), q = tp && uqGet('uq_lesson', { lid: tp.lid }).data; if (!q) return; var l = q.lesson; S.uqE = { lid: l.lid, s: l.s, name: l.n, theory: l.t, tasks: l.q.join('\n'), result: l.r, note: l.m || '', ex: l.e || '', mis: l.w || '', tpl: l.x ? l.x.k : '', files: [], old: l.f.slice() }; push({ type: 'uqedit' }); },
