@@ -225,6 +225,15 @@ button.li{width:100%;background:transparent;border-left:0;border-right:0;border-
 .msg .mf{display:flex;gap:14px;flex-wrap:wrap}
 .msg .mf .lnk{display:inline-flex;gap:6px;align-items:center}
 .msg.new{background:var(--tint)}
+/* Telefonga bildirishnoma */
+.bell{display:flex;flex-direction:column;gap:12px}
+.bell .rw{display:flex;align-items:center;gap:14px}
+.bell .rw .grow{min-width:0}
+.bell .rw b{font-size:15px}
+.bell .sw{width:52px;height:32px}
+.bell .sw i{width:26px;height:26px}
+.bell .sw.on i{left:23px}
+.bell .steps{margin:0}
 /* Mijozga oylik hisobot */
 .ohr{display:flex;align-items:baseline;gap:14px;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--line2);font-size:14px}
 .ohr:last-child{border-bottom:0}
@@ -418,7 +427,7 @@ input.inp{width:100%;border:1px solid var(--input);border-radius:12px;padding:12
   html.desk .nav .nu .who{flex:1 1 calc(100% - 60px);min-width:0;padding-left:4px;display:flex;flex-direction:column}
   html.desk .nav .nu .who b{color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   html.desk .nav .nu .who span{color:var(--navy-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  html.desk .nav .nu button{height:36px;padding:0;justify-content:center;border-radius:8px;flex:1 1 56px;background:rgba(236,232,223,.07)}
+  html.desk .nav .nu button{height:36px;padding:0;justify-content:center;border-radius:8px;flex:1 1 44px;background:rgba(236,232,223,.07)}
   html.desk .nav .nu button::before{display:none}
   html.desk .nav .ninst{height:40px;margin:8px 0 0;border:1px solid rgba(236,232,223,.25)!important;justify-content:center!important;color:var(--on-navy)!important}
   html.desk .hdr .row,html.desk .hdr .instbar{display:none}
@@ -638,7 +647,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (!silent) { S.busy = true; render(); }
     call('boot').then(function (res) {
       S.busy = false;
-      if (res && res.ok) { S.error = null; S.fatal = null; accept(res); S.report = {}; S.rent = {}; S.ohL = {}; if (S.ohF && !S.ohF.dirty && !S.ohF.loading && !(top() && top().type === 'ohed')) S.ohF = null; if (S.vq && !S.vq.dirty) S.vq = null; vqLink(); if (S.tab === 'report') loadReport(); if (!tg && D.pw && D.pw.tmp && !S.pwAsked && !S.sheet) { S.pwAsked = true; S.sheet = { kind: 'pw', login: D.pw.login || '', old: '', pass: '', pass2: '' }; } }
+      if (res && res.ok) { S.error = null; S.fatal = null; accept(res); S.report = {}; S.rent = {}; S.ohL = {}; if (S.ohF && !S.ohF.dirty && !S.ohF.loading && !(top() && top().type === 'ohed')) S.ohF = null; if (S.vq && !S.vq.dirty) S.vq = null; lnkGo(true); pnSync(); if (S.tab === 'report') loadReport(); if (!tg && D.pw && D.pw.tmp && !S.pwAsked && !S.sheet) { S.pwAsked = true; S.sheet = { kind: 'pw', login: D.pw.login || '', old: '', pass: '', pass2: '' }; } }
       else if (res && (res.error === 'auth' || res.error === 'noaccess')) { S.fatal = res.msg; D = null; }
       else if (!D) S.error = (res && res.msg) || 'Ma\u2018lumot olinmadi';
       else toast((res && res.msg) || 'Yangilab bo\u2018lmadi', true);
@@ -733,8 +742,154 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   function header(title, sub, extra) {
     var right = tg ? '<div class="acts"><button class="ref" data-act="reload" aria-label="Yangilash">' + I.ref + '</button><button class="ref" data-act="menu" aria-label="Menyu">' + I.menu + '</button></div>' :
       '<div class="acts"><button class="ref" data-act="reload" aria-label="Yangilash">' + I.ref + '</button><button class="ref" data-act="menu" aria-label="Menyu">' + I.menu + '</button></div>';
-    var ib = canInstall() && !instOff() ? '<div class="instbar"><span>Ish markazini telefonga ilova qilib o\u2018rnating</span><button class="go" data-act="install">O\u2018rnatish</button><button class="x" data-act="instOff" aria-label="Yopish">\u00d7</button></div>' : '';
+    var ib = canInstall() && !instOff() ? '<div class="instbar"><span>Ish markazini telefonga ilova qilib o\u2018rnating</span><button class="go" data-act="install">O\u2018rnatish</button><button class="x" data-act="instOff" aria-label="Yopish">\u00d7</button></div>' : pnBar();
     return '<header class="hdr"><div class="row">' + brand() + right + '</div><h1>' + title + '</h1><div class="sub">' + sub + '</div>' + ib + (extra || '') + '</header>';
+  }
+  // ---------- TELEFONGA BILDIRISHNOMA ----------
+  // Har qurilmada alohida yoqiladi. acc_pn — shu qurilmada kim yoqqani (chiqib, qayta kirsa, o'zi tiklanadi)
+  var PN = { ready: false, sub: null, want: null, busy: false, at: 0 };
+  try { PN.want = localStorage.getItem('acc_pn'); } catch (e) {}
+  function pnCan() { return !tg && window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function pnMe() { return CABMODE ? (K.d && K.d.me ? 'r:' + (K.d.me.login || K.d.me.name || '') : '') : SES && SES.u ? 'u:' + SES.u : ''; }
+  function pnInfo() { return (CABMODE ? K.d && K.d.push : D && D.push) || null; }
+  function pnCall(a, x) { return CABMODE ? cabCall(a, x) : call(a, x); }
+  function pnTail(sub) { return String(sub.endpoint).slice(-24); }
+  // yo'q: tg — Telegram ichida, eski — server hali yangilanmagan; inst — iPhone'da avval o'rnatish kerak; no — brauzer qo'llamaydi; deny — taqiqlangan; on / off
+  function pnState() {
+    if (tg || !pnInfo()) return '';
+    if (IOS && !STANDALONE) return 'inst';
+    if (!pnCan()) return 'no';
+    if (Notification.permission === 'denied') return 'deny';
+    return PN.sub && PN.want === pnMe() && Notification.permission === 'granted' ? 'on' : 'off';
+  }
+  function pnHintOff() { try { return !!localStorage.getItem('acc_pn_off'); } catch (e) { return false; } }
+  function pnBar() { return pnState() === 'off' && PN.ready && !pnHintOff() ? '<div class="instbar"><span>Yangi xabarlar shu qurilmaga bildirishnoma bo\u2018lib kelsin</span><button class="go" data-act="pnOn"' + (PN.busy ? ' disabled' : '') + '>Yoqish</button><button class="x" data-act="pnHide" aria-label="Yopish">\u00d7</button></div>' : ''; }
+  function pnKeyBytes(k) { var t = String(k).replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; var b = atob(t), o = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; }
+  function pnSameKey(sub, key) {
+    var a = sub.options && sub.options.applicationServerKey; if (!a) return true;
+    a = new Uint8Array(a); var b = pnKeyBytes(key); if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  function pnReg() {
+    return new Promise(function (ok, no) { var t = setTimeout(function () { no(new Error('sw')); }, 10000); navigator.serviceWorker.ready.then(function (r) { clearTimeout(t); ok(r); }, no); });
+  }
+  function pnKey() {
+    var i = pnInfo(); if (i && i.key) return Promise.resolve(i.key);
+    return pnCall('push_key').then(function (r) { if (!r || !r.ok || !r.key) throw new Error((r && r.msg) || 'key'); if (pnInfo()) pnInfo().key = r.key; return r.key; });
+  }
+  function pnInit() {
+    if (!pnCan()) { PN.ready = true; return; }
+    navigator.serviceWorker.addEventListener('message', function (e) { if (!e.data || e.data.acc !== 'open') return; lnkOpen(e.data.u); if (window.caches) caches.open('acc-nav').then(function (c) { return c.delete('nav'); }).catch(function () {}); });
+    pnReg().then(function (r) { return r.pushManager.getSubscription(); }).then(function (x) { PN.sub = x || null; PN.ready = true; pnSync(); render(); }).catch(function () { PN.ready = true; });
+  }
+  // server bu qurilmani bilmasa (qayta kirilgan, kalit yangilangan) — ruxsat bor joyda jimgina tiklanadi
+  function pnSync() {
+    var i = pnInfo(), me = pnMe();
+    if (!pnCan() || !PN.ready || PN.busy || !i || !me || PN.want !== me || Notification.permission !== 'granted') return;
+    if (PN.sub && (i.on || []).indexOf(pnTail(PN.sub)) >= 0 && (!i.key || pnSameKey(PN.sub, i.key))) return;
+    if (Date.now() - PN.at < 600000) return;
+    PN.at = Date.now(); pnSubscribe(true);
+  }
+  function pnSubscribe(silent) {
+    var me = pnMe(), reg, key;
+    PN.busy = true; render();
+    return pnReg().then(function (r) { reg = r; return pnKey(); }).then(function (k) { key = k; return reg.pushManager.getSubscription(); })
+      .then(function (x) {
+        if (x && pnSameKey(x, key)) return x;
+        return (x ? x.unsubscribe() : Promise.resolve()).then(function () { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pnKeyBytes(key) }); });
+      })
+      .then(function (x) {
+        var j = x.toJSON();
+        return pnCall('push_on', { sub: { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, ua: navigator.userAgent }).then(function (r) {
+          PN.busy = false;
+          if (!r || !r.ok) { if (!silent) toast((r && r.msg) || 'Yoqib bo\u2018lmadi', true); render(); return false; }
+          PN.sub = x; PN.want = me; try { localStorage.setItem('acc_pn', me); } catch (e) {}
+          var i = pnInfo(); if (i && (i.on || (i.on = [])).indexOf(pnTail(x)) < 0) i.on.push(pnTail(x));
+          if (!silent) { haptic('success'); toast('Bildirishnomalar yoqildi'); }
+          render(); return true;
+        });
+      })
+      .catch(function (e) {
+        PN.busy = false;
+        if (!silent) toast(e && e.name === 'NotAllowedError' ? 'Bildirishnomaga ruxsat berilmadi' : navigator.onLine === false ? 'Internetga ulanib bo\u2018lmadi' : 'Brauzer bildirishnoma xizmatiga ulana olmadi. Sahifani yangilab, qayta urinib ko\u2018ring', true);
+        render(); return false;
+      });
+  }
+  function pnDrop() { if (PN.sub) { try { PN.sub.unsubscribe().catch(function () {}); } catch (e) {} PN.sub = null; } PN.at = 0; }
+  function pnWhat() {
+    if (CABMODE) return 'Accuratech xabari va hujjati, tasdiqlash so\u2018rovi, oylik hisobot, hisob va to\u2018lov.';
+    var r = D && D.me && D.me.role;
+    return r === 'rahbar' ? 'Topshirilgan vazifalar, hodimlar va korxonalardan so\u2018rovlar, kunlik hisobotlar.' : r === 'ib' ? 'Yangi vazifa va muddatlar, hodimlar so\u2018rovlari, korxona rahbarlari xabarlari.' : 'Yangi vazifa, muddat eslatmasi, rahbar qarori, korxona rahbarlari xabarlari.';
+  }
+  function bellBody() {
+    var st = pnState(), h = '<div class="bell">';
+    if (st === 'inst') return h + '<div class="meta">iPhone va iPad\u2019da bildirishnoma faqat ekranga o\u2018rnatilgan ilovada ishlaydi.</div><ol class="steps"><li>Safari\u2019da <b>Ulashish</b> tugmasini bosing (yuqoriga strelkali kvadrat).</li><li><b>\u00abBosh ekranga qo\u2018shish\u00bb</b> ni tanlang.</li><li>Ekrandagi <b>\u00abIsh markazi\u00bb</b> belgisidan kiring va bildirishnomani shu yerda yoqing.</li></ol></div>';
+    if (st === 'no') return h + '<div class="meta">Bu brauzer bildirishnoma yubora olmaydi. Ilovani Chrome, Edge yoki Safari\u2019ning yangi versiyasida oching.</div></div>';
+    if (st === 'deny') return h + '<div class="meta">Bu qurilmada ilovaga bildirishnoma yuborish taqiqlangan. Ruxsatni o\u2018zingiz ochasiz:</div><ol class="steps">' +
+      (IOS ? '<li>iPhone <b>Sozlamalar</b> \u2192 <b>Bildirishnomalar</b> bo\u2018limini oching.</li><li><b>\u00abIsh markazi\u00bb</b> ni tanlab, ruxsatni yoqing.</li>' : /Android/.test(navigator.userAgent) ? '<li>Telefon <b>Sozlamalari</b> \u2192 <b>Ilovalar</b> \u2192 <b>\u00abIsh markazi\u00bb</b> (yoki Chrome) ni oching.</li><li><b>Bildirishnomalar</b> ruxsatini yoqing.</li>' :
+        '<li>Manzil satrining chap tomonidagi sayt sozlamalari belgisini bosing.</li><li><b>Bildirishnomalar</b> uchun \u00abRuxsat berish\u00bbni tanlang.</li>') + '<li>Shu sahifaga qaytib, yangilang.</li></ol></div>';
+    var on = st === 'on';
+    return h + '<div class="rw"><button class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="Shu qurilmada bildirishnomalar" data-act="' + (on ? 'pnOff' : 'pnOn') + '"' + (PN.busy ? ' disabled' : '') + '><i></i></button>' +
+      '<div class="grow"><b>' + (PN.busy ? 'Kuting\u2026' : on ? 'Shu qurilmada yoqilgan' : 'Shu qurilmada o\u2018chirilgan') + '</b><div class="xs">' + pnWhat() + '</div></div></div>' +
+      (on ? '<button class="btn h44" style="flex:none" data-act="pnTest"' + (PN.busy ? ' disabled' : '') + '>Sinov xabarini yuborish</button>' : '') +
+      '<div class="xs">' + (CABMODE ? 'Har bir telefon yoki kompyuterda alohida yoqiladi.' : 'Har bir telefon yoki kompyuterda alohida yoqiladi. Telegram\u2019dagi xabarlar avvalgidek kelaveradi.') + '</div></div>';
+  }
+  function bellIcon(on) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10z"/><path d="M10 20a2.2 2.2 0 0 0 4 0" fill="none"/>' + (on ? '' : '<path d="M4 4l16 16"/>') + '</svg>'; }
+  function cabBellCard() { return pnState() ? sect('Bildirishnomalar', '', '<div class="card">' + bellBody() + '</div>') : ''; }
+  function pnSeen() { if (!tg && navigator.clearAppBadge) { try { navigator.clearAppBadge().catch(function () {}); } catch (e) {} } }
+  // ---------- havola orqali kerakli sahifani ochish (bot tugmasi yoki bildirishnoma) ----------
+  function lnkParse(q) { var g = function (k) { return (new RegExp('[?&]' + k + '=([\\w-]+)').exec(q || '') || [])[1] || ''; }; return g('v') ? { v: g('v'), id: g('id'), c: g('c') } : null; }
+  var LINK = lnkParse(location.search), lnkLast = { u: LINK ? location.search : null, at: Date.now() };
+  if (LINK && !tg) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  function lnkOpen(u) {
+    if (lnkLast.u === u && Date.now() - lnkLast.at < 8000) return;
+    lnkLast = { u: u, at: Date.now() };
+    LINK = lnkParse(u);
+    if (CABMODE) { if (LINK) lnkGo(false); if (CAB) cabBoot(true); }
+    else if (D) { if (LINK) lnkGo(false); boot(true); }
+  }
+  // iPhone ba'zan bosilgan bildirishnoma manzilini bermay, bosh sahifani ochadi — fon qismi yozib qo'ygan manzil olinadi
+  function lnkStored() {
+    if (tg || !window.caches) return;
+    var c; caches.open('acc-nav').then(function (x) { c = x; return c.match('nav'); }).then(function (r) { return r ? r.json() : null; }).then(function (o) {
+      if (!o) return; c.delete('nav'); if (Date.now() - o.at < 60000 && lnkParse(o.u)) lnkOpen(o.u);
+    }).catch(function () {});
+  }
+  function lnkStaffXb(cid, thr) {
+    var cd = CARDS[cid], has = cd && cd.msgs && cd.msgs.some(function (m) { return (m.thr || m.id) === thr; });
+    push({ type: 'xb', thr: thr, cid: cid }); if (has) xbJump(); loadCard(cid, function () { if (!has) xbJump(); });
+  }
+  // fresh — ma'lumot hozir serverdan olingan; eskisida topilmasa, yangisi kutiladi
+  function lnkGo(fresh) {
+    var L = LINK; if (!L) return;
+    if (CABMODE) {
+      if (!K.d || !K.d.list) return;
+      if (L.v.indexOf('kab-') !== 0) { LINK = null; return; }
+      var co = K.d.list.filter(function (x) { return x.cid === L.c; })[0];
+      var th = co && L.v === 'kab-xabar' && (co.msgs || []).filter(function (m) { return m.id === L.id || m.thr === L.id; })[0], rp = co && L.v === 'kab-hisobot' && (co.oh || []).some(function (x) { return x.id === L.id; });
+      if (!fresh && (!co || (L.v === 'kab-xabar' && !th) || (L.v === 'kab-hisobot' && !rp))) return;
+      LINK = null; if (!co) return;
+      K.cid = co.cid; K.view = null; K.dec = null;
+      if (L.v === 'kab-pul') K.tab = 'fin';
+      else if (L.v === 'kab-hisobot') { K.tab = 'docs'; if (rp) ACT.cabRep({ getAttribute: function () { return L.id; } }); }
+      else { K.tab = 'msgs'; if (th) { K.view = 'thr'; K.thr = th.thr || th.id; xbJump(); if (fresh) cabMarkRead(K.thr); } }
+      render(); window.scrollTo(0, 0); return;
+    }
+    if (!D || !D.me) return;
+    if (L.v === 'vazifa') {
+      if (!byId(L.id) && !fresh) return;
+      LINK = null; if (!byId(L.id)) { toast('Bu vazifa ro\u2018yxatda yo\u2018q', true); return; }
+      S.sheet = null; S.viewer = null; if (!(top() && top().type === 'detail' && top().id === L.id)) push({ type: 'detail', id: L.id });
+    } else if (L.v === 'xb') {
+      LINK = null; if (!xbCan(L.c)) return;
+      S.sheet = null; S.viewer = null; if (top() && top().type === 'xb' && top().thr === L.id) loadCard(L.c, xbJump); else lnkStaffXb(L.c, L.id);
+    } else if (L.v === 'vaqt' || L.v === 'oylik') {
+      if (!fresh) return;
+      LINK = null; if (S.sheet || S.stack.length) return;
+      if (L.v === 'oylik') { if (D.oh) S.stack.push({ type: 'oh' }); }
+      else if (D.tlog) { S.vqOrd = null; vqLoad(D.tlog.days.length ? D.tlog.days[0].d : ''); S.stack.push({ type: 'vaqt' }); }
+    } else LINK = null;
   }
   function canInstall() { return !tg && !STANDALONE && !!(instEv || IOS); }
   function instOff() { try { return !!localStorage.getItem('acc_inst_off'); } catch (e) { return false; } }
@@ -831,20 +986,14 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   }
   function localLogout(msg) {
     try { var k = cacheKey(); if (k) localStorage.removeItem(k); localStorage.removeItem('acc_ses'); } catch (e) {}
-    SES = null; D = null; CARDS = {}; S.stack = []; S.sheet = null; S.viewer = null; S.form = null; S.tab = null; S.files = {}; S.report = {};
+    pnDrop(); SES = null; D = null; CARDS = {}; S.stack = []; S.sheet = null; S.viewer = null; S.form = null; S.tab = null; S.files = {}; S.report = {};
     S.login = { stage: 'start', err: msg || null };
     render();
-  }
-  // Bot xabaridagi «Korxonalar bo'yicha vaqt» tugmasi shu sahifani ochadi (?v=vaqt)
-  var VLINK = /[?&]v=vaqt\b/.test(location.search), OLINK = /[?&]v=oylik\b/.test(location.search);
-  function vqLink() {
-    if (OLINK && D && D.me) { OLINK = false; if (D.oh && !S.stack.length && !S.sheet) S.stack.push({ type: 'oh' }); }
-    if (!VLINK || !D || !D.me) return; VLINK = false; if (D.tlog && !S.stack.length && !S.sheet) { S.vqOrd = null; vqLoad(D.tlog.days.length ? D.tlog.days[0].d : ''); S.stack.push({ type: 'vaqt' }); }
   }
   function startApp() {
     S.error = null; S.fatal = null;
     var cached = loadCache();
-    if (cached && cached.ok) { accept(cached); D.now = Date.now(); loadedAt = Date.now(); }
+    if (cached && cached.ok) { accept(cached); D.now = Date.now(); loadedAt = Date.now(); lnkGo(false); }
     render();
     boot(!!cached);
   }
@@ -1580,7 +1729,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var rows = l.map(function (x) {
       var st = (x.blocked ? '<span class="chip c-red">kirish taqiqlangan</span>' : '') + (x.login ? (x.tmp ? '<span class="chip c-amber">vaqtinchalik parol</span>' : '<span class="chip c-green">parol bor</span>') : '<span class="chip c-gray">login yo\u2018q</span>');
       return '<div class="card" style="gap:10px"><div class="row" style="gap:12px;align-items:flex-start"><div class="av">' + initial(x.name) + '</div><div class="grow"><div class="nm">' + esc(x.name) + '</div><div class="xs">' + esc(x.pos || '\u2014') +
-        (x.login ? ' \u00b7 login: <b>' + esc(x.login) + '</b>' : '') + (x.ses ? ' \u00b7 ' + x.ses + ' ta ochiq kirish' : '') + (x.blocked && x.blockedBy ? ' \u00b7 taqiqlagan: ' + esc(x.blockedBy) : '') + '</div></div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">' + st + '</div></div>' +
+        (x.login ? ' \u00b7 login: <b>' + esc(x.login) + '</b>' : '') + (x.ses ? ' \u00b7 ' + x.ses + ' ta ochiq kirish' : '') + (x.bell ? ' \u00b7 bildirishnoma yoqilgan' : '') + (x.blocked && x.blockedBy ? ' \u00b7 taqiqlagan: ' + esc(x.blockedBy) : '') + '</div></div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">' + st + '</div></div>' +
         '<div class="btns"><button class="btn h44" data-act="staffPwAsk" data-sid="' + esc(x.sid) + '">' + (x.login ? 'Yangi parol berish' : 'Login va parol berish') + '</button>' +
         (x.blocked ? '<button class="btn h44 p" data-act="staffUnblock" data-sid="' + esc(x.sid) + '">Kirishni ochish</button>' : '<button class="btn h44 d" data-act="staffBlockAsk" data-sid="' + esc(x.sid) + '">Kirishni taqiqlash</button>') + '</div>' +
         (x.login ? '<button class="lnk" style="align-self:flex-start;color:var(--red)" data-act="pwResetAsk2" data-sid="' + esc(x.sid) + '">Parolni o\u2018chirish</button>' : '') + '</div>';
@@ -1804,7 +1953,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       var open = (co.reqs || []).filter(function (q) { return q.status !== 'Bajarildi' && q.status !== 'Bekor qilindi'; }).length, ask = (co.outq || []).filter(function (o) { return o.status === 'Yuborildi'; }).length;
       var kv = function (a, b) { return '<div class="kv"><span>' + a + '</span><b>' + (b || '\u2014') + '</b></div>'; };
       var ths = xbThreads(co.msgs), need = ths.filter(function (t) { return t.ask; }), newT = ths.filter(function (t) { return !t.ask; }).slice(0, 2), unr = newT.filter(function (t) { return t.unread; }).length;
-      v = '<header class="hdr"><div class="row">' + cabBrand() + right + '</div><h1>' + esc(co.name) + '</h1><div class="sub">' + esc(co.type || 'Korxona') + (co.inn ? ', STIR ' + esc(co.inn) : '') + (co.role ? ' \u00b7 siz: ' + esc(co.role) : '') + '</div>' + choose + '</header>' +
+      v = '<header class="hdr"><div class="row">' + cabBrand() + right + '</div><h1>' + esc(co.name) + '</h1><div class="sub">' + esc(co.type || 'Korxona') + (co.inn ? ', STIR ' + esc(co.inn) : '') + (co.role ? ' \u00b7 siz: ' + esc(co.role) : '') + '</div>' + choose + pnBar() + '</header>' +
         '<main class="main lift gap16"><div class="hcols"><div class="hc">' + cabState(f) +
         ((co.oh || []).length && co.oh[0].unread ? '<div class="list">' + cabRepRow(co.oh[0]) + '</div>' : '') +
         (need.length ? sect('Tasdiqlashingizni kutmoqda', cnt(need.length), '<div class="list">' + need.map(cabThrRow).join('') + '</div>') : '') +
@@ -1815,7 +1964,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         sect('Shartnoma', '', '<div class="card"><div class="grid2">' + kv('Tarif', esc(co.tariff)) + kv('Oylik to\u2018lov', co.pay ? sum(co.pay) + ' so\u2018m' : '') + kv('Shartnoma raqami', esc(co.cnum)) + kv('Amal qiladi', co.cdate ? isoTxt(co.cdate) + ' \u2013 ' + (co.cend ? isoTxt(co.cend) : 'muddatsiz') : '') + '</div></div>') +
         cabKeysSect(co) + '</div><div class="hc">' + sect('Oxirgi hujjatlar', (co.docs || []).length > 3 ? '<button class="lnk" data-act="cabTab" data-v="docs">Hammasi</button>' : '', (co.docs || []).length ? '<div class="list">' + co.docs.slice(0, 3).map(cabDocRow).join('') + '</div>' : emptyCard('Hali hujjat yo\u2018q')) +
         sect('Oxirgi so\u2018rovlaringiz', '', cabReqRows(co, 3)) +
-        cabPwCard() + '<div class="info">' + I.info + '<span>Yangi topshiriq berish uchun korxona guruhida AiManager botiga yozing' + (K.d.acc && K.d.acc.phone ? ' yoki qo\u2018ng\u2018iroq qiling: <a href="tel:' + esc(K.d.acc.phone.replace(/[^\d+]/g, '')) + '">' + esc(K.d.acc.phone) + '</a>' : '') + '.</span></div></div></div></main>';
+        cabBellCard() + cabPwCard() + '<div class="info">' + I.info + '<span>Yangi topshiriq berish uchun korxona guruhida AiManager botiga yozing' + (K.d.acc && K.d.acc.phone ? ' yoki qo\u2018ng\u2018iroq qiling: <a href="tel:' + esc(K.d.acc.phone.replace(/[^\d+]/g, '')) + '">' + esc(K.d.acc.phone) + '</a>' : '') + '.</span></div></div></div></main>';
     }
     return v + cabNav();
   }
@@ -1828,7 +1977,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   }
   function cabDrop(msg, out) {
     try { localStorage.removeItem('acc_cab'); localStorage.removeItem('acc_cab_boot'); } catch (e) {}
-    CAB = null; K.d = null; K.err = msg || null; K.out = !!out; K.busy = false; render();
+    pnDrop(); CAB = null; K.d = null; K.err = msg || null; K.out = !!out; K.busy = false; render();
   }
   function cabBoot(silent) {
     if (!CAB || !CAB.t) { K.err = null; render(); return; }
@@ -1839,6 +1988,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         K.d = res; K.err = null; K.at = Date.now();
         if (!res.list.some(function (c) { return c.cid === K.cid; })) K.cid = res.list[0] ? res.list[0].cid : null;
         try { localStorage.setItem('acc_cab_boot', JSON.stringify(res)); } catch (e) {}
+        lnkGo(true); pnSync();
       } else if (res && res.error !== 'session') { if (K.d) { if (!silent) toast(res.msg || 'Yangilab bo\u2018lmadi', true); } else K.err = res.msg || 'Yuklab bo\u2018lmadi'; }
       render();
     }).catch(function () { if (silent && K.d) return; K.busy = false; if (K.d) toast('Internetga ulanib bo\u2018lmadi', true); else K.err = 'Internetga ulanib bo\u2018lmadi. Sahifani yangilang.'; render(); });
@@ -1857,7 +2007,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       return;
     }
     try { K.d = JSON.parse(localStorage.getItem('acc_cab_boot') || 'null'); } catch (e) { K.d = null; }
-    if (K.d && K.d.list && K.d.list[0]) K.cid = K.d.list[0].cid;
+    if (K.d && K.d.list && K.d.list[0]) { K.cid = K.d.list[0].cid; lnkGo(false); }
     cabBoot();
   }
   // ---------- rahbar: mijoz kabinetini boshqarish ----------
@@ -3152,9 +3302,11 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (s.kind === 'menu') inner = '<h3>' + esc(D && D.me ? D.me.name : 'Ish markazi') + '</h3>' +
       (D && D.access ? '<button class="opt" data-act="accessOpen">\ud83d\udc65 Hodimlar kirishi (login va taqiq)</button>' : '') +
       '<button class="opt" data-act="pwOpen">\ud83d\udd11 Kirish paroli' + (D && D.pw && D.pw.set ? ' <span class="xs">(login: ' + esc(D.pw.login) + ')</span>' : '') + '</button>' +
+      (pnState() ? '<button class="opt" data-act="bellOpen">\ud83d\udd14 Bildirishnomalar <span class="xs">(' + (pnState() === 'on' ? 'yoqilgan' : 'o\u2018chirilgan') + ')</span></button>' : '') +
       (canInstall() ? '<button class="opt" data-act="install">\ud83d\udcf2 Telefonga o\u2018rnatish</button>' : '') +
       (tg ? '' : '<button class="opt" data-act="logoutAsk">Chiqish</button>') +
       '<div class="xs">Barcha qurilmalardagi kirishni birdaniga yopish uchun botga /chiqish deb yozing.</div><button class="btn h44" style="flex:none" data-act="sheetClose">Yopish</button>';
+    if (s.kind === 'bell') inner = '<h3>Bildirishnomalar</h3>' + bellBody() + '<button class="btn h44" style="flex:none" data-act="sheetClose">Yopish</button>';
     if (s.kind === 'pw') {
       var pset = D && D.pw && D.pw.set, needOld = pset && !tg;
       inner = (D && D.pw && D.pw.tmp ? '<div class="info">' + I.info + '<span>Bu parolni ' + esc(D.pw.by || 'rahbar') + ' bergan. Xavfsizlik uchun o\u2018zingizning parolingizni qo\u2018ying.</span></div>' : '') + '<h3>Kirish paroli</h3><div class="meta">' + (pset ? 'Login: <b>' + esc(D.pw.login) + '</b>' + (D.pw.at ? ', ' + dmy(D.pw.at) + ' da o\u2018rnatilgan' : '') : 'Brauzer va telefondagi ilovaga Telegram\u2019siz kirish uchun login va parol o\u2018rnating.') + '</div>' +
@@ -3400,7 +3552,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   function userBlock() {
     var nm = D && D.me ? D.me.name : '', pos = D && D.me ? (D.me.role === 'rahbar' ? 'Direktor' : D.me.pos || '') : '';
     var ini = nm.split(/\s+/).filter(function (w) { return w; }).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
-    return '<div class="nu"><div class="av2" aria-hidden="true">' + esc(ini || '?') + '</div><div class="who"><b>' + esc(nm) + '</b><span>' + esc(pos) + '</span></div>' +
+    return '<div class="nu"><div class="av2" aria-hidden="true">' + esc(ini || '?') + '</div><div class="who"><b>' + esc(nm) + '</b><span>' + esc(pos) + '</span></div>' + (pnState() ? '<button data-act="bellOpen" aria-label="Bildirishnomalar: ' + (pnState() === 'on' ? 'yoqilgan' : 'o\u2018chirilgan') + '" title="Bildirishnomalar">' + bellIcon(pnState() === 'on') + '</button>' : '') +
       '<button data-act="pwOpen" aria-label="Kirish paroli" title="Kirish paroli">' + I.lock.replace('width="13" height="13"', 'width="18" height="18"') + '</button><button data-act="reload" aria-label="Yangilash" title="Yangilash">' + I.ref + '</button>' + (tg ? '' : '<button data-act="logoutAsk" aria-label="Chiqish" title="Chiqish">' + I.out + '</button>') + '</div>';
   }
   function fabView() {
@@ -4208,6 +4360,29 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     lgStart: function () { loginStart(); },
     lgCancel: function () { S.login = { stage: 'start' }; render(); },
     menu: function () { S.sheet = { kind: 'menu' }; render(); },
+    bellOpen: function () { S.sheet = { kind: 'bell' }; render(); if (pnState() === 'off' && !pnInfo().key) pnKey().catch(function () {}); },
+    pnHide: function () { try { localStorage.setItem('acc_pn_off', '1'); } catch (e) {} render(); },
+    pnOn: function () {
+      if (PN.busy) return;
+      if (!pnCan()) { S.sheet = { kind: 'bell' }; render(); return; }
+      if (Notification.permission === 'granted') { pnSubscribe(); return; }
+      var done = false, fin = function (v) { if (done) return; done = true; if (v === 'granted') pnSubscribe(); else { toast(v === 'denied' ? 'Bildirishnoma taqiqlangan. Ruxsatni qurilma sozlamasidan oching' : 'Ruxsat berilmadi', true); render(); } };
+      try { var pr = Notification.requestPermission(fin); if (pr && pr.then) pr.then(fin, function () { fin('default'); }); } catch (e) { fin('default'); }
+    },
+    pnOff: function () {
+      if (PN.busy || !PN.sub) return;
+      var ep = PN.sub.endpoint, i = pnInfo();
+      pnCall('push_off', { endpoint: ep }).catch(function () {});
+      if (i && i.on) i.on = i.on.filter(function (x) { return x !== ep.slice(-24); });
+      pnDrop(); PN.want = null; try { localStorage.removeItem('acc_pn'); localStorage.setItem('acc_pn_off', '1'); } catch (e) {}
+      toast('Shu qurilmada bildirishnomalar o\u2018chirildi'); render();
+    },
+    pnTest: function () {
+      if (PN.busy || !PN.sub) return;
+      PN.busy = true; render();
+      pnCall('push_test', { endpoint: PN.sub.endpoint }).then(function (r) { PN.busy = false; toast((r && r.msg) || 'Yuborib bo\u2018lmadi', !(r && r.ok)); if (r && r.error === 'nosub') { PN.at = 0; if (pnInfo()) pnInfo().on = []; pnSync(); } render(); })
+        .catch(function () { PN.busy = false; toast('Internetga ulanib bo\u2018lmadi', true); render(); });
+    },
     logoutAsk: function () { S.sheet = { kind: 'logout' }; render(); },
     logout: function () { if (SES) call('logout').catch(function () {}); localLogout(); },
     install: function () {
@@ -4381,7 +4556,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     try { tg.ready(); tg.expand(); } catch (e) {}
     try { tg.BackButton.onClick(back); } catch (e) {}
   } else {
-    if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+    if ('serviceWorker' in navigator && window.isSecureContext) { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} }
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); instEv = e; render(); });
     window.addEventListener('appinstalled', function () { instEv = null; render(); });
     window.addEventListener('popstate', onPop);
@@ -4393,6 +4568,10 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (CABMODE) { if (K.d && CAB && !K.busy && Date.now() - (K.at || 0) > 180000) { K.at = Date.now(); cabBoot(true); } }
     else if (D && !S.busy && !S.sheet && !S.viewer && Date.now() - loadedAt > 180000) boot(true);
   });
+  if (!tg) {
+    pnInit(); pnSeen(); lnkStored();
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { pnSeen(); lnkStored(); } });
+  }
   if (CABMODE) cabStart();
   else if (!tg && !SES) { S.login = { stage: 'start' }; render(); }
   else startApp();
