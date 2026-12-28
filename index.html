@@ -431,6 +431,11 @@ label.lb{font-size:15px;font-weight:600}
 .shade{position:fixed;inset:0;z-index:20;background:rgba(10,13,20,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet{width:100%;max-width:560px;background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + var(--safe));display:flex;flex-direction:column;gap:12px}
 .sheet h3{margin:0;font-size:17px}
+.b2o{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;border:1px solid var(--input);border-radius:12px;background:var(--card);text-align:left}
+.b2o.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.b2o .grow{display:flex;flex-direction:column;gap:1px;min-width:0}
+.b2o i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--input)}
+.b2o.on i{border:6px solid var(--blue)}
 .opt{min-height:48px;border-radius:12px;border:1px solid var(--input);background:var(--card);font-size:15px;font-weight:600;text-align:left;padding:0 14px}
 .viewer{position:fixed;inset:0;z-index:30;background:#0B0E15;display:flex;flex-direction:column}
 .viewer .vb{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;color:#fff;font-size:14px}
@@ -1902,6 +1907,15 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<div class="info">' + I.info + '<span>Faqat sizda qoladi: ishga olish va bo\u2018shatish, lavozim, ruxsat berish, shaxsiy qaydlar, tarif va rekvizitlarni o\u2018zgartirish, zaxira nusxa. Bot skripti va Google jadvaliga hech kimga kirish ochilmaydi.</span></div></main>' +
       '<div class="foot"><div class="in"><button class="btn h48 ' + (ch ? 'p' : 'off') + '" data-act="permSave"' + (ch ? '' : ' disabled') + '>Saqlash</button><span class="hint">' + (ch ? 'O\u2018zgarish haqida hodimga botda xabar boradi' : 'Kerakli bo\u2018limni yoqing') + '</span></div></div>';
   }
+  function boss2Sect() {
+    if (D.me.role !== 'rahbar') return '';
+    var l = D.boss2 || [];
+    if (D.me.alt) return '<div class="info">' + I.info + '<span>Siz ikkinchi hisobingizdan kirgansiz, hamma narsa ochiq. Hisobni uzish yoki yangisini ulash asosiy hisobingizdan qilinadi.</span></div>';
+    return sect('Sizning boshqa hisoblaringiz', '', (l.length ? '<div class="list">' + l.map(function (x) {
+        return '<div class="rx" style="align-items:center"><div class="grow"><b>' + esc(x.name) + '</b><div class="xs">To\u2018liq rahbar huquqi' + (x.ses ? ' \u00b7 ' + x.ses + ' ta ochiq kirish' : '') + '</div></div><button class="lnk" style="color:var(--red)" data-act="b2OffAsk" data-sid="' + esc(x.sid) + '">Uzish</button></div>'; }).join('') + '</div>' : '') +
+      (l.length < 2 ? '<button class="dash s" data-act="b2Ask">' + I.plus + 'Ikkinchi hisobimni ulash</button>' : '') +
+      (l.length ? '' : '<div class="xs" style="line-height:1.5">Boshqa Telegram hisobingiz ro\u2018yxatda hodim bo\u2018lib tursa, uni shu yerda o\u2018zingizga ulaysiz. Shunda undan ham hamma narsa ochiq bo\u2018ladi.</div>'));
+  }
   function accessView() {
     var l = D.access || [];
     var rows = l.map(function (x) {
@@ -1915,7 +1929,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     }).join('');
     return backBar(D.me.role === 'rahbar' ? 'Kirish va ruxsatlar' : 'Hodimlar kirishi', refBtn()) + '<main class="main gap16">' +
       '<div class="info">' + I.info + '<span>Bu yerda hodimlarga brauzer va telefondagi ilova uchun login-parol berasiz yoki kirishini taqiqlaysiz. ' + (D.me.role === 'rahbar' ? '\u00abRuxsatlar\u00bbda qo\u2018shimcha bo\u2018lim ochasiz. Login-parolni Ish boshqaruvchi ham buxgalter, stajor va operatorlarga bera oladi, har amali haqida sizga xabar keladi. Ruxsatni faqat siz berasiz.' : 'Siz buxgalter, stajor va operatorlar kirishini boshqarasiz, har amal haqida rahbarga xabar boradi.') + '</span></div>' +
-      (rows || emptyCard('Hodim yo\u2018q')) + '</main>';
+      boss2Sect() + (D.me.role === 'rahbar' && rows ? sect('Hodimlar', '', rows) : rows || emptyCard('Hodim yo\u2018q')) + '</main>';
   }
   // ---------- O'QUV REJASI ----------
   var UQT = { D: 'Dars', M: 'Missiya', I: 'Imtihon', L: 'Loyiha' }, UQP = { 1: 'Har ish kuni 1 dars', 2: '2 ish kunida 1 dars', 3: '3 ish kunida 1 dars' };
@@ -3945,6 +3959,18 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         '<div class="xs">Parolni hodimga o\u2018zingiz ayting (yuzma-yuz yoki telefonda). Bot unga faqat loginni yuboradi. Birinchi kirgandan keyin u parolni o\u2018zi almashtiradi. Kamida 8 belgi, harf va raqam aralash.</div>' +
         '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="staffPwSave">Saqlash</button></div>';
     }
+    if (s.kind === 'boss2') {
+      inner = '<h3>Qaysi hisob sizniki?</h3><div class="xs" style="line-height:1.55">Tanlangan hisob ilovada siz kabi hamma narsani ko\u2018radi va o\u2018zgartira oladi. U hodimlar ro\u2018yxatidan chiqadi: davomat va hisobotlarga kirmaydi.</div>' +
+        '<div class="col" style="gap:8px" role="radiogroup">' + (D.access || []).map(function (x) { var on = s.sid === x.sid;
+          return '<button class="b2o' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-act="b2Pick" data-sid="' + esc(x.sid) + '"><span class="grow"><b>' + esc(x.name) + '</b><span class="xs">' + esc(x.pos || '\u2014') + '</span></span><i></i></button>'; }).join('') + '</div>' +
+        '<div class="xs" style="line-height:1.55">Keyin botdagi asosiy hisobingizga tasdiq keladi. Uni 15 daqiqa ichida bosasiz.</div>' +
+        '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 ' + (s.sid ? 'p' : 'off') + '" data-act="b2Send"' + (s.sid ? '' : ' disabled') + '>Tasdiq yuborish</button></div>';
+    }
+    if (s.kind === 'boss2off') {
+      var b2x = (D.boss2 || []).filter(function (x) { return x.sid === s.sid; })[0] || {};
+      inner = '<h3>' + esc(b2x.name || '') + ' uzilsinmi?</h3><div class="xs" style="line-height:1.55">Bu hisobdagi ochiq kirishlar darhol yopiladi va u ilovaga kira olmaydi. Hodim sifatida qaytarish uchun hodim kartasida qayta ishga olasiz.</div>' +
+        '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 d" data-act="b2Off">Uzish</button></div>';
+    }
     if (s.kind === 'staffBlock') {
       var sbx = accById(s.sid) || {};
       inner = '<h3>' + esc(sbx.name || '') + 'ning ilovaga kirishini taqiqlaysizmi?</h3>' +
@@ -4450,6 +4476,11 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         render();
       }).catch(function () { S.busy = false; toast('Internetga ulanib bo\u2018lmadi', true); render(); });
     },
+    b2Ask: function () { S.sheet = { kind: 'boss2', sid: '' }; render(); },
+    b2Pick: function (el) { S.sheet.sid = attr(el, 'sid'); render(); },
+    b2Send: function () { if (S.sheet && S.sheet.sid) run('boss_link', { sid: S.sheet.sid }); },
+    b2OffAsk: function (el) { S.sheet = { kind: 'boss2off', sid: attr(el, 'sid') }; render(); },
+    b2Off: function () { run('boss_unlink', { sid: S.sheet.sid }); },
     staffBlockAsk: function (el) { S.sheet = { kind: 'staffBlock', sid: attr(el, 'sid') }; render(); },
     staffBlock: function () { run('staff_block', { sid: S.sheet.sid, on: true }); },
     staffUnblock: function (el) { run('staff_block', { sid: attr(el, 'sid'), on: false }); },
