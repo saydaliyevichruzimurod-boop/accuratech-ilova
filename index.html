@@ -225,6 +225,30 @@ button.li{width:100%;background:transparent;border-left:0;border-right:0;border-
 .msg .mf{display:flex;gap:14px;flex-wrap:wrap}
 .msg .mf .lnk{display:inline-flex;gap:6px;align-items:center}
 .msg.new{background:var(--tint)}
+/* Vaqt belgilash va rentabellik */
+.vq{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line2)}
+.vq:last-child{border-bottom:0}
+.vq .nm{overflow-wrap:anywhere}
+.vq .step{flex:none;display:flex;align-items:center;gap:2px}
+.vq .step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--input);background:var(--card);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+.vq .step button:disabled{opacity:.35}
+.vq .step b{min-width:58px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+.vq .step b.z{color:var(--muted);font-weight:500}
+.vq.on{background:var(--tint)}
+.rn{display:flex;flex-direction:column;gap:8px;padding:14px;border-bottom:1px solid var(--line2);width:100%;background:transparent;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.rn:last-child{border-bottom:0}
+.rn .top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.rn .nums{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted)}
+.rn .nums b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.rn .m{height:6px;border-radius:6px;background:var(--line2);overflow:hidden}
+.rn .m i{display:block;height:100%;border-radius:6px}
+.todo{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line2)}
+.todo:last-child{border-bottom:0}
+.todo .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--input);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:transparent}
+.todo.ok .dot{background:var(--green);border-color:var(--green);color:#fff}
+.cost{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center}
+.list.vql{overflow:hidden}
+.cost .inp{text-align:right;font-variant-numeric:tabular-nums}
 /* Kabinet yozishmasi: suhbat, tasdiqlash */
 .thr{display:flex;flex-direction:column;gap:12px}
 .bb{align-self:flex-start;max-width:min(640px,90%);min-width:min(260px,80%);background:var(--card);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
@@ -360,18 +384,18 @@ input.inp{width:100%;border:1px solid var(--input);border-radius:12px;padding:12
   html.desk .sheet{border-radius:18px;padding-bottom:18px;max-width:520px}
   html.desk.wide .cols2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
   html.desk .login{min-height:100vh}
-  html.desk .nav{width:248px}
+  html.desk .nav,html.desk .nav.sub{width:248px}
   html.desk .wrap{padding-left:248px}
   html.desk .foot{left:248px}
   html.desk .nav button{position:relative}
   html.desk .nav button.on::before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--bronze)}
   html.desk .nav button .nbd{position:static;margin-left:auto}
-  html.desk .nav .nu{display:flex;align-items:center;gap:10px;margin-top:auto;padding:14px 8px 4px;border-top:1px solid rgba(236,232,223,.12)}
+  html.desk .nav .nu{display:flex;flex-wrap:wrap;align-items:center;gap:10px 6px;margin-top:auto;padding:14px 8px 4px;border-top:1px solid rgba(236,232,223,.12)}
   html.desk .nav .nu .av2{width:36px;height:36px;border-radius:50%;background:var(--champ);color:var(--navy);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
-  html.desk .nav .nu .who{flex:1;min-width:0;display:flex;flex-direction:column}
+  html.desk .nav .nu .who{flex:1 1 calc(100% - 60px);min-width:0;padding-left:4px;display:flex;flex-direction:column}
   html.desk .nav .nu .who b{color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  html.desk .nav .nu .who span{color:var(--navy-muted);font-size:12px}
-  html.desk .nav .nu button{width:32px;height:32px;padding:0;justify-content:center;border-radius:8px;flex:none}
+  html.desk .nav .nu .who span{color:var(--navy-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.desk .nav .nu button{height:36px;padding:0;justify-content:center;border-radius:8px;flex:1 1 56px;background:rgba(236,232,223,.07)}
   html.desk .nav .nu button::before{display:none}
   html.desk .nav .ninst{height:40px;margin:8px 0 0;border:1px solid rgba(236,232,223,.25)!important;justify-content:center!important;color:var(--on-navy)!important}
   html.desk .hdr .row,html.desk .hdr .instbar{display:none}
@@ -484,7 +508,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   var app = document.getElementById('app'), fpick = document.getElementById('fpick');
   var D = null, loadedAt = 0;
   var S = { tab: null, stack: [], filter: {}, q: '', form: null, sub: null, sheet: null, busy: false, toast: null, error: null, fatal: null,
-    files: {}, viewer: null, attDay: null, report: {}, repPeriod: 'week', pickFor: null, leaveForm: null, noteForm: null, clientForm: null, cq: '', recForm: null, tplForm: null, kpiM: null, kpiData: {}, lrForm: null, eodEdit: false, eodText: null, imp: null, staffSeg: 'list', clSeg: 'list', oqForm: null, mtForm: null, mtAct: null, lvExt: null };
+    files: {}, viewer: null, attDay: null, report: {}, rent: {}, rentPer: '', vq: null, vqOrd: null, repPeriod: 'week', pickFor: null, leaveForm: null, noteForm: null, clientForm: null, cq: '', recForm: null, tplForm: null, kpiM: null, kpiData: {}, lrForm: null, eodEdit: false, eodText: null, imp: null, staffSeg: 'list', clSeg: 'list', oqForm: null, mtForm: null, mtAct: null, lvExt: null };
 
   // ---------- yordamchilar ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -591,7 +615,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (!silent) { S.busy = true; render(); }
     call('boot').then(function (res) {
       S.busy = false;
-      if (res && res.ok) { S.error = null; S.fatal = null; accept(res); S.report = {}; if (S.tab === 'report') loadReport(); if (!tg && D.pw && D.pw.tmp && !S.pwAsked && !S.sheet) { S.pwAsked = true; S.sheet = { kind: 'pw', login: D.pw.login || '', old: '', pass: '', pass2: '' }; } }
+      if (res && res.ok) { S.error = null; S.fatal = null; accept(res); S.report = {}; S.rent = {}; if (S.vq && !S.vq.dirty) S.vq = null; vqLink(); if (S.tab === 'report') loadReport(); if (!tg && D.pw && D.pw.tmp && !S.pwAsked && !S.sheet) { S.pwAsked = true; S.sheet = { kind: 'pw', login: D.pw.login || '', old: '', pass: '', pass2: '' }; } }
       else if (res && (res.error === 'auth' || res.error === 'noaccess')) { S.fatal = res.msg; D = null; }
       else if (!D) S.error = (res && res.msg) || 'Ma\u2018lumot olinmadi';
       else toast((res && res.msg) || 'Yangilab bo\u2018lmadi', true);
@@ -788,6 +812,9 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     S.login = { stage: 'start', err: msg || null };
     render();
   }
+  // Bot xabaridagi «Korxonalar bo'yicha vaqt» tugmasi shu sahifani ochadi (?v=vaqt)
+  var VLINK = /[?&]v=vaqt\b/.test(location.search);
+  function vqLink() { if (!VLINK || !D || !D.me) return; VLINK = false; if (D.tlog && !S.stack.length && !S.sheet) { S.vqOrd = null; vqLoad(D.tlog.days.length ? D.tlog.days[0].d : ''); S.stack.push({ type: 'vaqt' }); } }
   function startApp() {
     S.error = null; S.fatal = null;
     var cached = loadCache();
@@ -1260,7 +1287,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     cd.loading = true;
     call('client_card', { cid: cid }).then(function (res) {
       cd.loading = false;
-      if (res && res.ok) { cd.c = res.client; cd.tl = res.timeline || []; cd.tasks = res.tasks || null; cd.reps = res.reps || []; cd.msgs = res.msgs || []; cd.tax = res.tax || []; cd.err = null; } else cd.err = (res && res.msg) || 'Ochib bo\u2018lmadi';
+      if (res && res.ok) { cd.c = res.client; cd.tl = res.timeline || []; cd.tasks = res.tasks || null; cd.reps = res.reps || []; cd.msgs = res.msgs || []; cd.tax = res.tax || []; cd.rent = res.rent || null; cd.err = null; } else cd.err = (res && res.msg) || 'Ochib bo\u2018lmadi';
       render(); if (after) after();
     }).catch(function () { cd.loading = false; if (!cd.tl) cd.err = 'Internetga ulanib bo\u2018lmadi'; render(); });
   }
@@ -1292,6 +1319,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         (ce ? '<div class="xs" style="color:' + ce.color + ';font-weight:600">' + esc(ce.text) + '</div>' : '') +
         (!c.tariff && !c.fee && !c.cnum ? '<div class="xs">Tarif va shartnoma hali kiritilmagan \u2014 \u00abTahrirlash\u00bb orqali qo\u2018shing.</div>' : '') + '</div>');
       if (D.fin) money += finSection(cid);
+      money += rentSection(cd);
       var cdocs = (D.docs || []).filter(function (d) { return d.cid === cid; });
       money += sect('Hujjatlar', '<button class="lnk" data-act="docSet">Sozlamalar</button>', '<div class="btns"><button class="btn h44" data-act="docMakeAsk" data-type="contract" data-cid="' + esc(cid) + '">Shartnoma tayyorlash</button>' +
         '<button class="btn h44" data-act="docMakeAsk" data-type="invoice" data-cid="' + esc(cid) + '">To\u2018lov hisobi</button></div>' + (cdocs.length ? '<div class="list">' + cdocs.slice(0, 8).map(function (d) { return docRow(d, false); }).join('') + '</div>' : ''));
@@ -1855,8 +1883,9 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       (cands.length ? '<button class="btn p h44" style="flex:none;padding:0 18px" data-act="billRunAsk">Hisoblarni yozish</button>' : '') + '</div>' +
       '<div class="row" style="gap:12px;padding-top:12px;border-top:1px solid var(--line2)"><button class="sw' + (F.auto ? ' on' : '') + '" role="switch" aria-checked="' + !!F.auto + '" aria-label="Har oy avtomatik yozish" data-act="billAuto"><i></i></button>' +
       '<div class="grow"><div style="font-size:14px;font-weight:600">Har oyning 1-sanasida o\u2018zi yozilsin</div><div class="xs">' + (F.auto ? 'Yoqilgan. Keyingisi: ' + perTxt(perNext(F.last || F.per)) : 'O\u2018chirilgan. Oylik to\u2018lovi kiritilgan faol mijozlarga yoziladi') + '. To\u2018lov muddati \u2014 oyning ' + F.dueDay + '-kuni.</div></div></div></div>';
-    var segs = [['debt', 'Qarzdorlar', debtors.length], ['pay', 'To\u2018lovlar', (F.pays || []).filter(function (x) { return x.status !== 'Bekor qilindi'; }).length], ['bill', 'Hisoblar', (F.bills || []).filter(function (x) { return x.status !== 'Bekor qilindi'; }).length], ['docs', 'Hujjatlar', (D.docs || []).length]];
-    var chips = '<div class="chips">' + segs.map(function (x) { return '<button class="fc' + (seg === x[0] ? ' on' : '') + '" data-act="finSeg" data-v="' + x[0] + '" aria-pressed="' + (seg === x[0]) + '">' + x[1] + ' <span>' + x[2] + '</span></button>'; }).join('') + '</div>';
+    var segs = [['debt', 'Qarzdorlar', debtors.length], ['pay', 'To\u2018lovlar', (F.pays || []).filter(function (x) { return x.status !== 'Bekor qilindi'; }).length], ['bill', 'Hisoblar', (F.bills || []).filter(function (x) { return x.status !== 'Bekor qilindi'; }).length], ['docs', 'Hujjatlar', (D.docs || []).length], ['rent', 'Rentabellik', '']];
+    var chips = '<div class="chips fchips">' + segs.map(function (x) { return '<button class="fc' + (seg === x[0] ? ' on' : '') + '" data-act="finSeg" data-v="' + x[0] + '" aria-pressed="' + (seg === x[0]) + '">' + x[1] + (x[2] === '' ? '' : ' <span>' + x[2] + '</span>') + '</button>'; }).join('') + '</div>';
+    if (seg === 'rent') return wtop('Mijozlar', refBtn(), segClients()) + '<main class="main wide gap16">' + chips + rentBody() + '</main>';
     var body = '';
     if (seg === 'debt') body = (debtors.length ? '<div class="list">' + debtors.map(debtRow).join('') + '</div>' : emptyCard('Muddati o\u2018tgan to\u2018lov yo\u2018q')) +
       (waiting.length ? sect('Muddati kelmagan', '<span class="meta">' + waiting.length + ' ta</span>', '<div class="list">' + waiting.map(function (o) {
@@ -2442,6 +2471,111 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     return sect('Kunlik hisobot', '', '<div class="card" style="gap:10px"><label class="sr" for="eodt">Bugun nima qildingiz?</label><textarea id="eodt" rows="3" data-in="eodText" maxlength="2000" placeholder="Bugun nima qildingiz? 2\u20133 jumlada">' + esc(v) + '</textarea>' +
       '<div class="btns">' + (S.eodEdit ? '<button class="btn h44" data-act="eodCancel">Bekor</button>' : '') + '<button class="btn p h44" data-act="eodSend">Yuborish</button></div><span class="xs">Rahbarga kechki hisobot bilan boradi.</span></div>');
   }
+  // ---------- Korxonalar bo'yicha vaqt (buxgalter) ----------
+  var VSTEP = 30;
+  function vqTxt(m) { m = Math.round(+m || 0); var h = Math.floor(m / 60), r = m % 60; return h ? h + ' soat' + (r ? ' ' + r + ' daq' : '') : r + ' daq'; }
+  function vqShort(m) { return Math.floor(m / 60) + ':' + p2(m % 60); }
+  function vqDay(d) { return D && D.tlog ? D.tlog.days.filter(function (x) { return x.d === d; })[0] : null; }
+  function vqDayTxt(x, long) { var t = todayIso(); return x.d === t ? 'Bugun' : (long ? x.wd + ', ' : x.wd.slice(0, 3) + ' ') + x.d.slice(8) + '.' + x.d.slice(5, 7); }
+  function vqSum(o) { var t = +o.inner || 0; Object.keys(o.it).forEach(function (c) { t += o.it[c]; }); return t; }
+  function vqLoad(d) {
+    var x = vqDay(d) || (D.tlog && D.tlog.days[0]);
+    if (!x) { S.vq = null; return; }
+    var it = {}; x.items.forEach(function (i) { it[i.cid] = i.min; });
+    S.vq = { d: x.d, it: it, inner: x.inner || 0, dirty: false };
+  }
+  function vqOrder() {   // ko'p ishlatiladigan korxonalar yuqorida; belgilash paytida tartib o'zgarmaydi
+    var w = {}; D.tlog.days.forEach(function (x) { x.items.concat(x.hint || []).forEach(function (i) { w[i.cid] = (w[i.cid] || 0) + i.min; }); });
+    return D.tlog.clients.slice().sort(function (a, b) { return (w[b.cid] || 0) - (w[a.cid] || 0) || a.name.localeCompare(b.name); });
+  }
+  function vqBlock() {
+    if (!D.tlog || !D.tlog.days.length) return '';
+    var x = D.tlog.days[0], isT = x.d === todayIso(), t = vqSum({ inner: x.inner, it: x.items.reduce(function (o, i) { o[i.cid] = i.min; return o; }, {}) }), miss = D.tlog.days.slice(isT ? 1 : 0).filter(function (q) { return !q.saved; }).length;
+    if (!isT && !miss) return '';
+    return sect('Korxonalar bo\u2018yicha vaqt', '', '<div class="card" style="gap:10px"><div class="row" style="gap:12px;flex-wrap:wrap"><div class="grow" style="min-width:180px"><div class="nm">' +
+      (!isT ? 'Oldingi kunlar' : x.saved ? 'Bugun: ' + vqTxt(t) : 'Bugun hali belgilanmagan') + '</div><div class="xs">' + (miss ? 'Oldingi ' + miss + ' ish kuni belgilanmagan' : 'Oldingi kunlar belgilangan') + '</div></div>' +
+      '<button class="btn h44' + (isT && x.saved ? '' : ' p') + '" style="flex:none;padding:0 18px" data-act="vqOpen">' + (isT && x.saved ? 'O\u2018zgartirish' : 'Belgilash') + '</button></div></div>');
+  }
+  function vqRow(id, name, m, sub) {
+    return '<div class="vq' + (m ? ' on' : '') + '"><div class="grow"><div class="nm">' + esc(name) + '</div>' + (sub ? '<div class="xs">' + sub + '</div>' : '') + '</div><div class="step"><button data-act="vqStep" data-id="' + esc(id) + '" data-v="-1" aria-label="' + esc(name) + ': 30 daqiqa kamaytirish"' + (m ? '' : ' disabled') + '>\u2212</button>' +
+      '<b class="' + (m ? '' : 'z') + '" aria-live="polite">' + vqShort(m) + '</b><button data-act="vqStep" data-id="' + esc(id) + '" data-v="1" aria-label="' + esc(name) + ': 30 daqiqa qo\u2018shish">+</button></div></div>';
+  }
+  function vqView() {
+    if (!D.tlog || !D.tlog.days.length) return backBar('Korxonalar bo\u2018yicha vaqt') + '<main class="main gap16">' + emptyCard('Vaqt belgilash hozir yoqilmagan yoki sizga korxona biriktirilmagan') + '</main>';
+    if (!S.vq || !vqDay(S.vq.d)) vqLoad(D.tlog.days[0].d);
+    var o = S.vq, x = vqDay(o.d), t = vqSum(o), i = D.tlog.days.indexOf(x), prev = D.tlog.days.slice(i + 1).filter(function (q) { return q.saved; })[0];
+    if (!S.vqOrd || S.vqOrd.length !== D.tlog.clients.length) S.vqOrd = vqOrder();
+    var chips = '<div class="chips fchips" role="group" aria-label="Kun">' + D.tlog.days.map(function (q) { return '<button class="fc' + (q.d === o.d ? ' on' : '') + '" data-act="vqDay" data-v="' + esc(q.d) + '" aria-pressed="' + (q.d === o.d) + '">' + (q.saved ? '\u2713 ' : '') + esc(vqDayTxt(q)) + '</button>'; }).join('') + '</div>';
+    var fill = !t && (prev || (x.hint && x.hint.length)) ? '<div class="btns">' + (prev ? '<button class="btn h44" data-act="vqCopy">' + esc(vqDayTxt(prev)) + ' kunidagidek</button>' : '') + (x.hint && x.hint.length ? '<button class="btn h44" data-act="vqHint">Vazifalardan olish</button>' : '') + '</div>' : '';
+    var diff = x.plan - t, foot = '<div class="row" style="justify-content:space-between;gap:12px"><b>' + vqTxt(t) + '</b><span class="xs">' + (!x.plan ? 'dam olish kuni' : diff > 0 ? 'ish vaqtidan ' + vqTxt(diff) + ' qoldi' : diff < 0 ? 'ish vaqtidan ' + vqTxt(-diff) + ' ko\u2018p' : 'ish vaqti to\u2018liq') + '</span></div>' +
+      '<button class="btn h48 ' + (t && o.dirty ? 'p' : 'off') + '" data-act="vqSave"' + (t && o.dirty ? '' : ' disabled') + '>' + (x.saved && !o.dirty ? 'Saqlangan' : 'Saqlash') + '</button>';
+    return backBar('Korxonalar bo\u2018yicha vaqt') + '<main class="main gap16" style="padding-bottom:calc(150px + var(--safe))">' + chips +
+      '<div class="meta">' + esc(vqDayTxt(x, true)) + ': qaysi korxonaga qancha vaqt ketdi? Taxminan belgilasangiz ham bo\u2018ladi.</div>' + fill +
+      '<div class="list vql">' + S.vqOrd.map(function (c) { return vqRow(c.cid, c.name, o.it[c.cid] || 0, ''); }).join('') + '</div>' +
+      '<div class="list vql">' + vqRow('_', 'Ichki ishlar', o.inner, 'yig\u2018ilish, o\u2018qish, umumiy ishlar') + '</div></main><div class="foot"><div class="in">' + foot + '</div></div>';
+  }
+  // ---------- Rentabellik (faqat rahbar) ----------
+  var RV = { loss: ['Zarar', 'c-red', 'var(--red)'], thin: ['Foydasi kam', 'c-amber', 'var(--amber)'], good: ['Foydali', 'c-green', 'var(--green)'], nofee: ['To\u2018lov kiritilmagan', 'c-gray', 'var(--gray)'], nocost: ['Xarajat kiritilmagan', 'c-gray', 'var(--gray)'], low: ['Kam ma\u2018lumot', 'c-gray', 'var(--input)'], notime: ['Vaqt belgilanmagan', 'c-gray', 'var(--input)'] };
+  function loadRent(per, force) {
+    var k = per || '';
+    if (S.rent[k] && !S.rent[k].err && !force) return;
+    S.rent[k] = { loading: true };
+    call('rent', { per: k }).then(function (r) { if (r && r.ok) { S.rent[k] = r; if (!S.rentPer) S.rentPer = r.per; S.rent[r.per] = r; } else S.rent[k] = { err: (r && r.msg) || 'Olinmadi' }; render(); })
+      .catch(function () { S.rent[k] = { err: 'Internetga ulanib bo\u2018lmadi' }; render(); });
+  }
+  function rentAfter() { S.rent = {}; loadRent(S.rentPer || ''); var tp = top(); if (tp && tp.type === 'client') loadCard(tp.cid); }
+  function r10(v) { return Math.round((+v || 0) / 10000) * 10000; }   // tannarx taxminiy son — 10 000 so'mgacha yaxlitlanadi
+  function vq30(m) { return m && m < 30 ? vqTxt(m) : vqTxt(Math.round(m / 30) * 30); }
+  function rentRow(x, tg0) {
+    var v = RV[x.v], sig = x.v === 'loss' || x.v === 'thin' || x.v === 'good', w = x.fee && x.cost ? Math.min(100, Math.round(x.cost * 100 / x.fee)) : 0;
+    var nums = [];
+    if (x.min) nums.push('<span>Vaqt <b>' + (x.est ? '\u2248 ' : '') + vq30(x.min) + '</b></span>');
+    if (x.cost) nums.push('<span>Tannarx <b>' + sum(r10(x.cost)) + '</b></span>');
+    if (x.fee) nums.push('<span>To\u2018lov <b>' + sum(x.fee) + '</b></span>');
+    if (x.done) nums.push('<span>Bajarilgan vazifa <b>' + x.done + '</b></span>');
+    if (x.reqs || x.msgs) nums.push('<span>Murojaat <b>' + (x.reqs + x.msgs) + '</b></span>');
+    return '<button class="rn" data-act="clientOpen" data-cid="' + esc(x.cid) + '"><div class="top"><div style="min-width:0"><div class="nm">' + esc(x.name) + '</div>' + (x.resp ? '<div class="xs">' + esc(x.resp) + '</div>' : '') + '</div>' +
+      '<div style="flex:none;text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end"><span class="chip ' + v[1] + '">' + v[0] + '</span>' + (sig ? '<span class="amt" style="color:' + v[2] + '">' + (x.profit > 0 ? '+' : x.profit < 0 ? '\u2212' : '') + sum(Math.abs(x.fee - r10(x.cost))) + '</span>' : '') + '</div></div>' +
+      (nums.length ? '<div class="nums">' + nums.join('') + '</div>' : '') + (sig ? '<div class="m" role="img" aria-label="Tannarx to\u2018lovning ' + Math.round(x.cost * 100 / x.fee) + ' foizi"><i style="width:' + w + '%;background:' + v[2] + '"></i></div>' : '') +
+      (x.need && x.need > x.fee ? '<div class="xs" style="color:var(--ink)">' + tg0 + '% foyda uchun oylik to\u2018lov kamida <b>' + sum(x.need) + ' so\u2018m</b> bo\u2018lishi kerak</div>' : '') + '</button>';
+  }
+  function rentBody() {
+    var k = S.rentPer || '', R = S.rent[k];
+    if (!R) { loadRent(k); R = S.rent[k]; }
+    if (R.loading) return spinCard();
+    if (R.err) return '<div class="card empty">' + esc(R.err) + '<button class="btn h44" style="flex:none" data-act="rentRef">Qayta urinish</button></div>';
+    var u = R.sum, act = R.staff.filter(function (x) { return x.active; }), face = R.staff.filter(function (x) { return x.face; }), noCost = act.filter(function (x) { return !x.cost; }), noFee = rentNoFee(), lowS = face.filter(function (x) { return x.low; });
+    var pers = R.pers.length > 1 ? '<div class="chips fchips" role="group" aria-label="Oy">' + R.pers.map(function (q) { return '<button class="fc' + (q === R.per ? ' on' : '') + '" data-act="rentPer" data-v="' + q + '" aria-pressed="' + (q === R.per) + '">' + capF(perTxt(q)) + '</button>'; }).join('') + '</div>' : '<div class="nm">' + capF(perTxt(R.per)) + '</div>';
+    function todo(ok, t, sub, btn) { return '<div class="todo' + (ok ? ' ok' : '') + '"><span class="dot">\u2713</span><div class="grow"><div class="nm">' + t + '</div><div class="xs">' + sub + '</div></div>' + (btn || '') + '</div>'; }
+    var ready = !noCost.length && !noFee.length && !lowS.length && face.length;
+    var setup = ready ? '' : sect('Hisob aniq chiqishi uchun', '', '<div class="list">' +
+      todo(!noCost.length, 'Hodimlar xarajati', act.length - noCost.length + ' / ' + act.length + ' hodimda kiritilgan', '<button class="btn h44' + (noCost.length ? ' p' : '') + '" style="flex:none;padding:0 16px" data-act="rentCostAsk">' + (noCost.length ? 'Kiritish' : 'O\u2018zgartirish') + '</button>') +
+      todo(!noFee.length, 'Oylik to\u2018lovlar', noFee.length ? noFee.length + ' ta faol mijozda kiritilmagan' : 'Hamma faol mijozda kiritilgan', noFee.length ? '<button class="btn h44 p" style="flex:none;padding:0 16px" data-act="feeBulkAsk">Kiritish</button>' : '') +
+      todo(!lowS.length && face.length > 0, 'Buxgalterlar vaqti', !face.length ? 'Faol buxgalter yo\u2018q' : !R.on ? 'Vaqt belgilash o\u2018chirilgan' : lowS.length ? esc(lowS.map(function (x) { return first(x.name) + ' ' + x.nLog + ' kun'; }).join(', ')) + '. Xulosa uchun oyiga kamida ' + R.minDays + ' kun kerak' : 'Yetarli', '') + '</div>');
+    var tiles = '<div class="tiles fint"><div class="tile c-red"><b>' + u.loss + '</b><span>Zarar keltiryapti</span></div><div class="tile c-amber"><b>' + u.thin + '</b><span>Foydasi ' + R.target + '% dan kam</span></div>' +
+      '<div class="tile c-green"><b>' + u.good + '</b><span>Foydali</span></div><div class="tile c-gray"><b>' + (u.low + u.notime + u.nofee + u.nocost) + '</b><span>Ma\u2018lumot yetarli emas</span></div></div>';
+    var staff = R.staff.filter(function (x) { return x.face; }).map(function (x) {
+      return '<div class="li" style="flex-wrap:wrap"><div class="grow" style="min-width:170px"><div class="nm">' + esc(x.name) + '</div><div class="xs">' + x.nLog + ' / ' + x.passed + ' ish kuni belgilangan' + (x.clMin ? ', mijozlarga ' + vq30(x.clMin) + ' (' + x.hours + ' soatdan)' : '') + '</div></div>' +
+        '<span class="amt">' + (x.cost ? sum(Math.round(x.hour / 1000) * 1000) + ' so\u2018m/soat' : '<span class="xs">xarajat kiritilmagan</span>') + '</span></div>';
+    }).join('');
+    var set = '<div class="card" style="gap:12px"><div class="row" style="gap:12px;flex-wrap:wrap"><div class="grow" style="min-width:200px"><div class="nm">Xarajatlar va mo\u2018ljal foyda</div><div class="xs">Umumiy xarajat ' + (R.over ? sum(R.over) + ' so\u2018m' : 'kiritilmagan') + ', mo\u2018ljal foyda ' + R.target + '%</div></div><button class="btn h44" style="flex:none;padding:0 18px" data-act="rentCostAsk">O\u2018zgartirish</button></div>' +
+      '<div class="row" style="gap:12px;padding-top:12px;border-top:1px solid var(--line2)"><button class="sw' + (R.on ? ' on' : '') + '" role="switch" aria-checked="' + !!R.on + '" aria-label="Buxgalterlar har kuni vaqt belgilasin" data-act="tlogTog"><i></i></button><div class="grow"><div style="font-size:14px;font-weight:600">Buxgalterlar har kuni vaqt belgilasin</div><div class="xs">Ilovada va kunlik hisobot so\u2018rovi ostida tugma chiqadi</div></div></div></div>';
+    return pers + (R.cur && u.n ? '<div class="xs">Oy tugamagan: vaqt belgilangan kunlar bo\u2018yicha butun oyga hisoblab ko\u2018rsatiladi.</div>' : '') + setup + tiles +
+      sect('Mijozlar', '<span class="meta">' + R.list.length + ' ta</span>', R.list.length ? '<div class="list">' + R.list.map(function (x) { return rentRow(x, R.target); }).join('') + '</div>' : emptyCard('Mijoz yo\u2018q')) +
+      (staff ? sect('Buxgalterlar', '', '<div class="list">' + staff + '</div>' + (R.free && !lowS.length ? '<div class="xs">Mijozlarga bog\u2018lanmagan ish vaqti: oyiga taxminan ' + sum(Math.round(R.free / 100000) * 100000) + ' so\u2018m.</div>' : '')) : '') +
+      sect('Sozlama', '', set + '<div class="xs">Bu sahifa va hodimlar xarajati faqat sizga ko\u2018rinadi. 1 soat narxiga hodim xarajati bilan birga umumiy xarajat ulushi ham kiradi.</div>');
+  }
+  function rentNoFee() { return (D.clientsAll || []).filter(function (c) { return c.status !== 'Faol emas' && !(+c.fee > 0); }).sort(function (a, b) { return a.name.localeCompare(b.name); }); }
+  function rentSection(cd) {
+    var l = (cd.rent || []).filter(function (x) { return x.min || x.fee; });
+    if (!l.length || !l.some(function (x) { return x.min; })) return '';
+    var x0 = l[0];
+    return sect('Rentabellik', '<button class="lnk" data-act="rentOpen">Hammasi</button>', '<div class="list">' + l.map(function (x) {
+      var v = RV[x.v], sig = x.v === 'loss' || x.v === 'thin' || x.v === 'good';
+      return '<div class="li" style="flex-wrap:wrap"><div class="grow" style="min-width:170px"><div class="nm">' + capF(perTxt(x.per)) + (x.cur ? ' <span class="xs" style="font-weight:500">(oy tugamagan)</span>' : '') + '</div><div class="xs">' + (x.min ? (x.est ? '\u2248 ' : '') + vq30(x.min) + (x.cost ? ', tannarx ' + sum(r10(x.cost)) : '') : 'vaqt belgilanmagan') +
+        (x.who.length > 1 ? '. ' + x.who.map(function (w) { return esc(first(w.name)) + ' ' + vq30(w.min); }).join(', ') : '') + '</div></div><div class="row" style="gap:10px"><span class="chip ' + v[1] + '">' + v[0] + '</span>' + (sig ? '<span class="amt" style="color:' + v[2] + '">' + x.margin + '%</span>' : '') + '</div></div>';
+    }).join('') + '</div>' + (x0.need && x0.need > x0.fee ? '<div class="xs">' + x0.target + '% foyda uchun oylik to\u2018lov kamida <b>' + sum(x0.need) + ' so\u2018m</b> bo\u2018lishi kerak.</div>' : ''));
+  }
   function leaveReqBlock() {
     var reqs = D.me.leaveReqs || [], f = S.lrForm, today = dmy(now()).split('.').reverse().join('-');
     var list = reqs.map(function (q) {
@@ -2475,7 +2609,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     }
     if (D.me.role === 'ib') body += xbBlock(3) + taxSoonBlock() + keysSoonBlock() + mtHomeBlock();
     else body += xbBlock(3);
-    body += eodBlock();
+    body += eodBlock() + vqBlock();
     body += sect('Bugungi vazifalarim', '<span class="meta">' + mine.length + ' ta</span>', mine.length ? work.map(myCard).join('') + rev.map(myCard).join('') : emptyCard('Ochiq vazifangiz yo\u2018q \u2713'));
     if (D.me.role !== 'ib') body += keysSoonBlock();
     body += leaveReqBlock();
@@ -2792,6 +2926,19 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         '<label class="kv"><span>Izoh</span><input class="inp" data-dm="note" maxlength="300" placeholder="Masalan, to\u2018lov topshiriqnomasi raqami" value="' + esc(s.note) + '"></label>' +
         '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="payAdd">Kiritish</button></div>';
     }
+    if (s.kind === 'rentCost') {
+      inner = '<h3>Xarajatlar</h3><div class="meta">Har hodimga oyiga ketadigan to\u2018liq summa: oylik, soliqlar va boshqa to\u2018lovlar bilan birga. Faqat sizga ko\u2018rinadi.</div>' +
+        s.list.map(function (x) { return '<label class="cost"><span><b style="font-size:14px;font-weight:600">' + esc(x.name) + '</b><br><span class="xs">' + esc(x.pos) + '</span></span><input class="inp" data-dm="c_' + esc(x.sid) + '" inputmode="numeric" maxlength="16" placeholder="so\u2018m" value="' + esc(s['c_' + x.sid] || '') + '"></label>'; }).join('') +
+        '<label class="cost" style="padding-top:12px;border-top:1px solid var(--line2)"><span><b style="font-size:14px;font-weight:600">Umumiy xarajat</b><br><span class="xs">ijara, internet, dasturlar</span></span><input class="inp" data-dm="over" inputmode="numeric" maxlength="16" placeholder="so\u2018m" value="' + esc(s.over) + '"></label>' +
+        '<label class="cost"><span><b style="font-size:14px;font-weight:600">Mo\u2018ljal foyda, %</b><br><span class="xs">shundan past bo\u2018lsa, \u00abFoydasi kam\u00bb deb chiqadi</span></span><input class="inp" data-dm="target" inputmode="numeric" maxlength="2" value="' + esc(s.target) + '"></label>' +
+        '<label class="cost"><span><b style="font-size:14px;font-weight:600">Qaysi oydan</b></span><select class="inp" data-dm="from">' + [perNext(s.cur), s.cur].map(function (q) { return '<option value="' + q + '"' + (q === s.from ? ' selected' : '') + '>' + capF(perTxt(q)) + '</option>'; }).join('') + '</select></label>' +
+        '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="rentCostSave">Saqlash</button></div>';
+    }
+    if (s.kind === 'feeBulk') {
+      inner = '<h3>Oylik to\u2018lovlar</h3><div class="meta">Shartnomadagi oylik summani yozing. Bilmaganlaringizni bo\u2018sh qoldiring.</div>' +
+        s.list.map(function (x) { return '<label class="cost"><span style="font-size:14px;font-weight:600;overflow-wrap:anywhere">' + esc(x.name) + '</span><input class="inp" data-dm="f_' + esc(x.cid) + '" inputmode="numeric" maxlength="16" placeholder="so\u2018m" value="' + esc(s['f_' + x.cid] || '') + '"></label>'; }).join('') +
+        '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="feeBulkSave">Saqlash</button></div>';
+    }
     if (s.kind === 'billAdd') {
       var bcl = clientById(s.cid) || {};
       inner = '<h3>Hisob qo\u2018shish</h3><div class="meta">' + esc(bcl.name || '') + '</div>' +
@@ -3017,7 +3164,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (!q) {
       if (D.me.role === 'rahbar' || D.me.role === 'ib') out.push({ g: 'Tezkor', k: 'act', a: 'new', t: 'Yangi vazifa', s: 'Hodimga vazifa berish', ic: I.plus });
       if (D.leads) out.push({ g: 'Tezkor', k: 'act', a: 'leadNew', t: 'Lid qo\u2018shish', s: 'Yangi murojaat', ic: I.funnel });
-      if (D.fin) out.push({ g: 'Tezkor', k: 'act', a: 'payAddAsk', t: 'To\u2018lov kiritish', s: 'Mijozdan kelgan pul', ic: I.plus }, { g: 'Tezkor', k: 'act', a: 'debt', t: 'Qarzdorlar', s: 'Muddati o\u2018tgan to\u2018lovlar', ic: I.list });
+      if (D.fin) out.push({ g: 'Tezkor', k: 'act', a: 'payAddAsk', t: 'To\u2018lov kiritish', s: 'Mijozdan kelgan pul', ic: I.plus }, { g: 'Tezkor', k: 'act', a: 'debt', t: 'Qarzdorlar', s: 'Muddati o\u2018tgan to\u2018lovlar', ic: I.list }, { g: 'Tezkor', k: 'act', a: 'rent', t: 'Mijoz rentabelligi', s: 'Qaysi mijoz foyda, qaysisi zarar keltiryapti', ic: I.list });
       if (D.me.role === 'rahbar') out.push({ g: 'Tezkor', k: 'act', a: 'docs', t: 'Hujjatlar', s: 'Shartnoma va to\u2018lov hisoblari', ic: I.list });
       if (D.taxCal) out.push({ g: 'Tezkor', k: 'act', a: 'tax', t: 'Hisobot muddatlari', s: 'Soliq va hisobot kalendari', ic: I.cal });
       if (D.xbox && (D.myClients || []).length) out.push({ g: 'Tezkor', k: 'act', a: 'xb', t: 'Kabinet xabarlari', s: 'Korxona rahbarlari bilan yozishma', ic: CI.mail });
@@ -3056,6 +3203,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (it.a === 'keys') { S.pal = null; ACT.kmList(); return; }
     if (it.a === 'xb') { S.pal = null; ACT.xbAll(); return; }
     if (it.a === 'docs') { S.tab = 'clients'; S.clSeg = D.fin ? 'fin' : 'docs'; S.finSeg = 'docs'; S.stack = []; render(); return; }
+    if (it.a === 'rent') { ACT.rentOpen(); return; }
     if (it.a === 'debt') { S.tab = 'clients'; S.clSeg = 'fin'; S.finSeg = 'debt'; S.stack = []; render(); return; }
     if (ACT[it.a]) ACT[it.a](document.body, {}); else render();
   }
@@ -3102,6 +3250,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (tp && tp.type === 'tax') return taxView();
     if (tp && tp.type === 'keys') return keysView();
     if (tp && tp.type === 'xb') return xbView(tp);
+    if (tp && tp.type === 'vaqt') return vqView();
     if (tp && tp.type === 'recur') return recurView();
     if (tp && tp.type === 'tpl') return tplView();
     if (tp && tp.type === 'kpi') return kpiView();
@@ -3129,6 +3278,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     app.classList.toggle('nonav', !app.querySelector(':scope > .nav'));
     var sg5 = app.querySelector('.seg5'), sg5on = sg5 && sg5.querySelector('.on');
     if (sg5on && sg5.scrollWidth > sg5.clientWidth) sg5.scrollLeft = Math.max(0, sg5on.offsetLeft - (sg5.clientWidth - sg5on.offsetWidth) / 2);
+    Array.prototype.forEach.call(app.querySelectorAll('.fchips'), function (cb0) { var on0 = cb0.querySelector('.on'); if (on0 && cb0.scrollWidth > cb0.clientWidth) cb0.scrollLeft = Math.max(0, on0.offsetLeft - cb0.offsetLeft - (cb0.clientWidth - on0.offsetWidth) / 2); });
     if (S.busy) Array.prototype.forEach.call(app.querySelectorAll('button[data-act]'), function (b) { var a = b.getAttribute('data-act'); if (a !== 'back' && a !== 'viewClose') b.disabled = true; });
     window.scrollTo(0, y);
     if (fin) { var el = app.querySelector('[data-in="' + fin + '"]'); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
@@ -3489,6 +3639,50 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     cabRevoke: function (el) { run('cab_revoke', { k: attr(el, 'k') }); },
     finOpen: function () { S.tab = 'clients'; S.clSeg = 'fin'; S.finSeg = 'debt'; S.stack = []; render(); window.scrollTo(0, 0); },
     finSeg: function (el) { S.finSeg = attr(el, 'v'); render(); },
+    rentOpen: function () { S.tab = 'clients'; S.clSeg = 'fin'; S.finSeg = 'rent'; S.stack = []; render(); window.scrollTo(0, 0); },
+    rentPer: function (el) { S.rentPer = attr(el, 'v'); render(); },
+    rentRef: function () { S.rent = {}; render(); },
+    rentCostAsk: function () {
+      var R = S.rent[S.rentPer || '']; if (!R || !R.staff) return;
+      var cur = R.pers[0], sh = { kind: 'rentCost', from: cur, cur: cur, over: R.nowOver ? sum(R.nowOver) : '', target: String(R.target), list: R.staff.filter(function (x) { return x.active; }).map(function (x) { return { sid: x.sid, name: x.name, pos: x.pos }; }) };
+      R.staff.forEach(function (x) { sh['c_' + x.sid] = R.nowCost[x.sid] ? sum(R.nowCost[x.sid]) : ''; });
+      S.sheet = sh; render();
+    },
+    rentCostSave: function () {
+      var sh = S.sheet, bad = false;
+      function n(v) { var t = String(v == null ? '' : v).replace(/[\s\u00a0,']/g, ''); if (t !== '' && !/^\d{1,11}$/.test(t)) bad = true; return t; }
+      var items = sh.list.map(function (x) { return { sid: x.sid, sum: n(sh['c_' + x.sid]) }; }), ov = n(sh.over), tr = n(sh.target);
+      if (bad) { toast('Summani faqat raqam bilan yozing', true); return render(); }
+      if (tr === '' || +tr > 90) { toast('Mo\u2018ljal foyda 0 dan 90 foizgacha bo\u2018lsin', true); return render(); }
+      run('rent_set', { items: items, over: ov, target: tr, from: sh.from }, rentAfter);
+    },
+    feeBulkAsk: function () { S.sheet = { kind: 'feeBulk', list: rentNoFee().map(function (c) { return { cid: c.cid, name: c.name }; }) }; render(); },
+    feeBulkSave: function () {
+      var sh = S.sheet, bad = false, items = sh.list.map(function (x) { var t = String(sh['f_' + x.cid] || '').replace(/[\s\u00a0,']/g, ''); if (t && !/^\d{1,11}$/.test(t)) bad = true; return { cid: x.cid, fee: t }; }).filter(function (x) { return x.fee; });
+      if (bad) { toast('Summani faqat raqam bilan yozing', true); return render(); }
+      if (!items.length) { toast('Kamida bitta summani kiriting', true); return render(); }
+      run('fee_bulk', { items: items }, rentAfter);
+    },
+    tlogTog: function () { var R = S.rent[S.rentPer || '']; run('tlog_toggle', { on: !(R && R.on) }, rentAfter); },
+    vqOpen: function () { S.vqOrd = null; if (D.tlog && D.tlog.days.length) { var t0 = D.tlog.days[0], miss = D.tlog.days.filter(function (x) { return !x.saved; })[0]; vqLoad(t0.d === todayIso() ? t0.d : (miss || t0).d); } push({ type: 'vaqt' }); },
+    vqDay: function (el) { vqLoad(attr(el, 'v')); render(); },
+    vqStep: function (el) {
+      var id = attr(el, 'id'), d = +attr(el, 'v') * VSTEP, o = S.vq; if (!o) return;
+      var cur = id === '_' ? o.inner : o.it[id] || 0, nx = Math.max(0, d > 0 ? Math.floor(cur / VSTEP) * VSTEP + d : Math.ceil(cur / VSTEP) * VSTEP + d);
+      if (vqSum(o) - cur + nx > 14 * 60) { toast('Bir kunda 14 soatdan ko\u2018p bo\u2018lmasin', true); return render(); }
+      if (id === '_') o.inner = nx; else if (nx) o.it[id] = nx; else delete o.it[id];
+      o.dirty = true; try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch (e) {} render();
+    },
+    vqCopy: function () {
+      var i = D.tlog.days.indexOf(vqDay(S.vq.d)), p0 = D.tlog.days.slice(i + 1).filter(function (q) { return q.saved; })[0]; if (!p0) return;
+      var ok = {}; D.tlog.clients.forEach(function (c) { ok[c.cid] = 1; }); S.vq.it = {};
+      p0.items.forEach(function (x) { if (ok[x.cid]) S.vq.it[x.cid] = x.min; }); S.vq.inner = p0.inner || 0; S.vq.dirty = true; render();
+    },
+    vqHint: function () { var x = vqDay(S.vq.d); if (!x) return; S.vq.it = {}; x.hint.forEach(function (h) { S.vq.it[h.cid] = h.min; }); S.vq.dirty = true; render(); },
+    vqSave: function () {
+      var o = S.vq; if (!o) return;
+      run('tlog_save', { date: o.d, items: Object.keys(o.it).map(function (c) { return { cid: c, min: o.it[c] }; }), inner: o.inner }, function () { vqLoad(o.d); });
+    },
     payAddAsk: function (el) {
       var cid = attr(el, 'cid') || '', fs = cid ? finSum(cid) : null;
       S.sheet = { kind: 'payAdd', cid: cid, fixed: !!cid, sum: fs && fs.overdue > 0 ? String(fs.overdue) : fs && fs.balance > 0 ? String(fs.balance) : '', date: todayIso(), method: (D.fin.methods || ['Bank'])[0], note: '' };
