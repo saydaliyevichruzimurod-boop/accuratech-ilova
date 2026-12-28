@@ -225,6 +225,22 @@ button.li{width:100%;background:transparent;border-left:0;border-right:0;border-
 .msg .mf{display:flex;gap:14px;flex-wrap:wrap}
 .msg .mf .lnk{display:inline-flex;gap:6px;align-items:center}
 .msg.new{background:var(--tint)}
+/* Xavfsizlik va harakatlar tarixi */
+.aud{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 10px;padding:12px 14px;border-bottom:1px solid var(--line2);font-size:14px;align-items:start}
+.aud:last-child{border-bottom:0}
+.aud .t{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;line-height:20px;grid-row:1 / span 4}
+.aud .w{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;line-height:20px}
+.aud .w b{font-weight:600}
+.aud .x{overflow-wrap:anywhere;line-height:1.45}
+.aud .c,.aud .u{font-size:12px;color:var(--muted);line-height:1.45}
+.aud .c button{border:0;background:none;padding:0;font:inherit;color:var(--navy);font-weight:600;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.audf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.aud-day{font-size:13px;font-weight:600;color:var(--muted);padding:2px 2px 0}
+.nav .nx{display:none}
+.login .ck{display:flex;gap:10px;align-items:center;font-size:14px;text-align:left}
+.login .ck input{width:20px;height:20px;flex:none}
+.login .kod{font-size:22px;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
+.kodb{font-size:38px;font-weight:700;letter-spacing:.14em;font-variant-numeric:tabular-nums;text-align:center;padding:14px 0;border-radius:14px;background:var(--tint);user-select:all}
 /* Telefonga bildirishnoma */
 .bell{display:flex;flex-direction:column;gap:12px}
 .bell .rw{display:flex;align-items:center;gap:14px}
@@ -422,6 +438,15 @@ input.inp{width:100%;border:1px solid var(--input);border-radius:12px;padding:12
   html.desk .nav button{position:relative}
   html.desk .nav button.on::before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--bronze)}
   html.desk .nav button .nbd{position:static;margin-left:auto}
+  html.desk .nav .nx{display:flex}
+  html.desk .aud{grid-template-columns:48px 190px minmax(0,1fr) 180px 150px;gap:0 16px;padding:10px 16px}
+  html.desk .aud .t{grid-row:auto}
+  html.desk .aud .c,html.desk .aud .u{font-size:13px;line-height:20px}
+  html.desk .aud .u{text-align:right}
+  html.desk .aud.mini{grid-template-columns:44px minmax(0,1fr);gap:2px 10px}
+  html.desk .aud.mini .t{grid-row:1 / span 4}
+  html.desk .aud.mini .u{text-align:left}
+  html.desk .audf{max-width:560px}
   html.desk .nav .nu{display:flex;flex-wrap:wrap;align-items:center;gap:10px 6px;margin-top:auto;padding:14px 8px 4px;border-top:1px solid rgba(236,232,223,.12)}
   html.desk .nav .nu .av2{width:36px;height:36px;border-radius:50%;background:var(--champ);color:var(--navy);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
   html.desk .nav .nu .who{flex:1 1 calc(100% - 60px);min-width:0;padding-left:4px;display:flex;flex-direction:column}
@@ -622,6 +647,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     xls: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1E7B4F" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13l5 5M14 13l-5 5"/></svg>',
     pdf: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 14h6M9 17h4"/></svg>',
     lock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    shield: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 2.8v5.4c0 4.6-3 8-7.5 9.8-4.5-1.8-7.5-5.2-7.5-9.8V5.8z"/><path d="M9 11.8l2.2 2.2 4-4.2"/></svg>',
+    key: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15.5" r="4"/><path d="M11 12.5L19.5 4M16 7.5l2.5 2.5M13.5 10l1.8 1.8"/></svg>',
     bld: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg>',
     doc: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3A4352" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>'
   };
@@ -899,7 +926,14 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var L = S.login || { stage: 'start' };
     var h = '<div class="login"><img class="em" src="' + LOGO_EMBLEM + '" alt=""><h1>Accuratech Ish markazi</h1>';
     if (L.stage === 'wait') {
-      h += '<p>Telegram\u2019da botni oching va shu raqamni tanlang:</p><div class="code" aria-label="Tasdiqlash raqami">' + esc(L.m) + '</div>' +
+      if (L.tfa) h += '<p><b>Kirishni tasdiqlang.</b> Telegram\u2019ga xabar yubordik, unda shu raqamni tanlang:</p><div class="code" aria-label="Tasdiqlash raqami">' + esc(L.m) + '</div>' +
+        (L.sent ? '' : '<div class="err" role="alert">Bot sizga yozolmadi. Pastdagi tugma bilan Telegram\u2019ni oching.</div>') + (L.err ? '<div class="err" role="alert">' + esc(L.err) + '</div>' : '') +
+        '<a class="btn p" href="https://t.me/' + esc(L.bot || BOT) + '?start=login_' + esc(L.nonce) + '" target="_blank" rel="noopener">Telegram\u2019ni ochish</a>' +
+        '<label class="ck"><input type="checkbox" data-lgt' + (L.trust ? ' checked' : '') + '><span>Shu qurilmada 60 kun qayta so\u2018ralmasin</span></label>' +
+        (L.kod ? '<form data-form="tfa" autocomplete="off"><label class="kv"><span>Bir martalik kod</span><input class="inp kod" id="lg-kod" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000"></label><button class="btn sec" type="submit"' + (L.busy ? ' disabled' : '') + '>' + (L.busy ? 'Tekshirilmoqda\u2026' : 'Kod bilan kirish') + '</button></form><p class="xs">Kodni rahbar yoki Ish boshqaruvchi beradi: \u00abHodimlar kirishi\u00bb \u2192 \u00abBir martalik kod\u00bb.</p>' :
+          '<div class="wait"><span class="spin" aria-hidden="true"></span>Tasdiqlash kutilmoqda\u2026</div>' + (L.can ? '<button class="lnk2" data-act="lgKod">Telegram yonimda emas</button>' : '')) +
+        '<button class="lnk2" data-act="lgCancel">Bekor qilish</button>';
+      else h += '<p>Telegram\u2019da botni oching va shu raqamni tanlang:</p><div class="code" aria-label="Tasdiqlash raqami">' + esc(L.m) + '</div>' +
         '<a class="btn p" href="https://t.me/' + esc(L.bot || BOT) + '?start=login_' + esc(L.nonce) + '" target="_blank" rel="noopener">Telegram\u2019ni ochish</a>' +
         '<div class="wait"><span class="spin" aria-hidden="true"></span>Tasdiqlash kutilmoqda\u2026</div>' +
         '<button class="lnk2" data-act="lgCancel">Bekor qilish</button>';
@@ -915,9 +949,11 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     }
     return h + '</div>';
   }
+  // Tasdiqlangan qurilma kalitlari (bitta kompyuterda bir necha hodim bo'lishi mumkin)
+  function devKeys() { try { var l = JSON.parse(localStorage.getItem('acc_dev') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function devSave(k) { if (!k) return; try { localStorage.setItem('acc_dev', JSON.stringify([k].concat(devKeys().filter(function (x) { return x !== k; })).slice(0, 5))); } catch (e) {} }
   function loginStart() {
-    var b = new Uint8Array(16); window.crypto.getRandomValues(b);
-    var nonce = Array.prototype.map.call(b, function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join('');
+    var nonce = cabNonce();
     S.login = { stage: 'start', busy: 'tg' }; render();
     call('login_init', { nonce: nonce, ua: navigator.userAgent }).then(function (res) {
       if (!res || !res.ok) { S.login = { stage: 'start', err: (res && res.msg) || 'Kirib bo\u2018lmadi' }; render(); return; }
@@ -933,18 +969,31 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (Date.now() - L.t0 > 9 * 60000) { S.login = { stage: 'start', err: 'Vaqt tugadi. Qaytadan urining.' }; render(); return; }
     if (lgBusy) { lgPoll(seq, 1500); return; }
     lgBusy = true;
-    call('login_check', { nonce: L.nonce }).then(function (res) {
+    call('login_check', { nonce: L.nonce, trust: L.trust !== false }).then(function (res) {
       lgBusy = false;
       var L2 = S.login;
       if (!L2 || L2.seq !== seq) return;
       if (res && res.ok && res.token) {
-        SES = { t: res.token, u: res.uid };
+        SES = { t: res.token, u: res.uid }; devSave(res.dev);
         try { localStorage.setItem('acc_ses', JSON.stringify(SES)); } catch (e) {}
         S.login = null; startApp(); return;
       }
       if (res && res.error === 'wait') { lgPoll(seq, 2500); return; }
-      S.login = { stage: 'start', err: (res && res.msg) || 'Kirib bo\u2018lmadi' }; render();
+      S.login = { stage: 'start', user: L2.user || '', err: (res && res.msg) || 'Kirib bo\u2018lmadi' }; render();
     }).catch(function () { lgBusy = false; lgPoll(seq, 4000); });
+  }
+  function tfaCode(f) {
+    var L = S.login, inp = f.querySelector('#lg-kod'), kod = String((inp && inp.value) || '').replace(/\D/g, '');
+    if (!L || L.stage !== 'wait' || L.busy) return;
+    if (kod.length !== 6) { L.err = '6 xonali kodni kiriting'; render(); var e1 = app.querySelector('#lg-kod'); if (e1) e1.focus(); return; }
+    L.busy = true; L.err = null; render();
+    call('login_code', { nonce: L.nonce, code: kod }).then(function (res) {
+      if (S.login !== L) return;
+      L.busy = false;
+      if (res && res.ok) { lgPoll(L.seq, 100); render(); return; }
+      if (res && res.error === 'expired') { S.login = { stage: 'start', user: L.user || '', err: res.msg }; render(); return; }
+      L.err = (res && res.msg) || 'Kod qabul qilinmadi'; render(); var e2 = app.querySelector('#lg-kod'); if (e2) e2.focus();
+    }).catch(function () { if (S.login !== L) return; L.busy = false; L.err = 'Internetga ulanib bo\u2018lmadi'; render(); });
   }
   function pwLoginDo(f) {
     var u = (f.querySelector('#lg-user') || {}).value || '', pw = (f.querySelector('#lg-pass') || {}).value || '';
@@ -952,7 +1001,12 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (!u || !pw) { S.login = { stage: 'start', user: u, err: 'Login va parolni kiriting' }; render(); var fe = app.querySelector(u ? '#lg-pass' : '#lg-user'); if (fe) fe.focus(); return; }
     if (S.login && S.login.busy) return;
     S.login = { stage: 'start', user: u, busy: 'pw' }; render();
-    call('pw_login', { login: u, password: pw, ua: navigator.userAgent }).then(function (res) {
+    var nonce = cabNonce();
+    call('pw_login', { login: u, password: pw, ua: navigator.userAgent, nonce: nonce, dev: devKeys() }).then(function (res) {
+      if (res && res.error === 'tfa' && res.m) {
+        lgSeq++; S.login = { stage: 'wait', tfa: true, user: u, nonce: nonce, m: res.m, bot: res.bot || BOT, sent: !!res.sent, can: !!res.code, trust: true, t0: Date.now(), seq: lgSeq };
+        render(); window.scrollTo(0, 0); lgPoll(lgSeq, 3000); return;
+      }
       if (res && res.ok && res.cab && res.token) {
         try { localStorage.setItem('acc_cab', JSON.stringify({ t: res.token })); localStorage.removeItem('acc_cab_boot'); localStorage.removeItem('acc_ses'); } catch (e) {}
         location.replace(location.pathname); return;
@@ -969,6 +1023,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   document.addEventListener('submit', function (ev) {
     var f = ev.target;
     if (f && f.getAttribute && f.getAttribute('data-form') === 'pw') { ev.preventDefault(); pwLoginDo(f); }
+    if (f && f.getAttribute && f.getAttribute('data-form') === 'tfa') { ev.preventDefault(); tfaCode(f); }
     if (f && f.getAttribute && f.getAttribute('data-form') === 'cabpw') { ev.preventDefault(); cabPwSave(); }
   });
   function cabPwSave() {
@@ -1463,6 +1518,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     call('client_card', { cid: cid }).then(function (res) {
       cd.loading = false;
       if (res && res.ok) { cd.c = res.client; cd.tl = res.timeline || []; cd.tasks = res.tasks || null; cd.reps = res.reps || []; cd.msgs = res.msgs || []; cd.tax = res.tax || []; cd.rent = res.rent || null; cd.oh = res.oh || []; cd.ohPer = res.ohPer || ''; cd.err = null; } else cd.err = (res && res.msg) || 'Ochib bo\u2018lmadi';
+      if (res && res.ok) secCard(cid);
       render(); if (after) after();
     }).catch(function () { cd.loading = false; if (!cd.tl) cd.err = 'Internetga ulanib bo\u2018lmadi'; render(); });
   }
@@ -1510,7 +1566,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var left = head + money + tiles + btns + (offC ? '' : clientOhSect(cid, cd)) + clientTaxSect(cid, cd, mgr) + clientKeysSect(cid, offC) + repsSect(cid, cd, mgr) +
       (!boss && cd.tasks ? coTasksSect(cid, cd) : sect(boss ? 'Vazifalar' : 'Sizning vazifalaringiz', '<span class="meta">' + tasks.length + ' ta</span>', tasks.length ? tasks.map(function (t) { return taskCard(t, first(t.emp)); }).join('') : emptyCard('Ochiq vazifa yo\u2018q'))) +
       (boss ? recSection(cid) + '<button class="btn h44 ' + (offC ? '' : 'd') + '" style="flex:none" data-act="clientToggle" data-cid="' + esc(cid) + '">' + (offC ? 'Faollashtirish' : 'Faolsizlantirish') + '</button>' : '');
-    return backBar(esc(c.name), refC) + '<main class="main wide gap16"><div class="cols2"><div class="col">' + left + '</div><div class="col">' + msgsSect(cid, cd, mgr || inMy) + timelineSect(cid, cd) + '</div></div></main>';
+    return backBar(esc(c.name), refC) + '<main class="main wide gap16"><div class="cols2"><div class="col">' + left + '</div><div class="col">' + msgsSect(cid, cd, mgr || inMy) + audSect(cid, cd) + timelineSect(cid, cd) + '</div></div></main>';
   }
   // ---------- KORXONA RAHBARLARI (ta'sischi, direktor, moliyaviy direktor) ----------
   var REP_ROL = ["Ta'sischi", 'Direktor', 'Moliyaviy direktor'];
@@ -1732,11 +1788,75 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
         (x.login ? ' \u00b7 login: <b>' + esc(x.login) + '</b>' : '') + (x.ses ? ' \u00b7 ' + x.ses + ' ta ochiq kirish' : '') + (x.bell ? ' \u00b7 bildirishnoma yoqilgan' : '') + (x.blocked && x.blockedBy ? ' \u00b7 taqiqlagan: ' + esc(x.blockedBy) : '') + '</div></div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">' + st + '</div></div>' +
         '<div class="btns"><button class="btn h44" data-act="staffPwAsk" data-sid="' + esc(x.sid) + '">' + (x.login ? 'Yangi parol berish' : 'Login va parol berish') + '</button>' +
         (x.blocked ? '<button class="btn h44 p" data-act="staffUnblock" data-sid="' + esc(x.sid) + '">Kirishni ochish</button>' : '<button class="btn h44 d" data-act="staffBlockAsk" data-sid="' + esc(x.sid) + '">Kirishni taqiqlash</button>') + '</div>' +
-        (x.login ? '<button class="lnk" style="align-self:flex-start;color:var(--red)" data-act="pwResetAsk2" data-sid="' + esc(x.sid) + '">Parolni o\u2018chirish</button>' : '') + '</div>';
+        (x.login ? '<div class="row" style="gap:18px;flex-wrap:wrap">' + (D.sec && D.sec.tfa && !x.blocked ? '<button class="lnk" data-act="tfaCode" data-sid="' + esc(x.sid) + '">Bir martalik kod</button>' : '') + '<button class="lnk" style="color:var(--red)" data-act="pwResetAsk2" data-sid="' + esc(x.sid) + '">Parolni o\u2018chirish</button></div>' : '') + '</div>';
     }).join('');
     return backBar('Hodimlar kirishi', refBtn()) + '<main class="main gap16">' +
       '<div class="info">' + I.info + '<span>Bu yerda hodimlarga brauzer va telefondagi ilova uchun login-parol berasiz yoki kirishini taqiqlaysiz. ' + (D.me.role === 'rahbar' ? 'Ish boshqaruvchi ham buxgalter, stajor va operatorlar uchun shuni qila oladi, har amali haqida sizga xabar keladi.' : 'Siz buxgalter, stajor va operatorlar kirishini boshqarasiz, har amal haqida rahbarga xabar boradi.') + '</span></div>' +
       (rows || emptyCard('Hodim yo\u2018q')) + '</main>';
+  }
+  // ---------- XAVFSIZLIK VA HARAKATLAR TARIXI (faqat rahbar) ----------
+  var AK = { "Ko'rdi": 'c-gray', "O'zgartirdi": 'c-blue', 'Fayl ochdi': 'c-gray', 'Xabar': 'c-green', 'Kirish': 'c-amber', 'Ruxsat': 'c-amber' };
+  function audRow(x, mini) {
+    var bad = /^Begona kirish|noto'g'ri parol/.test(x.x), cl = x.c && x.m && !mini ? '<button data-act="clientOpen" data-cid="' + esc(x.c) + '">' + esc(x.m) + '</button>' : '';
+    return '<div class="aud' + (mini ? ' mini' : '') + '"><div class="t">' + hm(x.t) + '</div><div class="w"><b>' + esc(x.n === 'Rahbar' && D.me.role === 'rahbar' ? 'Siz' : x.n) + '</b><span class="chip ' + (bad ? 'c-red' : AK[x.k] || 'c-gray') + '">' + esc(x.k.replace(/'/g, '\u2018')) + '</span></div>' +
+      '<div class="x">' + esc(x.x) + '</div>' + (mini ? '' : '<div class="c">' + cl + '</div>') + '<div class="u">' + esc(x.u) + '</div></div>';
+  }
+  function audDay(t) { var dd = dayNo(now()) - dayNo(t); return dd === 0 ? 'Bugun' : dd === 1 ? 'Kecha' : dmy(t); }
+  function audDays(l, mini) {
+    var out = '', day = null, buf = '';
+    var put = function () { if (buf) out += '<div class="aud-day">' + day + '</div><div class="list">' + buf + '</div>'; buf = ''; };
+    l.forEach(function (x) { var d = audDay(x.t); if (d !== day) { put(); day = d; } buf += audRow(x, mini); });
+    put(); return out;
+  }
+  function secLoad(reset) {
+    var q = S.sec; if (!q) return;
+    var n = q.n = (q.n || 0) + 1, last = !reset && q.list && q.list.length ? q.list[q.list.length - 1].t : 0;
+    q.loading = true; if (reset) q.list = null; q.err = null; render();
+    call('sec_log', { k: q.k || '', w: q.w || '', c: q.c || '', before: last, n: 60 }).then(function (r) {
+      if (S.sec !== q || q.n !== n) return;
+      q.loading = false;
+      if (r && r.ok) { q.list = (last ? q.list : []).concat(r.list); q.more = r.more; } else q.err = (r && r.msg) || 'Yuklab bo\u2018lmadi';
+      render();
+    }).catch(function () { if (S.sec !== q || q.n !== n) return; q.loading = false; q.err = 'Internetga ulanib bo\u2018lmadi'; render(); });
+  }
+  function secSes() {
+    var q = S.sec; if (!q) return;
+    q.sl = true; render();
+    call('sec_ses').then(function (r) { if (S.sec !== q) return; q.sl = false; if (r && r.ok) q.ses = r.list; else q.serr = (r && r.msg) || 'Yuklab bo\u2018lmadi'; render(); })
+      .catch(function () { if (S.sec !== q) return; q.sl = false; q.serr = 'Internetga ulanib bo\u2018lmadi'; render(); });
+  }
+  function secGo(o) { S.sheet = null; S.sec = Object.assign({ seg: 'log', k: '', w: '', c: '', list: null }, o || {}); if (top() && top().type === 'sec') { render(); window.scrollTo(0, 0); } else push({ type: 'sec' }); if (S.sec.seg === 'ses') secSes(); else secLoad(true); }
+  function secView() {
+    var q = S.sec || (S.sec = { seg: 'log', k: '', w: '', c: '', list: null }), h;
+    var seg = '<div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + [['log', 'Harakatlar tarixi'], ['ses', 'Kirishlar']].map(function (x) { return '<button class="' + (q.seg === x[0] ? 'on' : '') + '" data-act="secSeg" data-v="' + x[0] + '" aria-pressed="' + (q.seg === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    if (q.seg === 'ses') {
+      var on = !!(D.sec && D.sec.tfa), l = q.ses;
+      h = '<div class="card" style="gap:12px"><div class="row" style="gap:14px;align-items:flex-start"><button class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="Ikki bosqichli kirish" data-act="' + (on ? 'tfaOffAsk' : 'tfaOn') + '"><i></i></button>' +
+        '<div class="grow"><div style="font-size:15px;font-weight:600">Ikki bosqichli kirish ' + (on ? 'yoqilgan' : 'o\u2018chirilgan') + '</div><div class="xs">' + (on ? 'Yangi qurilmada login va paroldan keyin Telegram\u2019da tasdiq so\u2018raladi. Tasdiqlangan qurilmada 60 kun qayta so\u2018ralmaydi. Telegram yonida bo\u2018lmagan hodimga \u00abHodimlar kirishi\u00bbdan bir martalik kod bera olasiz.' :
+          'Hozir login va parolni bilgan har kim ilovaga kira oladi.') + '</div></div></div></div>' +
+        sect('Ochiq kirishlar', l ? '<span class="meta">' + l.length + ' ta</span>' : '', !l ? (q.serr ? emptyCard(esc(q.serr)) : spinCard()) : l.length ? '<div class="list">' + l.map(function (x) {
+          return '<div class="li"><div class="av">' + initial(x.n === 'Rahbar' ? 'Boss' : x.n) + '</div><div class="grow"><div class="nm">' + esc(x.n === 'Rahbar' ? 'Siz' : x.n) + (x.cur ? ' <span class="chip c-green">shu qurilma</span>' : '') + '</div><div class="xs">' + esc(x.ua || 'noma\u2018lum qurilma') + ', kirgan ' + (x.at ? dmy(x.at) : '\u2014') + (x.seen ? ', oxirgi marta ' + (dayNo(x.seen) === dayNo(now()) ? 'bugun ' : dm(x.seen) + ' ') + hm(x.seen) : '') + '</div></div>' +
+            (x.cur ? '' : '<button class="lnk" style="color:var(--red)" data-act="sesDropAsk" data-k="' + esc(x.k) + '">Chiqarish</button>') + '</div>'; }).join('') + '</div>' : emptyCard('Brauzer yoki telefon ilovasida ochiq kirish yo\u2018q')) +
+        (D.access ? '<button class="btn h44" style="flex:none" data-act="accessOpen">Hodimlar login va parollari</button>' : '');
+    } else {
+      var ks = [['', 'Hammasi'], ['edit', 'O\u2018zgartirishlar'], ['kor', 'Ko\u2018rishlar'], ['xab', 'Xabarlar'], ['kir', 'Kirish va ruxsatlar']];
+      h = '<div class="chips">' + ks.map(function (x) { return '<button class="fc' + ((q.k || '') === x[0] ? ' on' : '') + '" data-act="secKind" data-v="' + x[0] + '" aria-pressed="' + ((q.k || '') === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="audf"><label class="kv"><span>Hodim</span><select data-sec="w"><option value="">Hamma</option><option value="boss"' + (q.w === 'boss' ? ' selected' : '') + '>Siz (Direktor)</option>' + (D.staffAll || []).filter(function (x) { return x.status === 'Faol' || x.sid === q.w; }).map(function (x) { return '<option value="' + esc(x.sid) + '"' + (q.w === x.sid ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="kv"><span>Mijoz</span><select data-sec="c"><option value="">Hamma</option>' + (D.clientsAll || []).map(function (x) { return '<option value="' + esc(x.cid) + '"' + (q.c === x.cid ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label></div>' +
+        (q.list ? (q.list.length ? audDays(q.list) + (q.more ? '<button class="btn h44" style="flex:none" data-act="secMore"' + (q.loading ? ' disabled' : '') + '>' + (q.loading ? 'Yuklanmoqda\u2026' : 'Oldingilarini ko\u2018rsatish') + '</button>' : '') :
+          emptyCard(q.k || q.w || q.c ? 'Bu tanlov bo\u2018yicha yozuv yo\u2018q' : 'Hali yozuv yo\u2018q. Hodim mijoz kartasini ochsa yoki biror narsani o\u2018zgartirsa, shu yerda ko\u2018rinadi.')) : q.err ? emptyCard(esc(q.err)) : spinCard()) +
+        (q.list && q.err ? emptyCard(esc(q.err)) : '') + '<div class="xs">Bitta kartani qayta ochish 30 daqiqada bir marta yoziladi. Tarixni faqat siz ko\u2018rasiz.</div>';
+    }
+    return backBar('Xavfsizlik', '<button class="ib" data-act="secRef" aria-label="Yangilash" style="margin-left:auto">' + I.ref + '</button>') + '<main class="main gap16 wide">' + seg + h + '</main>';
+  }
+  // mijoz kartasida oxirgi harakatlar
+  function secCard(cid) {
+    var cd = CARDS[cid]; if (!cd || D.me.role !== 'rahbar' || !D.sec) return;
+    call('sec_log', { c: cid, n: 6 }).then(function (r) { if (r && r.ok) { cd.aud = r.list; cd.audMore = r.more; render(); } }).catch(function () {});
+  }
+  function audSect(cid, cd) {
+    if (D.me.role !== 'rahbar' || !cd.aud) return '';
+    return sect('Kim ochgan va o\u2018zgartirgan', cd.aud.length ? '<button class="lnk" data-act="secOpen" data-c="' + esc(cid) + '">Hammasi</button>' : '', cd.aud.length ? audDays(cd.aud, true) : emptyCard('Hali yozuv yo\u2018q'));
   }
   function accById(sid) { var l = (D && D.access) || []; for (var i = 0; i < l.length; i++) if (l[i].sid === sid) return l[i]; return null; }
   var TRL = { 'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'yo', 'ж': 'j', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'x', 'ц': 's', 'ч': 'ch', 'ш': 'sh', 'щ': 'sh', 'ъ': '', 'ы': 'i', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya', 'ў': 'o', 'қ': 'q', 'ғ': 'g', 'ҳ': 'h' };
@@ -2543,6 +2663,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       sect('Ta\u2018tillar', '', (lv ? '<div class="list">' + lv + '</div>' : (f ? '' : '<div class="meta">Belgilangan ta\u2018til yo\u2018q.</div>')) + form) +
       notesSection(s) +
       (s.status === 'Faol' && (x.open || 0) ? '<button class="btn h44" style="flex:none" data-act="moveAllAsk" data-sid="' + esc(s.sid) + '">\ud83d\udd00 Ochiq vazifalarini (' + x.open + ') boshqa hodimga o\u2018tkazish</button>' : '') +
+      (D.sec && D.me.role === 'rahbar' ? '<button class="btn h44" style="flex:none" data-act="secOpen" data-w="' + esc(s.sid) + '">Harakatlari tarixi</button>' : '') +
       (s.status === 'Faol' ? '<div class="btns"><button class="btn h44" data-act="staffTasks" data-name="' + esc(s.name) + '">Vazifalari</button><button class="btn p h44" data-act="newFor" data-sid="' + esc(s.sid) + '"' + (s.leave ? ' disabled' : '') + '>Vazifa berish</button></div>' : '') +
       '</div></div></main>';
   }
@@ -3300,6 +3421,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (s.kind === 'lgDel') inner = '<h3>Yozuvni o\u2018chirasizmi?</h3><div class="meta">Mijoz tarixidan olib tashlanadi.</div>' +
       '<div class="btns"><button class="btn h44" data-act="sheetClose">Yo\u2018q</button><button class="btn h44 d" data-act="lgDel" data-id="' + esc(s.id) + '">O\u2018chirish</button></div>';
     if (s.kind === 'menu') inner = '<h3>' + esc(D && D.me ? D.me.name : 'Ish markazi') + '</h3>' +
+      (D && D.sec && D.me.role === 'rahbar' ? '<button class="opt" data-act="secOpen">\ud83d\udee1\ufe0f Xavfsizlik va harakatlar tarixi</button>' : '') +
       (D && D.access ? '<button class="opt" data-act="accessOpen">\ud83d\udc65 Hodimlar kirishi (login va taqiq)</button>' : '') +
       '<button class="opt" data-act="pwOpen">\ud83d\udd11 Kirish paroli' + (D && D.pw && D.pw.set ? ' <span class="xs">(login: ' + esc(D.pw.login) + ')</span>' : '') + '</button>' +
       (pnState() ? '<button class="opt" data-act="bellOpen">\ud83d\udd14 Bildirishnomalar <span class="xs">(' + (pnState() === 'on' ? 'yoqilgan' : 'o\u2018chirilgan') + ')</span></button>' : '') +
@@ -3456,6 +3578,12 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     }
     if (s.kind === 'xbOff') inner = '<h3>Tasdiqlash so\u2018rovini bekor qilasizmi?</h3><div class="meta">Rahbar kabinetida tasdiqlash tugmalari yo\u2018qoladi. Xabar va fayllar suhbatda qoladi.</div>' +
       '<div class="btns"><button class="btn h44" data-act="sheetClose">Yo\u2018q</button><button class="btn h44 d" data-act="xbOff">Bekor qilish</button></div>';
+    if (s.kind === 'tfaCode') inner = '<h3>Bir martalik kod</h3><div class="meta">' + esc(s.name) + '</div><div class="kodb" aria-label="Bir martalik kod">' + esc(s.code.slice(0, 3) + ' ' + s.code.slice(3)) + '</div>' +
+      '<div class="xs">Kodni hodimga o\u2018zingiz ayting, u 15 daqiqa ishlaydi va bir marta kiradi. Hodim login va parolini kiritib, \u00abTelegram yonimda emas\u00bbni bosadi va shu kodni yozadi. Oyna yopilgach, kod qayta ko\u2018rinmaydi.</div><button class="btn h44" style="flex:none" data-act="sheetClose">Yopish</button>';
+    if (s.kind === 'tfaOff') inner = '<h3>Ikki bosqichli kirish o\u2018chirilsinmi?</h3><div class="meta">Shundan keyin login va parolni bilgan har kim yangi qurilmadan tasdiqsiz kira oladi.</div>' +
+      '<div class="btns"><button class="btn h44" data-act="sheetClose">Yo\u2018q</button><button class="btn h44 d" data-act="tfaOff">O\u2018chirish</button></div>';
+    if (s.kind === 'sesDrop') inner = '<h3>Qurilmadan chiqarilsinmi?</h3><div class="meta">' + esc(s.name) + ', ' + esc(s.ua) + '. Qayta kirish uchun login-parol va Telegram tasdig\u2018i kerak bo\u2018ladi.</div>' +
+      '<div class="btns"><button class="btn h44" data-act="sheetClose">Yo\u2018q</button><button class="btn h44 d" data-act="sesDrop">Chiqarish</button></div>';
     if (s.kind === 'staffPw') {
       var spx = accById(s.sid) || {};
       inner = '<h3>' + (spx.login ? 'Yangi parol berish' : 'Login va parol berish') + '</h3><div class="meta">' + esc(spx.name || '') + ', ' + esc(spx.pos || '') + '</div>' +
@@ -3490,6 +3618,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       if (D.leads) out.push({ g: 'Tezkor', k: 'act', a: 'leadNew', t: 'Lid qo\u2018shish', s: 'Yangi murojaat', ic: I.funnel });
       if (D.fin) out.push({ g: 'Tezkor', k: 'act', a: 'payAddAsk', t: 'To\u2018lov kiritish', s: 'Mijozdan kelgan pul', ic: I.plus }, { g: 'Tezkor', k: 'act', a: 'debt', t: 'Qarzdorlar', s: 'Muddati o\u2018tgan to\u2018lovlar', ic: I.list }, { g: 'Tezkor', k: 'act', a: 'rent', t: 'Mijoz rentabelligi', s: 'Qaysi mijoz foyda, qaysisi zarar keltiryapti', ic: I.list });
       if (D.me.role === 'rahbar') out.push({ g: 'Tezkor', k: 'act', a: 'docs', t: 'Hujjatlar', s: 'Shartnoma va to\u2018lov hisoblari', ic: I.list });
+      if (D.sec && D.me.role === 'rahbar') out.push({ g: 'Tezkor', k: 'act', a: 'sec', t: 'Xavfsizlik va harakatlar tarixi', s: 'Kim nimani ochgan va o\u2018zgartirgan', ic: I.shield });
+      if (D.access) out.push({ g: 'Tezkor', k: 'act', a: 'access', t: 'Hodimlar kirishi', s: 'Login, parol va taqiq', ic: I.key });
       if (D.oh) out.push({ g: 'Tezkor', k: 'act', a: 'oh', t: 'Mijozlarga oylik hisobot', s: 'Kabinetga chiqariladigan hisobotlar', ic: I.list });
       if (D.taxCal) out.push({ g: 'Tezkor', k: 'act', a: 'tax', t: 'Hisobot muddatlari', s: 'Soliq va hisobot kalendari', ic: I.cal });
       if (D.xbox && (D.myClients || []).length) out.push({ g: 'Tezkor', k: 'act', a: 'xb', t: 'Kabinet xabarlari', s: 'Korxona rahbarlari bilan yozishma', ic: CI.mail });
@@ -3530,6 +3660,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (it.a === 'docs') { S.tab = 'clients'; S.clSeg = D.fin ? 'fin' : 'docs'; S.finSeg = 'docs'; S.stack = []; render(); return; }
     if (it.a === 'rent') { ACT.rentOpen(); return; }
     if (it.a === 'oh') { ACT.ohOpen(); return; }
+    if (it.a === 'sec') { secGo(); return; }
+    if (it.a === 'access') { ACT.accessOpen(); return; }
     if (it.a === 'debt') { S.tab = 'clients'; S.clSeg = 'fin'; S.finSeg = 'debt'; S.stack = []; render(); return; }
     if (ACT[it.a]) ACT[it.a](document.body, {}); else render();
   }
@@ -3546,8 +3678,10 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var t = tabs();
     return '<nav class="nav' + (sub ? ' sub' : '') + '" aria-label="Asosiy menyu" style="grid-template-columns:repeat(' + t.length + ',minmax(0,1fr))"><div class="nb">' + brand() + '</div>' +
       '<button class="nsearch" data-act="palOpen">' + I.search + 'Qidirish<kbd>' + (MAC ? '\u2318K' : 'Ctrl K') + '</kbd></button>' + t.map(function (x) {
-      return '<button class="' + (S.tab === x[0] ? 'on' : '') + '" data-act="tab" data-tab="' + x[0] + '"' + (S.tab === x[0] ? ' aria-current="page"' : '') + '>' + x[2] + (x[3] ? '<span class="lf">' + x[1] + '</span><span class="ls">' + x[3] + '</span>' : x[1]) + '</button>';
-    }).join('') + (canInstall() ? '<button class="ninst" data-act="install">O\u2018rnatish</button>' : '') + userBlock() + '</nav>';
+      var cur = S.tab === x[0] && !(top() && /^(sec|access)$/.test(top().type));
+      return '<button class="' + (cur ? 'on' : '') + '" data-act="tab" data-tab="' + x[0] + '"' + (cur ? ' aria-current="page"' : '') + '>' + x[2] + (x[3] ? '<span class="lf">' + x[1] + '</span><span class="ls">' + x[3] + '</span>' : x[1]) + '</button>';
+    }).join('') + (D && D.access ? '<button class="nx' + (top() && top().type === 'access' ? ' on' : '') + '" data-act="accessOpen">' + I.key + 'Hodimlar kirishi</button>' : '') +
+      (D && D.sec && D.me.role === 'rahbar' ? '<button class="nx' + (top() && top().type === 'sec' ? ' on' : '') + '" data-act="secOpen">' + I.shield + 'Xavfsizlik</button>' : '') + (canInstall() ? '<button class="ninst" data-act="install">O\u2018rnatish</button>' : '') + userBlock() + '</nav>';
   }
   function userBlock() {
     var nm = D && D.me ? D.me.name : '', pos = D && D.me ? (D.me.role === 'rahbar' ? 'Direktor' : D.me.pos || '') : '';
@@ -3572,6 +3706,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     if (tp && tp.type === 'leadform') return leadFormView();
     if (tp && tp.type === 'docset') return docSetView();
     if (tp && tp.type === 'access') return accessView();
+    if (tp && tp.type === 'sec') return secView();
     if (tp && tp.type === 'att') return attView();
     if (tp && tp.type === 'tax') return taxView();
     if (tp && tp.type === 'keys') return keysView();
@@ -3785,7 +3920,19 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     respAsk: function (el) { var cid = attr(el, 'cid'), c = Object.assign({}, clientById(cid) || {}, (CARDS[cid] && CARDS[cid].c) || {}); S.sheet = { kind: 'resp', cid: cid, sid: c.sid || '', move: true }; render(); },
     respPick: function (el) { S.sheet.sid = attr(el, 'v'); render(); },
     respSave: function () { var sh = S.sheet; run('client_resp', { cid: sh.cid, sid: sh.sid, move: !!sh.move }, function () { loadCard(sh.cid); }); },
-    accessOpen: function () { S.sheet = null; push({ type: 'access' }); },
+    lgKod: function () { if (S.login) { S.login.kod = true; S.login.err = null; render(); var e = app.querySelector('#lg-kod'); if (e) e.focus(); } },
+    secOpen: function (el) { secGo({ w: attr(el, 'w') || '', c: attr(el, 'c') || '' }); },
+    secSeg: function (el) { S.sec.seg = attr(el, 'v'); render(); if (S.sec.seg === 'ses') { if (!S.sec.ses) secSes(); } else if (!S.sec.list) secLoad(true); },
+    secKind: function (el) { S.sec.k = attr(el, 'v'); secLoad(true); },
+    secMore: function () { if (!S.sec.loading) secLoad(false); },
+    secRef: function () { if (S.sec.seg === 'ses') secSes(); else secLoad(true); },
+    tfaOn: function () { run('sec_set', { on: true }); },
+    tfaOffAsk: function () { S.sheet = { kind: 'tfaOff' }; render(); },
+    tfaOff: function () { run('sec_set', { on: false }); },
+    tfaCode: function (el) { var x = accById(attr(el, 'sid')) || {}; run('staff_code', { sid: x.sid }, function (r) { S.sheet = { kind: 'tfaCode', name: x.name || '', code: String(r.ref || '') }; if (D) { delete D.ref; saveCache(); } }); },
+    sesDropAsk: function (el) { var k = attr(el, 'k'), x = ((S.sec && S.sec.ses) || []).filter(function (y) { return y.k === k; })[0]; if (!x) return; S.sheet = { kind: 'sesDrop', k: k, name: x.n, ua: x.ua }; render(); },
+    sesDrop: function () { run('ses_drop', { k: S.sheet.k }, secSes); },
+    accessOpen: function () { S.sheet = null; if (top() && top().type === 'access') render(); else push({ type: 'access' }); },
     staffPwAsk: function (el) { var x = accById(attr(el, 'sid')) || {}; S.sheet = { kind: 'staffPw', sid: x.sid, login: x.login || loginSuggest(x.name), pass: genPass() }; render(); },
     genPw: function () { S.sheet.pass = genPass(); render(); },
     copyPw: function () {
@@ -4510,6 +4657,9 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     }
   });
   document.addEventListener('change', function (ev) {
+    if (ev.target.hasAttribute && ev.target.hasAttribute('data-lgt') && S.login) { S.login.trust = ev.target.checked; return; }
+    var sf = ev.target.getAttribute && ev.target.getAttribute('data-sec');
+    if (sf && S.sec) { S.sec[sf] = ev.target.value; secLoad(true); return; }
     var nc = ev.target.getAttribute && ev.target.getAttribute('data-nc');
     if (nc && S.form) { setNewClient(ev.target.value); render(); return; }
     var mfc = ev.target.getAttribute && ev.target.getAttribute('data-mf');
