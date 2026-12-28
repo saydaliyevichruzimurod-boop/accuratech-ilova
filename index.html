@@ -2523,8 +2523,9 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     return '<div class="list">' + ohRow(m + ' uchun hisoblandi', '', sum(f.billed) + ' so\u2018m') + ohRow(m + ' oyida to\u2018landi', '', sum(f.paid) + ' so\u2018m') +
       ohRow(f.balance > 0 ? 'Qoldiq qarz' : f.balance < 0 ? 'Oldindan to\u2018langan' : 'Qarz', esc(f.at) + ' holatiga' + (f.overdue > 0 ? ', muddati o\u2018tgani ' + sum(f.overdue) + ' so\u2018m' : ''), f.balance ? sum(Math.abs(f.balance)) + ' so\u2018m' : 'yo\u2018q', f.overdue > 0 ? 'var(--red)' : f.balance > 0 ? 'var(--amber)' : 'var(--green)') + '</div>';
   }
-  function ohKp(d) {
-    return '<div class="ohk"><div><b>' + d.tax.length + '</b><span>topshirilgan hisobot</span></div><div><b>' + d.works.length + '</b><span>bajarilgan ish</span></div><div><b>' + d.reqs.recv + '</b><span>murojaat' + (d.reqs.done ? ', ' + d.reqs.done + ' tasi bajarildi' : '') + '</span></div></div>';
+  function ohKp(d) {   // nol ko'rsatkich chiqmaydi: «0 topshirilgan hisobot» mijozga noto'g'ri taassurot beradi
+    var l = [[d.tax.length, 'topshirilgan hisobot'], [d.works.length, 'bajarilgan ish'], [d.reqs.recv, 'murojaat' + (d.reqs.done ? ', ' + d.reqs.done + ' tasi bajarildi' : '')]].filter(function (x) { return x[0]; });
+    return l.length ? '<div class="ohk">' + l.map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>' : '';
   }
   function ohDoc(d) {
     var nx = capF(perTxt(perNext(d.per)).split(' ')[0]);
