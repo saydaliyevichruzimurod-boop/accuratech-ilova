@@ -1873,7 +1873,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     else {
       var l = (p.list || []).filter(function (x) { return !x.role; });
       b = l.length ? '<div class="pills">' + l.slice(0, s.ppAll ? 60 : 8).map(function (x) { var on = (s.tgid && s.tgid === x.tg) || (x.rid && s.rid === x.rid && !s.edit); return '<button class="pill pp' + (on ? ' on' : '') + '" data-act="repFrom" data-tg="' + esc(x.tg) + '" aria-pressed="' + !!on + '">' + esc(x.name || 'Ismsiz') + (x.user ? '<small>@' + esc(x.user) + '</small>' : '') + '</button>'; }).join('') +
-        (l.length > 8 && !s.ppAll ? '<button class="pill pp" data-act="repPpAll">yana ' + (l.length - 8) + ' ta</button>' : '') + '</div>' : '<div class="xs">Guruhda hali hech kim yozmagan. Odam guruhga bir marta yozsa, shu yerda chiqadi. Hozircha username’ni qo‘lda yozing.</div>';
+        (l.length > 8 && !s.ppAll ? '<button class="pill pp" data-act="repPpAll">yana ' + (l.length - 8) + ' ta</button>' : '') + '</div>' : '<div class="xs">Ro‘yxat hali bo‘sh: bot odamlarni 30.12.2026 dan boshlab eslab qoladi. Odam guruhga bir marta yozsa, shu yerda chiqadi. Hozircha username’ni qo‘lda yozing.</div>';
     }
     return '<div class="kv"><span>Guruhdan tanlang</span></div>' + b;
   }
