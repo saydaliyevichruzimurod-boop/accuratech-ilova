@@ -1616,7 +1616,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   function oqView() {
     var boss = D.me.role === 'rahbar', list = D.outq || [], can = (D.myClients || []).length > 0;
     if (!boss && can && S.oqSeg === 'keys' && D.keys) return keysView();
-    if (!boss && can && (S.oqSeg || 'cl') === 'cl') return wtop(D.allClients ? 'Korxonalar' : 'Korxonalarim', refBtn(), segOq()) + '<main class="main gap16">' + ohLinkCard(true) + myClientsList() + '</main>';
+    if (!boss && can && (S.oqSeg || 'cl') === 'cl') return wtop(D.allClients ? 'Korxonalar' : 'Korxonalarim', refBtn(), segOq()) + '<main class="main gap16">' + ohLinkCard(true) + repsLinkCard() + myClientsList() + '</main>';
     var top = boss ? wtop('Mijozlar', refBtn(), segClients()) : wtop(can ? 'Korxonalarim' : 'So\u2018rovlar', refBtn(), can ? segOq() : '');
     var gn = { open: 0, wait: 0, done: 0, err: 0 }, ord = { open: 0, err: 1, wait: 2, done: 3 }, f = S.oqF || 'all';
     list.forEach(function (o) { gn[oqGrp(o)]++; });
@@ -1631,17 +1631,18 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   }
   // ---------- MIJOZDAN SO'ROV: mas'ul tanlash, yozishma, javob, eslatma ----------
   function oqRolesOf(cid) { var c = (D.myClients || []).filter(function (x) { return x.cid === cid; })[0]; return (c && c.roles) || []; }
-  function oqRoleOf(f, cid) { var l = oqRolesOf(cid), r = f.roles && f.roles[cid]; return l.length === 1 ? l[0] : r && l.indexOf(r) >= 0 ? r : ''; }
+  function oqAuto(cid) { var c = (D.myClients || []).filter(function (x) { return x.cid === cid; })[0] || {}; return c.auto || ((c.roles || []).length === 1 ? c.roles[0] : ''); }
+  function oqRoleOf(f, cid) { var l = oqRolesOf(cid), r = f.roles && f.roles[cid]; return oqAuto(cid) || (r && l.indexOf(r) >= 0 ? r : ''); }
   function oqRoleOk(f) { return f.cids.every(function (c) { return !oqRolesOf(c).length || !!oqRoleOf(f, c); }); }
-  function oqRep(cid, role) { return D.reps ? repsFor(cid, null, true).filter(function (r) { return repRoleIn(r, cid) === role; })[0] : null; }
+  function oqRep(cid, role) { return D.reps ? repsFor(cid, null, true).filter(function (r) { return repRolesIn(r, cid).indexOf(role) >= 0; })[0] : null; }
   function oqRolePick(f) {
-    var by = {}, gr = [], boss = D.me.role === 'rahbar';
-    f.cids.forEach(function (cid) { var l = oqRolesOf(cid), k = l.join('|'), c = (D.myClients || []).filter(function (x) { return x.cid === cid; })[0] || {}; if (!by[k]) { by[k] = { l: l, c: [] }; gr.push(by[k]); } by[k].c.push({ cid: cid, name: c.name || cid }); });
+    var by = {}, gr = [], boss = !!D.reps;
+    f.cids.forEach(function (cid) { var au = oqAuto(cid), l = au ? [au] : oqRolesOf(cid), k = l.join('|'), c = (D.myClients || []).filter(function (x) { return x.cid === cid; })[0] || {}; if (!by[k]) { by[k] = { l: l, c: [] }; gr.push(by[k]); } by[k].c.push({ cid: cid, name: c.name || cid }); });
     if (!gr.length) return '<div class="xs">Avval korxonani tanlang.</div>';
     return gr.map(function (g) {
       var names = g.c.map(function (x) { return x.name; }).join(', '), one = g.c.length === 1 ? g.c[0].cid : '', cur = g.l.length ? oqRoleOf(f, g.c[0].cid) : '', same = g.c.every(function (x) { return oqRoleOf(f, x.cid) === cur; }), rp = boss && one && cur ? oqRep(one, cur) : null;
       var head = gr.length > 1 || g.l.length < 2 ? '<div style="font-size:14px;font-weight:600">' + esc(names) + '</div>' : '';
-      if (!g.l.length) return '<div class="orow">' + head + '<div class="xs">' + (boss ? 'Mas‘ullari kiritilmagan, so‘rov guruhga username’siz boradi.' : 'Mas‘ullari kiritilmagan, so‘rov guruhga username’siz boradi. Ularni Direktor kiritadi.') + '</div>' +
+      if (!g.l.length) return '<div class="orow">' + head + '<div class="xs">' + (boss ? 'Mas‘ullari kiritilmagan, so‘rov guruhga username’siz boradi.' : 'Mas‘ullari kiritilmagan, so‘rov guruhga username’siz boradi. Ularni Direktor yoki Ish boshqaruvchi kiritadi.') + '</div>' +
         (boss && one ? '<button class="lnk" style="align-self:flex-start" data-act="repAdd" data-cid="' + esc(one) + '">Mas‘ulni kiritish</button>' : '') + '</div>';
       return '<div class="orow">' + head + (g.l.length === 1 ? '<div><span class="chip c-blue">' + esc(g.l[0]) + '</span></div>' : '<div class="pills" role="radiogroup" aria-label="Korxona mas‘uli">' + g.l.map(function (r) { var on = same && cur === r; return '<button class="pill' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-act="oqRole" data-v="' + esc(r) + '" data-cids="' + esc(g.c.map(function (x) { return x.cid; }).join(',')) + '">' + esc(r) + '</button>'; }).join('') + '</div>') +
         (rp ? '<div class="xs">' + esc(rp.name) + ', ' + repTag(rp) + '</div>' : '') + '</div>';
@@ -1651,7 +1652,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   function oqGrp(o) { return o.open ? 'open' : o.status === 'Yuborildi' ? 'wait' : oqDone(o) ? 'done' : 'err'; }
   function oqToTxt(o) { var t = (o.to || [])[0]; return t ? t.role + ': ' + t.name + (t.user ? ' (@' + t.user + ')' : '') : o.role || ''; }
   function oqThr(o) {
-    var boss = D.me.role === 'rahbar', l = o.thread || [];
+    var boss = !!D.reps, l = o.thread || [];
     if (!l.length && o.reply) l = [{ k: 'in', at: o.rtime, role: 'Mijoz', text: o.reply }];
     return l.map(function (m) {
       var inn = m.k === 'in', who = inn ? m.role + (boss && m.who ? ', ' + m.who : '') : 'Accuratech' + (boss && m.by ? ', ' + first(m.by) : ''), st = inn || m.st === 'Yuborildi' ? '' : m.st === 'Yangi' ? 'navbatda' : 'yuborilmadi';
@@ -1715,12 +1716,15 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<label class="kv"><span>Mijoz nomi</span><input class="inp" data-cf="name" maxlength="120" value="' + esc(f.name) + '"></label>' +
       '<div class="kv"><span>Turi</span></div><div class="pills">' + MTYPES.map(function (x) { return '<button class="pill' + (f.type === x ? ' on' : '') + '" style="min-height:38px" data-act="cfType" data-v="' + x + '" aria-pressed="' + (f.type === x) + '">' + x + '</button>'; }).join('') + '</div>' +
       '<label class="kv"><span>STIR (9 raqam) yoki JSHSHIR (14 raqam)</span><input class="inp" data-cf="inn" inputmode="numeric" maxlength="20" value="' + esc(f.inn) + '"></label>' +
+      (D.reps ? '<label class="kv"><span>Aloqa shaxsi</span><input class="inp" data-cf="contact" maxlength="120" value="' + esc(f.contact) + '"></label>' +
+        '<div class="grid2"><label class="kv"><span>Telefon</span><input class="inp" data-cf="phone" inputmode="tel" maxlength="40" value="' + esc(f.phone) + '"></label>' +
+        '<label class="kv"><span>Email</span><input class="inp" type="email" data-cf="email" maxlength="120" value="' + esc(f.email) + '"></label></div>' : '') +
       '<label class="kv"><span>Manzil</span><input class="inp" data-cf="addr" maxlength="300" value="' + esc(f.addr) + '"></label>' +
       '<label class="kv"><span>Xizmatlar</span><input class="inp" data-cf="svc" maxlength="300" value="' + esc(f.svc) + '"></label>' +
       '<div class="kv"><span>Soliq belgilari</span></div><div class="pills">' + (D.taxTags || ['QQS', 'Aylanma', 'Foyda', 'Xodimli', 'Mol-mulk']).map(function (x) { var on = (f.tags || []).indexOf(x) >= 0; return '<button class="pill' + (on ? ' on' : '') + '" style="min-height:36px" data-act="cfTag" data-v="' + esc(x) + '" aria-pressed="' + on + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
       '<div class="xs" style="margin-top:-6px">Qaysi hisobotlar bo\u2018yicha avtomatik vazifa yaratilishini belgilaydi (Hisobotlar bo\u2018limi).</div>' +
       '<label class="kv"><span>Izoh</span><textarea rows="2" data-cf="note" maxlength="500">' + esc(f.note) + '</textarea></label>' +
-      '<div class="xs">Tarif, oylik to\u2018lov, shartnoma va korxona mas\u2018ullarini Direktor kiritadi. Mas\u2018ul buxgalterni kartadagi \u00abBuxgalterni o\u2018zgartirish\u00bb tugmasi bilan almashtiring.</div>' +
+      '<div class="xs">Tarif, oylik to\u2018lov, va shartnomani Direktor kiritadi. Korxona mas\u2018ullari kartaning o\u2018zida. Mas\u2018ul buxgalterni kartadagi \u00abBuxgalterni o\u2018zgartirish\u00bb tugmasi bilan almashtiring.</div>' +
       '<div class="btns"><button class="btn h44" data-act="cfCancel">Bekor</button><button class="btn p h44" data-act="cfSave">Saqlash</button></div></div>';
     return '<div class="card" style="gap:12px">' +
       '<label class="kv"><span>Mijoz nomi</span><input class="inp" data-cf="name" maxlength="120" value="' + esc(f.name) + '" placeholder="Masalan: Orient MChJ"></label>' +
@@ -1786,7 +1790,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     var head = '<section class="card big"><div class="row" style="gap:14px;align-items:flex-start"><div class="av big-av" style="border-radius:14px">' + I.bld.replace('width="14" height="14"', 'width="24" height="24"') + '</div><div class="grow"><div style="font-size:18px;font-weight:700;word-break:break-word">' + esc(c.name) + '</div>' +
       '<div class="meta">' + esc(c.type || '\u2014') + ' \u00b7 ' + esc(c.cid) + (offC ? ' \u00b7 <span style="color:var(--red)">faol emas</span>' : '') + '</div></div>' + (c.tariff ? '<span class="chip c-blue">' + esc(c.tariff) + '</span>' : '') + '</div>' +
       '<div class="grid2" style="padding-top:12px;border-top:1px solid var(--line2)">' +
-      (boss ? kv('Aloqa shaxsi', esc(c.contact)) + kv('Telefon', c.phone ? '<a href="tel:' + esc(c.phone.replace(/[^\d+]/g, '')) + '">' + esc(c.phone) + '</a>' : '') +
+      (D.reps ? kv('Aloqa shaxsi', esc(c.contact)) + kv('Telefon', c.phone ? '<a href="tel:' + esc(c.phone.replace(/[^\d+]/g, '')) + '">' + esc(c.phone) + '</a>' : '') +
       kv('Email', c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' : '') : '') + kv('STIR', esc(c.inn)) +
       kv('Mas\u2018ul buxgalter', esc(c.resp)) + kv('Manzil', esc(c.addr)) +
       (c.svc ? kv('Xizmatlar', esc(c.svc), true) : '') + (c.tags && c.tags.length ? kv('Soliq belgilari', c.tags.map(function (x) { return '<span class="chip c-gray" style="margin-right:4px">' + esc(x) + '</span>'; }).join(''), true) : '') +
@@ -1814,8 +1818,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       (inMy && !offC ? '<button class="btn h44" data-act="clientOq" data-cid="' + esc(cid) + '">Hujjat so\u2018rash</button>' : '') +
       (boss || c.canResp ? '<button class="btn h44" data-act="respAsk" data-cid="' + esc(cid) + '">Buxgalterni o\u2018zgartirish</button>' : '') +
       (mgr ? '<button class="btn h44" data-act="clientEdit" data-cid="' + esc(cid) + '">Tahrirlash</button>' : '') +
-      (repsFor(cid, cd, boss).length && (mgr || inMy) && !offC ? '<button class="btn h44" data-act="rsAsk" data-cid="' + esc(cid) + '">Mas\u2018ullarga yuborish</button>' : '') + '</div>';
-    var left = head + money + tiles + btns + (offC ? '' : clientOhSect(cid, cd)) + clientTaxSect(cid, cd, mgr) + clientKeysSect(cid, offC) + repsSect(cid, cd, boss) +
+      (repsFor(cid, cd, !!D.reps).length && (mgr || inMy) && !offC ? '<button class="btn h44" data-act="rsAsk" data-cid="' + esc(cid) + '">Mas\u2018ullarga yuborish</button>' : '') + '</div>';
+    var left = head + money + tiles + btns + (offC ? '' : clientOhSect(cid, cd)) + clientTaxSect(cid, cd, mgr) + clientKeysSect(cid, offC) + repsSect(cid, cd, !!D.reps) +
       (!boss && cd.tasks ? coTasksSect(cid, cd) : sect(boss ? 'Vazifalar' : 'Sizning vazifalaringiz', '<span class="meta">' + tasks.length + ' ta</span>', tasks.length ? tasks.map(function (t) { return taskCard(t, first(t.emp)); }).join('') : emptyCard('Ochiq vazifa yo\u2018q'))) +
       (boss ? recSection(cid) + '<button class="btn h44 ' + (offC ? '' : 'd') + '" style="flex:none" data-act="clientToggle" data-cid="' + esc(cid) + '">' + (offC ? 'Faollashtirish' : 'Faolsizlantirish') + '</button>' : '');
     return backBar(esc(c.name), refC) + '<main class="main wide gap16"><div class="cols2"><div class="col">' + left + '</div><div class="col">' + msgsSect(cid, cd, mgr || inMy) + audSect(cid, cd) + timelineSect(cid, cd) + '</div></div></main>';
@@ -1826,34 +1830,37 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   function repById(rid) { var l = (D && D.reps) || []; for (var i = 0; i < l.length; i++) if (l[i].rid === rid) return l[i]; return null; }
   function repRoleIn(r, cid) { if (r.role) return r.role; var l = (r.links || []).filter(function (x) { return x.cid === cid; })[0]; return l ? l.role : ''; }
   // rahbar va Ish boshqaruvchi uchun to'liq ro'yxat (D.reps), buxgalter uchun faqat lavozimlar (kartadan)
+  function repRolesIn(r, cid) { var t = repRoleIn(r, cid).split(',').map(function (x) { return x.trim(); }); return repRoles().filter(function (x) { return t.indexOf(x) >= 0; }); }
+  function repRoleSet(l, cid) { var h = {}; l.forEach(function (r) { repRolesIn(r, cid).forEach(function (x) { h[x] = 1; }); }); return repRoles().filter(function (x) { return h[x]; }); }
+  function repCls() { return (D.clientsAll || D.myClients || []).filter(function (c) { return c.status !== 'Faol emas'; }); }
   function repsFor(cid, cd, mgr) {
     var l = mgr && D.reps ? D.reps.filter(function (r) { return (r.links || []).some(function (x) { return x.cid === cid; }); }) : ((cd && cd.reps) || []);
-    var rk = function (r) { var i = repRoles().indexOf(repRoleIn(r, cid)); return i < 0 ? 9 : i; };
+    var rk = function (r) { var i = repRoles().indexOf(repRolesIn(r, cid)[0]); return i < 0 ? 9 : i; };
     return l.slice().sort(function (a, b) { return rk(a) - rk(b); });
   }
   // ---------- KORXONA MAS'ULLARI: korxona bo'yicha uchta lavozim (ism, telefon, username faqat rahbarda) ----------
   function repTag(r) { return r.tg ? esc(r.tg) : r.tgBound ? 'Telegram hisobi ulangan' : '<span style="color:var(--amber)">username yo‘q</span>'; }
   function repHas(r) { return !!(r.tg || r.tgBound); }
   function repsLinkCard() {
-    var act = (D.clientsAll || []).filter(function (c) { return c.status !== 'Faol emas'; }), n = act.filter(function (c) { return repsFor(c.cid, null, true).length; }).length;
+    var act = repCls(), n = act.filter(function (c) { return repsFor(c.cid, null, true).length; }).length;
     if (!D.reps || !act.length) return '';
     return '<div class="list"><button class="li" data-act="repsOpen"><div class="av">' + I.ppl + '</div><div class="grow"><div class="nm">Korxona mas‘ullari</div><div class="xs">Ta‘sischi, Direktor va Moliyaviy direktor. ' + (n < act.length ? act.length + ' korxonadan ' + n + ' tasida kiritilgan' : 'Hamma korxonada kiritilgan') + '</div></div><span style="color:#A7A399;display:flex">' + I.next + '</span></button></div>';
   }
   function repsView() {
-    var all = (D.clientsAll || []).filter(function (c) { return c.status !== 'Faol emas'; }).sort(function (a, b) { return a.name.localeCompare(b.name); }), q = normName(S.mq || ''), mf = S.mf || 'all', by = {};
+    var all = repCls().sort(function (a, b) { return a.name.localeCompare(b.name); }), q = normName(S.mq || ''), mf = S.mf || 'all', by = {};
     all.forEach(function (c) { by[c.cid] = repsFor(c.cid, null, true); });
     var non = all.filter(function (c) { return !by[c.cid].length; }), nt = all.filter(function (c) { return by[c.cid].some(function (r) { return !repHas(r); }); });
     var src = mf === 'non' ? non : mf === 'nt' ? nt : all;
     var l = src.filter(function (c) { return !q || normName(c.name + ' ' + by[c.cid].map(function (r) { return r.name + ' ' + (r.tg || ''); }).join(' ')).indexOf(q) >= 0; });
     var chips = [['all', 'Hammasi', all.length]].concat(non.length ? [['non', 'Kiritilmagan', non.length]] : [], nt.length ? [['nt', 'Username yo‘q', nt.length]] : []);
     var cell = function (c, role) {
-      var p = by[c.cid].filter(function (r) { return repRoleIn(r, c.cid) === role; });
+      var p = by[c.cid].filter(function (r) { return repRolesIn(r, c.cid).indexOf(role) >= 0; });
       return '<div class="mcl"><span class="ml">' + esc(role) + '</span><div class="mv">' + p.map(function (r) {
         return '<button class="mp" data-act="repEdit" data-rid="' + esc(r.rid) + '" data-cid="' + esc(c.cid) + '" aria-label="' + esc(r.name + ', ' + role + ', tahrirlash') + '"><b>' + esc(r.name) + '</b><span class="xs">' + repTag(r) + '</span></button>'; }).join('') +
-        (!p.length ? (by[c.cid].length < 3 ? '<button class="lnk" data-act="repAdd" data-cid="' + esc(c.cid) + '" data-role="' + esc(role) + '" aria-label="' + esc(role + ' qo‘shish, ' + c.name) + '">+ Qo‘shish</button>' : '<span class="xs">yo‘q</span>') : '') + '</div></div>';
+        (!p.length ? '<button class="lnk" data-act="repAdd" data-cid="' + esc(c.cid) + '" data-role="' + esc(role) + '" aria-label="' + esc(role + ' qo‘shish, ' + c.name) + '">+ Qo‘shish</button>' : '') + '</div></div>';
     };
     return backBar('Korxona mas‘ullari', refBtn()) + '<main class="main wide gap16">' +
-      '<div class="info">' + I.info + '<span>Ism, telefon va username faqat sizga ko‘rinadi, hodimlar faqat lavozimni ko‘radi. Bot guruhga yozganda mas‘ulni username va lavozimi bilan belgilaydi.</span></div>' +
+      '<div class="info">' + I.info + '<span>Ism, telefon va username’ni faqat Direktor va Ish boshqaruvchi ko‘radi, qolgan hodimlar lavozimni ko‘radi. Bitta odam bir nechta lavozimda bo‘lishi mumkin.</span></div>' +
       (chips.length > 1 ? '<div class="chips">' + chips.map(function (x) { return '<button class="fc' + (mf === x[0] ? ' on' : '') + '" data-act="repsF" data-v="' + x[0] + '" aria-pressed="' + (mf === x[0]) + '">' + x[1] + ' <span>' + x[2] + '</span></button>'; }).join('') + '</div>' : '') +
       (all.length > 6 ? '<label class="search">' + I.search + '<input type="search" data-in="mq" placeholder="Korxona, ism yoki username" aria-label="Mas‘ul qidirish" value="' + esc(S.mq || '') + '"></label>' : '') +
       (l.length ? '<div class="mlist"><div class="mrow mhd" aria-hidden="true"><span>Korxona</span>' + repRoles().map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' + l.map(function (c) {
@@ -1864,6 +1871,12 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     S.sheet.pp = { load: true };
     call('rep_people', { cid: cid }).then(function (res) { if (S.sheet && S.sheet.kind === 'repForm' && S.sheet.cid === cid) { S.sheet.pp = res && res.ok ? res : { err: (res && res.msg) || 'Ro‘yxatni olib bo‘lmadi' }; render(); } })
       .catch(function () { if (S.sheet && S.sheet.kind === 'repForm' && S.sheet.cid === cid) { S.sheet.pp = { err: 'Internetga ulanib bo‘lmadi' }; render(); } });
+  }
+  // shu korxonada allaqachon kiritilgan odamga yana bir lavozim berish
+  function repHere(s) {
+    var l = repsFor(s.cid, null, true);
+    if (!l.length) return '';
+    return '<div class="kv"><span>Shu korxonada kiritilgan odam bo‘lsa</span></div><div class="pills">' + l.map(function (r) { return '<button class="pill pp" data-act="repSame" data-rid="' + esc(r.rid) + '">' + esc(r.name) + '<small>' + esc(repRolesIn(r, s.cid).join(', ')) + '</small></button>'; }).join('') + '</div>';
   }
   function repPick(s) {
     var p = s.pp || {}, b;
@@ -1879,7 +1892,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   }
   function repMore(s) {
     var own = s.rid ? repById(s.rid) : null, has = ((own && own.links) || []).map(function (x) { return x.cid; });
-    var l = (D.clientsAll || []).filter(function (c) { return c.status !== 'Faol emas' && c.cid !== s.cid && has.indexOf(c.cid) < 0 && repsFor(c.cid, null, true).length < 3; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    var l = repCls().filter(function (c) { return c.cid !== s.cid && has.indexOf(c.cid) < 0 && repsFor(c.cid, null, true).length < 3; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
     if (!l.length) return '';
     var n = (s.cids || []).length;
     if (!s.more) return '<button class="lnk" style="align-self:flex-start" data-act="repMore">' + (n ? 'Yana ' + n + ' ta korxona tanlangan' : 'Shu odam boshqa korxonada ham mas‘ulmi?') + '</button>';
@@ -1887,11 +1900,11 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
   }
   function repsSect(cid, cd, mgr) {
     var l = repsFor(cid, cd, mgr), max = 3;
-    if (!mgr) return sect('Korxona mas\u2018ullari', '', l.length ? '<div class="card" style="gap:10px"><div class="rolechips">' + l.map(function (r) { return '<span class="chip c-blue">' + esc(repRoleIn(r, cid)) + '</span>'; }).join('') + '</div>' +
-      '<div class="xs">Ism va aloqa ma\u2018lumotlari faqat Direktorda. So\u2018rov yuborganda lavozimni tanlaysiz, bot guruhda o\u2018sha odamni belgilaydi.</div></div>' : emptyCard('Korxona mas\u2018ullari hali kiritilmagan. Ularni Direktor kiritadi.'));
-    var right = '<button class="lnk" data-act="repsOpen">Barcha korxonalar</button>', bor = l.map(function (r) { return repRoleIn(r, cid); }), yoq = l.length < max ? repRoles().filter(function (x) { return bor.indexOf(x) < 0; }) : [];
+    if (!mgr) return sect('Korxona mas\u2018ullari', '', l.length ? '<div class="card" style="gap:10px"><div class="rolechips">' + repRoleSet(l, cid).map(function (x) { return '<span class="chip c-blue">' + esc(x) + '</span>'; }).join('') + '</div>' +
+      '<div class="xs">Ism va aloqa ma\u2018lumotlarini Direktor va Ish boshqaruvchi ko\u2018radi. So\u2018rov yuborganda lavozimni tanlaysiz, bot guruhda o\u2018sha odamni belgilaydi.</div></div>' : emptyCard('Korxona mas\u2018ullari hali kiritilmagan. Ularni Direktor yoki Ish boshqaruvchi kiritadi.'));
+    var right = '<button class="lnk" data-act="repsOpen">Barcha korxonalar</button>', bor = repRoleSet(l, cid), yoq = repRoles().filter(function (x) { return bor.indexOf(x) < 0; });
     var slots = yoq.length ? '<div class="btns" style="flex-wrap:wrap">' + yoq.map(function (x) { return '<button class="dash s" style="flex:1 1 150px;width:auto" data-act="repAdd" data-cid="' + esc(cid) + '" data-role="' + esc(x) + '">' + I.plus + esc(x) + '</button>'; }).join('') + '</div>' : '';
-    if (!l.length) return sect('Korxona mas\u2018ullari', right, '<div class="xs">Ism, telefon va username faqat sizga ko\u2018rinadi. Hodimlar so\u2018rov yuborganda lavozimni tanlaydi, bot guruhda o\u2018sha odamni belgilaydi.</div>' + slots);
+    if (!l.length) return sect('Korxona mas\u2018ullari', right, '<div class="xs">Ism, telefon va username\u2019ni faqat Direktor va Ish boshqaruvchi ko\u2018radi. Hodimlar so\u2018rov yuborganda lavozimni tanlaydi, bot guruhda o\u2018sha odamni belgilaydi.</div>' + slots);
     return sect('Korxona mas\u2018ullari', right, l.map(function (r) {
       var role = repRoleIn(r, cid), off = r.status === 'Kirish yopiq', other = (r.links || []).filter(function (x) { return x.cid !== cid; });
       var st = (off ? '<span class="chip c-red">kirish yopiq</span>' : '') + (r.login ? (r.tmp ? '<span class="chip c-amber">vaqtinchalik parol</span>' : '<span class="chip c-green">login bor</span>') : '<span class="chip c-gray">login yo\u2018q</span>');
@@ -1899,8 +1912,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       var acc = [r.login ? 'Login: <b style="color:var(--ink)">' + esc(r.login) + '</b>' : '', r.ses ? r.ses + ' ta ochiq kirish' : ''].filter(function (x) { return x; }).join(' \u00b7 ');
       return '<div class="card rep"><div class="rh"><div class="av">' + initial(r.name) + '</div><div class="grow"><div class="nm">' + esc(r.name) + '</div><div class="xs"><b style="color:var(--ink)">' + esc(role) + '</b>' + (info ? ' \u00b7 ' + info : '') + '</div>' + (acc ? '<div class="xs">' + acc + '</div>' : '') +
         (other.length ? '<div class="xs">Yana: ' + other.map(function (x) { return esc(x.name) + ' (' + esc(x.role) + ')'; }).join(', ') + '</div>' : '') + '</div><div class="rr">' + st + '</div></div>' +
-        '<div class="btns"><button class="btn h44" data-act="repEdit" data-rid="' + esc(r.rid) + '" data-cid="' + esc(cid) + '">Tahrirlash</button><button class="btn h44" data-act="repPwAsk" data-rid="' + esc(r.rid) + '">' + (r.login ? 'Yangi parol' : 'Login berish') + '</button>' +
-        (off ? '<button class="btn h44 p" data-act="repOpen" data-rid="' + esc(r.rid) + '">Kirishni ochish</button>' : '<button class="btn h44 d" data-act="repBlockAsk" data-rid="' + esc(r.rid) + '">Kirishni yopish</button>') + '</div>' +
+        '<div class="btns"><button class="btn h44" data-act="repEdit" data-rid="' + esc(r.rid) + '" data-cid="' + esc(cid) + '">Tahrirlash</button>' + (D.me.role !== 'rahbar' ? '' : '<button class="btn h44" data-act="repPwAsk" data-rid="' + esc(r.rid) + '">' + (r.login ? 'Yangi parol' : 'Login berish') + '</button>') +
+        (D.me.role !== 'rahbar' ? '' : off ? '<button class="btn h44 p" data-act="repOpen" data-rid="' + esc(r.rid) + '">Kirishni ochish</button>' : '<button class="btn h44 d" data-act="repBlockAsk" data-rid="' + esc(r.rid) + '">Kirishni yopish</button>') + '</div>' +
         '<button class="lnk" style="align-self:flex-start;color:var(--red)" data-act="repUnlinkAsk" data-rid="' + esc(r.rid) + '" data-cid="' + esc(cid) + '">Korxonadan olib tashlash</button></div>';
     }).join('') + slots);
   }
@@ -4144,7 +4157,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     }
     if (s.kind === 'remind') {
       var rcl = clientById(s.cid) || {};
-      var rmr = repsFor(s.cid, null, !!D.reps).map(function (r) { return repRoleIn(r, s.cid); }).filter(function (x, i, l) { return l.indexOf(x) === i; });
+      var rmr = repRoleSet(repsFor(s.cid, null, !!D.reps), s.cid);
       inner = '<h3>To\u2018lov eslatmasi</h3><div class="meta">' + esc(rcl.name || '') + '</div>' +
         (rmr.length ? '<div class="kv"><span>Korxona mas\u2018uli</span></div><div class="pills">' + rmr.map(function (x) { return '<button class="pill' + (s.role === x ? ' on' : '') + '" style="min-height:38px" data-act="rmRole" data-v="' + esc(x) + '" aria-pressed="' + (s.role === x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' : '') +
         '<label class="kv"><span>Matn</span><textarea class="inp" rows="6" data-dm="text" maxlength="1500">' + esc(s.text) + '</textarea></label>' +
@@ -4305,16 +4318,16 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       var rfc = clientById(s.cid) || (CARDS[s.cid] && CARDS[s.cid].c) || {}, rfFree = ((D && D.reps) || []).filter(function (r) { return !(r.links || []).some(function (x) { return x.cid === s.cid; }); });
       var rfOld = s.mode === 'old';
       var rfOwn = s.edit ? repById(s.rid) || {} : {};
-      inner = '<h3>' + (s.edit ? 'Korxona mas\u2018uli' : s.role ? esc(s.role) + 'ni kiritish' : 'Korxona mas\u2018ulini kiritish') + '</h3><div class="meta">' + esc(rfc.name || '') + '</div>' +
-        (s.edit ? '' : repPick(s)) +
-        '<div class="kv"><span>Lavozimi shu korxonada</span></div><div class="pills">' + repRoles().map(function (x) { return '<button class="pill' + (s.role === x ? ' on' : '') + '" style="min-height:38px" data-act="repRole" data-v="' + esc(x) + '" aria-pressed="' + (s.role === x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      inner = '<h3>' + (s.edit ? 'Korxona mas\u2018uli' : s.roles.length === 1 ? esc(s.roles[0]) + 'ni kiritish' : 'Korxona mas\u2018ulini kiritish') + '</h3><div class="meta">' + esc(rfc.name || '') + '</div>' +
+        (s.edit ? '' : repHere(s) + repPick(s)) +
+        '<div class="kv"><span>Lavozimi shu korxonada, bir nechtasini tanlash mumkin</span></div><div class="pills">' + repRoles().map(function (x) { var on = s.roles.indexOf(x) >= 0; return '<button class="pill' + (on ? ' on' : '') + '" style="min-height:38px" data-act="repRole" data-v="' + esc(x) + '" aria-pressed="' + on + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
         (rfOld ? '<label class="kv"><span>Kim</span><select class="inp" data-dm="rid"><option value="">Tanlang</option>' + rfFree.map(function (r) { return '<option value="' + esc(r.rid) + '"' + (s.rid === r.rid ? ' selected' : '') + '>' + esc(r.name) + ' \u2014 ' + (r.links || []).map(function (x) { return esc(x.name) + ', ' + esc(x.role); }).join('; ') + '</option>'; }).join('') + '</select></label>' :
           '<label class="kv"><span>F.I.O</span><input class="inp" data-dm="name" maxlength="120" value="' + esc(s.name) + '" placeholder="Ism va familiya"></label>' +
           '<div class="grid2"><label class="kv"><span>Telegram username</span><input class="inp" data-dm="tg" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="40" value="' + esc(s.tg) + '" placeholder="@username"></label>' +
           '<label class="kv"><span>Telefon</span><input class="inp" data-dm="phone" inputmode="tel" maxlength="40" value="' + esc(s.phone) + '" placeholder="+998"></label></div>' +
           (s.tgid && !s.tg ? '<div class="xs">Bu odamda username yo\u2018q. Bot uni guruhda lavozimiga bosiladigan havola qilib belgilaydi.</div>' : '')) +
         (!s.edit && rfFree.length ? '<button class="lnk" style="align-self:flex-start" data-act="repMode" data-v="' + (rfOld ? 'new' : 'old') + '">' + (rfOld ? 'Yangi odam kiritish' : 'Boshqa korxonada kiritilgan odamni tanlash') + '</button>' : '') +
-        repMore(s) + '<div class="xs">Bu ma\u2018lumotlar faqat sizga ko\u2018rinadi.</div>' +
+        repMore(s) + '<div class="xs">Bu ma\u2018lumotlarni faqat Direktor va Ish boshqaruvchi ko\u2018radi.</div>' +
         '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 p" data-act="repSave">Saqlash</button></div>' +
         (s.edit && rfOwn.rid && !(top() && top().type === 'client') ? '<button class="lnk" style="align-self:center;color:var(--red)" data-act="repUnlinkAsk" data-rid="' + esc(s.rid) + '" data-cid="' + esc(s.cid) + '">Korxonadan olib tashlash</button>' : '');
     }
@@ -4338,7 +4351,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       '<div class="btns"><button class="btn h44" data-act="sheetClose">Bekor</button><button class="btn h44 d" data-act="repUnlink">Olib tashlash</button></div>'; }
     if (s.kind === 'repSend') {
       var rsc = clientById(s.cid) || (CARDS[s.cid] && CARDS[s.cid].c) || {}, rsRoles = [];
-      repsFor(s.cid, CARDS[s.cid], !!D.reps).forEach(function (r) { var x = repRoleIn(r, s.cid); if (x && rsRoles.indexOf(x) < 0) rsRoles.push(x); });
+      repsFor(s.cid, CARDS[s.cid], !!D.reps).forEach(function (r) { repRolesIn(r, s.cid).forEach(function (x) { if (rsRoles.indexOf(x) < 0) rsRoles.push(x); }); });
       inner = '<h3>Mas\u2018ullarga yuborish</h3><div class="meta">' + esc(rsc.name || '') + ' \u2014 hujjat va xabar mas\u2018ulning kabinetiga tushadi</div>' +
         '<div class="kv"><span>Kimga</span></div><div class="pills">' + rsRoles.map(function (x) { var on = s.roles.indexOf(x) >= 0; return '<button class="pill' + (on ? ' on' : '') + '" style="min-height:38px" data-act="rsRole" data-v="' + esc(x) + '" aria-pressed="' + on + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
         '<div class="xs" style="margin-top:-4px">' + (s.roles.length ? 'Faqat tanlanganlarga ko\u2018rinadi.' : 'Hech biri tanlanmasa \u2014 barcha mas\u2018ullarga.') + '</div>' +
@@ -4927,10 +4940,11 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     },
     repsOpen: function () { S.mf = 'all'; S.mq = ''; push({ type: 'reps' }); },
     repsF: function (el) { S.mf = attr(el, 'v'); render(); },
-    repAdd: function (el) { var cid = attr(el, 'cid'); S.sheet = { kind: 'repForm', cid: cid, mode: 'new', rid: '', name: '', phone: '', tg: '', tgid: '', role: attr(el, 'role') || '', cids: [] }; repPeople(cid); render(); },
-    repEdit: function (el) { var r = repById(attr(el, 'rid')) || {}, cid = attr(el, 'cid'); S.sheet = { kind: 'repForm', edit: true, cid: cid, mode: 'new', rid: r.rid, name: r.name || '', phone: r.phone || '', tg: r.tg || '', role: repRoleIn(r, cid), cids: [] }; render(); },
+    repAdd: function (el) { var cid = attr(el, 'cid'); S.sheet = { kind: 'repForm', cid: cid, mode: 'new', rid: '', name: '', phone: '', tg: '', tgid: '', roles: attr(el, 'role') ? [attr(el, 'role')] : [], cids: [] }; repPeople(cid); render(); },
+    repSame: function (el) { var sh = S.sheet, r = repById(attr(el, 'rid')); if (!r) return; S.sheet = { kind: 'repForm', edit: true, cid: sh.cid, mode: 'new', rid: r.rid, name: r.name || '', phone: r.phone || '', tg: r.tg || '', roles: repRoles().filter(function (x) { return sh.roles.indexOf(x) >= 0 || repRolesIn(r, sh.cid).indexOf(x) >= 0; }), cids: [] }; render(); },
+    repEdit: function (el) { var r = repById(attr(el, 'rid')) || {}, cid = attr(el, 'cid'); S.sheet = { kind: 'repForm', edit: true, cid: cid, mode: 'new', rid: r.rid, name: r.name || '', phone: r.phone || '', tg: r.tg || '', roles: repRolesIn(r, cid), cids: [] }; render(); },
     repMode: function (el) { S.sheet.mode = attr(el, 'v'); S.sheet.rid = ''; S.sheet.tgid = ''; render(); },
-    repRole: function (el) { S.sheet.role = attr(el, 'v'); render(); },
+    repRole: function (el) { var v = attr(el, 'v'), l = S.sheet.roles, i = l.indexOf(v); if (i >= 0) l.splice(i, 1); else l.push(v); render(); },
     repPpAll: function () { S.sheet.ppAll = true; render(); },
     repMore: function () { S.sheet.more = true; render(); },
     repCid: function (el) { var c = attr(el, 'cid'), l = S.sheet.cids, i = l.indexOf(c); if (i >= 0) l.splice(i, 1); else l.push(c); render(); },
@@ -4942,8 +4956,8 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
       render();
     },
     repSave: function () {
-      var sh = S.sheet, cid = sh.cid, body = { cid: cid, role: sh.role, cids: sh.cids || [] }, card = top() && top().type === 'client';
-      if (!sh.role) { toast('Lavozimni tanlang', true); return render(); }
+      var sh = S.sheet, cid = sh.cid, body = { cid: cid, roles: sh.roles, cids: sh.cids || [] }, card = top() && top().type === 'client';
+      if (!sh.roles.length) { toast('Lavozimni tanlang', true); return render(); }
       if (sh.mode === 'old' && !sh.edit) { if (!sh.rid) { toast('Ro\u2018yxatdan odamni tanlang', true); return render(); } body.rid = sh.rid; }
       else {
         if (!String(sh.name || '').trim()) { toast('Ism va familiyani yozing', true); return render(); }
@@ -5221,7 +5235,7 @@ var LOGO_WORD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARQAAAAkCAYAAABIfcV
     },
     remindAsk: function (el) {
       var cid = attr(el, 'cid'), c = clientById(cid) || {}, fs = finSum(cid) || {};
-      var rr0 = repsFor(cid, null, !!D.reps).map(function (r) { return repRoleIn(r, cid); });
+      var rr0 = repRoleSet(repsFor(cid, null, !!D.reps), cid);
       S.sheet = { kind: 'remind', cid: cid, role: ['Moliyaviy direktor', 'Direktor', "Ta'sischi"].filter(function (x) { return rr0.indexOf(x) >= 0; })[0] || '', text: 'Assalomu alaykum! ' + (c.name || '') + ' bo\u2018yicha buxgalteriya xizmati uchun ' + sum(fs.overdue || fs.balance || 0).replace(/\u00a0/g, ' ') + ' so\u2018m to\u2018lov muddati o\u2018tgan' +
         (fs.since ? ' (' + isoTxt(fs.since) + ' dan beri)' : '') + '. Iltimos, to\u2018lovni amalga oshiring. To\u2018lagan bo\u2018lsangiz, to\u2018lov topshiriqnomasini shu yerga yuboring. Rahmat!' };
       render();
