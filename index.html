@@ -15,6 +15,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ish markazi">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- Serverga ulanish sahifa o'qilayotgan paytdayoq ochiladi: birinchi so'rov tezroq ketadi -->
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -942,11 +945,11 @@ accTayyor(function () {
     if (!S.tab || !tabs().some(function (x) { return x[0] === S.tab; })) S.tab = tabs()[0][0];
     saveCache();
   }
-  function boot(silent) {
+  function boot(silent, yangi) {      // yangi: server tezkor nusxadan emas, jadvalning o'zidan o'qisin («Yangilash» tugmasi)
     if (silent && S.busy) return;   // yozuv ketyapti: uning javobi o'zi yangi ma'lumot olib keladi
     if (!silent) { S.busy = true; render(); }
     var n = ++reqSeq;
-    call('boot').then(function (res) {
+    call('boot', yangi ? { yangi: 1 } : null).then(function (res) {
       if (!silent) S.busy = false;   // fon yangilanishi boshqa amalning "band" belgisiga tegmaydi
       if (res && res.ok) { S.error = null; S.fatal = null; if (n >= accSeq) { accSeq = n; accept(res); RIDS = RIDS.filter(function (r) { return RID_YANGI.test(r.a); }); } uqStale(); S.report = {}; S.rent = {}; S.ohL = {}; if (S.ohF && !S.ohF.dirty && !S.ohF.loading && !(top() && top().type === 'ohed')) S.ohF = null; if (S.vq && !S.vq.dirty) S.vq = null; lnkGo(true); pnSync(); if (S.tab === 'report') loadReport(); if (!tg && D.pw && D.pw.tmp && !S.pwAsked && !S.sheet) { S.pwAsked = true; S.sheet = { kind: 'pw', login: D.pw.login || '', old: '', pass: '', pass2: '' }; } }
       else if (res && (res.error === 'auth' || res.error === 'noaccess')) { S.fatal = res.msg; D = null; }
@@ -4925,7 +4928,7 @@ accTayyor(function () {
     tab: function (el) { var nt = attr(el, 'tab'); if (nt === 'att') { nt = 'staff'; S.staffSeg = 'att'; } else if (nt !== S.tab) S.staffSeg = 'list'; S.tab = nt; S.stack = []; S.sheet = null; if (nt === 'xfin' && S.finSeg === 'rent') S.finSeg = 'debt'; S.attDay = null; if (S.tab === 'report') loadReport(); render(); window.scrollTo(0, 0); },
     open: function (el) { push({ type: 'detail', id: attr(el, 'id') }); },
     back: back,
-    reload: function () { S.files = {}; boot(false); },
+    reload: function () { S.files = {}; boot(false, true); },
     filter: function (el) { S.filter[attr(el, 'scope')] = attr(el, 'v'); render(); },
     start: function (el) { run('start', { id: attr(el, 'id') }); },
     prog: function (el) { run('progress', { id: attr(el, 'id'), pct: +attr(el, 'pct') }); },
