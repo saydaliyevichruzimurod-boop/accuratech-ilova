@@ -1,6 +1,6 @@
 // Accuratech Ish markazi — telefonga o'rnatilgan ilova uchun. Faqat sahifa va belgilar saqlanadi;
 // ma'lumotlar (vazifalar, mijozlar) hech qachon bu yerda saqlanmaydi — ular har doim serverdan olinadi.
-var V = 'ish-markazi-v33';
+var V = 'ish-markazi-v34';
 var SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png', 'badge-96.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
@@ -16,10 +16,18 @@ self.addEventListener('fetch', function (e) {
   if (req.mode === 'navigate') {
     // sahifa: avval internetdan (yangi versiya darhol keladi), internet bo'lmasa — saqlangan nusxa
     // no-cache: brauzer eski nusxani 10 daqiqa ushlab turmasin, o'zgargan-o'zgarmaganini har safar so'raydi
-    e.respondWith(fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) {
-      if (r && r.ok) { var cp = r.clone(); caches.open(V).then(function (c) { c.put('./', cp); }); }
+    // internet 4,5 soniyada javob bermasa ham saqlangan nusxa ochiladi; javob keyinroq kelsa, keyingi ochilish uchun saqlab qo'yiladi
+    var saq, net = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) {
+      if (!r || !r.ok) return r;
+      var cp = r.clone();
+      saq = caches.open(V).then(function (c) { return c.put('./', cp); }).catch(function () {});   // javob saqlanishini kutmaydi: sahifa kelishi bilan chiqa boshlaydi
       return r;
-    }).catch(function () { return caches.match('./'); }));
+    });
+    e.waitUntil(net.then(function () { return saq; }, function () {}));
+    e.respondWith(new Promise(function (ok) {
+      var tm = setTimeout(function () { caches.match('./').then(function (c) { if (c) ok(c); }); }, 4500);
+      net.then(function (r) { clearTimeout(tm); ok(r); }, function () { clearTimeout(tm); ok(caches.match('./')); });
+    }));
     return;
   }
   e.respondWith(caches.match(req).then(function (r) { return r || fetch(req); }));
