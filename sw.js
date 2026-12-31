@@ -1,6 +1,6 @@
 // Accuratech Ish markazi — telefonga o'rnatilgan ilova uchun. Faqat sahifa va belgilar saqlanadi;
 // ma'lumotlar (vazifalar, mijozlar) hech qachon bu yerda saqlanmaydi — ular har doim serverdan olinadi.
-var V = 'ish-markazi-v35';
+var V = 'ish-markazi-v36';
 var SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png', 'badge-96.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));

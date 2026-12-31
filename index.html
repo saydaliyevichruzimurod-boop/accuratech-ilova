@@ -737,14 +737,18 @@ accTayyor(function () {
   'use strict';
   var API_URL = window.ACCURATECH_API || 'https://script.google.com/macros/s/AKfycbyCbgLeJEtUHos7eETcYyJklVU88_C3LlnsubXUGShx-MLUmraqNsMrdmd-KiTo4n_DaQ/exec?api=1';
   var BOT = 'AccuratechTasks_bot';
-  var APP_V = 62;   // ilova versiyasi: server javobidagi appMin bundan katta bo'lsa, yangilash taklif qilinadi
+  var APP_V = 64;   // ilova versiyasi: server javobidagi appMin bundan katta bo'lsa, yangilash taklif qilinadi
   var TZ = 5 * 3600000;
   var MAX_FILE = 10 * 1024 * 1024;
   // Telegram ichida ochilsa — Telegram imzosi bilan; brauzerda yoki telefonga o'rnatilgan ilovada — bot orqali tasdiqlangan sessiya bilan
   var tg0 = window.Telegram && window.Telegram.WebApp, tg = tg0 && tg0.initData ? tg0 : null;
-  var SES = null; try { SES = JSON.parse(localStorage.getItem('acc_ses') || 'null'); } catch (e) {}
+  // «Umumiy kompyuter» belgilansa, kirish va saqlangan ma'lumotlar faqat shu oynada turadi (sessionStorage): oyna yopilsa, hech narsa qolmaydi
+  var UMUM = false, UMUM_DAQ = 30, tegdi = Date.now(); try { UMUM = sessionStorage.getItem('acc_umum') === '1'; } catch (e) {}
+  function LS() { return UMUM ? sessionStorage : localStorage; }
+  function umumQoy(on) { UMUM = !!on; try { if (on) sessionStorage.setItem('acc_umum', '1'); else sessionStorage.removeItem('acc_umum'); } catch (e) {} }
+  var SES = null; try { SES = JSON.parse(LS().getItem('acc_ses') || 'null'); } catch (e) {}
   // Mijoz kabineti: AiManager bergan bir martalik havola (?kabinet=...) yoki saqlangan kabinet sessiyasi
-  var CAB = null; try { CAB = JSON.parse(localStorage.getItem('acc_cab') || 'null'); } catch (e) {}
+  var CAB = null; try { CAB = JSON.parse(LS().getItem('acc_cab') || 'null'); } catch (e) {}
   var CABCODE = tg ? null : ((/[?&]kabinet=([a-f0-9]{32})/.exec(location.search) || [])[1] || null);
   var CABMODE = !tg && (!!CABCODE || !!(CAB && CAB.t && !SES));
   var K = { d: null, tab: 'home', cid: null, err: null, busy: false, out: false };
@@ -893,7 +897,7 @@ accTayyor(function () {
     try { render(); return; } catch (e) {}
     S.sheet = S.viewer = S.pal = S.sorov = null; S.stack = []; K.view = null; S.tab = D && D.me ? tabs0()[0][0] : null;
     try { render(); return; } catch (e) {}
-    try { localStorage.removeItem(CABMODE ? 'acc_cab_boot' : cacheKey()); } catch (e) {}
+    try { LS().removeItem(CABMODE ? 'acc_cab_boot' : cacheKey()); } catch (e) {}
     kutOff(); app.innerHTML = '<div class="center"><div class="ttl">Ilovada xatolik</div><div class="meta">Yuqoridagi \u00abYangilash\u00bb tugmasini bosing.</div></div>';
   }
   window.addEventListener('error', function (ev) { if (!ev.error) return; ichkiXato(ev.error); tikla(); });
@@ -927,8 +931,10 @@ accTayyor(function () {
     o = RIDS.filter(function (r) { return r.k === k; })[0];
     if (!o) RIDS.push(o = { a: action, k: k, rid: cabNonce(), at: t });
     for (var i in extra || {}) x[i] = extra[i];
+    var asos = D; if (D && D.iz) x.iz = D.iz;
     x.rq = o.rid;   // rid emas: rec_*, rep_*, leave_req_* da rid yozuvning o'z ID si
     return call(action, x).then(function (res) {
+      if (!izQosh(res, asos)) res = { ok: true, part: true, msg: res.msg, handoff: res.handoff, ref: res.ref };
       if (res && (res.error === 'server' || res.error === 'part')) { o.at = Date.now(); return res; }
       // boshqa yozuv o'tgach, holatni belgilaydigan eski amallar (yoqish/o'chirish kabi) yangidan bajarilishi kerak; faqat yangi yozuv qo'shadiganlari kutib turadi
       RIDS = RIDS.filter(function (r) { return r !== o && (!(res && res.ok) || RID_YANGI.test(r.a)); });
@@ -937,8 +943,15 @@ accTayyor(function () {
   }
   function javobYoq(e) { return !e || !e.tur ? xatoMatn(e) : D && D.appMin ? 'Javob kelmadi. Saqlangan bo\u2018lishi mumkin: qayta bossangiz, ikki marta yozilmaydi' : 'Javob kelmadi. Avval ro\u2018yxatni tekshiring'; }
   function cacheKey() { var u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; return u ? 'acc_boot2_' + u.id : (!tg && SES && SES.u ? 'acc_boot2_' + SES.u : null); }
-  function saveCache() { try { var k = cacheKey(); if (k) localStorage.setItem(k, JSON.stringify(D)); } catch (e) {} }
-  function loadCache() { try { var k = cacheKey(); var s = k && localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  function saveCache() { try { var k = cacheKey(); if (k) LS().setItem(k, JSON.stringify(D)); } catch (e) {} }
+  function loadCache() { try { var k = cacheKey(); var s = k && LS().getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  // Server faqat o'zgargan bo'limlarni yuboradi (izla_): o'zgarmaganlari so'rov ketgan paytdagi nusxadan (asos) olinadi
+  function izQosh(res, asos) {
+    if (!res || !res.ok || !Array.isArray(res.tb)) return true;
+    if (!res.tb.every(function (k) { return asos && asos[k] !== undefined; })) { if (D) D.iz = null; return false; }      // asos yo'q: hammasi qayta so'raladi
+    res.tb.forEach(function (k) { res[k] = asos[k]; });
+    delete res.tb; return true;
+  }
   function accept(res) {
     if (!res.me || !Array.isArray(res.tasks)) throw new Error('boot javobi shakli');   // buzuq javob yoki kesh ishlab turgan ma'lumotni bosmasin
     D = res; loadedAt = Date.now();
@@ -949,7 +962,9 @@ accTayyor(function () {
     if (silent && S.busy) return;   // yozuv ketyapti: uning javobi o'zi yangi ma'lumot olib keladi
     if (!silent) { S.busy = true; render(); }
     var n = ++reqSeq;
-    call('boot', yangi ? { yangi: 1 } : null).then(function (res) {
+    var asos = D;
+    call('boot', yangi ? { yangi: 1 } : { iz: (D && D.iz) || {} }).then(function (res) {
+      if (!izQosh(res, asos)) { if (!silent) S.busy = false; boot(silent); return; }
       if (!silent) S.busy = false;   // fon yangilanishi boshqa amalning "band" belgisiga tegmaydi
       if (res && res.ok) { S.error = null; S.fatal = null; if (n >= accSeq) { accSeq = n; accept(res); RIDS = RIDS.filter(function (r) { return RID_YANGI.test(r.a); }); } uqStale(); S.report = {}; S.rent = {}; S.ohL = {}; if (S.ohF && !S.ohF.dirty && !S.ohF.loading && !(top() && top().type === 'ohed')) S.ohF = null; if (S.vq && !S.vq.dirty) S.vq = null; lnkGo(true); pnSync(); if (S.tab === 'report') loadReport(); if (!tg && D.pw && D.pw.tmp && !S.pwAsked && !S.sheet) { S.pwAsked = true; S.sheet = { kind: 'pw', login: D.pw.login || '', old: '', pass: '', pass2: '' }; } }
       else if (res && (res.error === 'auth' || res.error === 'noaccess')) { S.fatal = res.msg; D = null; }
@@ -1119,7 +1134,7 @@ accTayyor(function () {
   // Har qurilmada alohida yoqiladi. acc_pn — shu qurilmada kim yoqqani (chiqib, qayta kirsa, o'zi tiklanadi)
   var PN = { ready: false, sub: null, want: null, busy: false, at: 0 };
   try { PN.want = localStorage.getItem('acc_pn'); } catch (e) {}
-  function pnCan() { return !tg && window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function pnCan() { return !tg && !UMUM && window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   function pnMe() { return CABMODE ? (K.d && K.d.me ? 'r:' + (K.d.me.login || K.d.me.name || '') : '') : SES && SES.u ? 'u:' + SES.u : ''; }
   function pnInfo() { return (CABMODE ? K.d && K.d.push : D && D.push) || null; }
   function pnCall(a, x) { return CABMODE ? cabCall(a, x) : call(a, x); }
@@ -1277,7 +1292,7 @@ accTayyor(function () {
       if (L.tfa) h += '<p><b>Kirishni tasdiqlang.</b> Telegram\u2019ga xabar yubordik, unda shu raqamni tanlang:</p><div class="code" aria-label="Tasdiqlash raqami">' + esc(L.m) + '</div>' +
         (L.sent ? '' : '<div class="err" role="alert">Bot sizga yozolmadi. Pastdagi tugma bilan Telegram\u2019ni oching.</div>') + (L.err ? '<div class="err" role="alert">' + esc(L.err) + '</div>' : '') +
         '<a class="btn p" href="https://t.me/' + esc(L.bot || BOT) + '?start=login_' + esc(L.nonce) + '" target="_blank" rel="noopener">Telegram\u2019ni ochish</a>' +
-        '<label class="ck"><input type="checkbox" data-lgt' + (L.trust ? ' checked' : '') + '><span>Shu qurilmada 60 kun qayta so\u2018ralmasin</span></label>' +
+        (L.umum ? '' : '<label class="ck"><input type="checkbox" data-lgt' + (L.trust ? ' checked' : '') + '><span>Shu qurilmada 60 kun qayta so\u2018ralmasin</span></label>') +
         (L.kod ? '<form data-form="tfa" autocomplete="off"><label class="kv"><span>Bir martalik kod</span><input class="inp kod" id="lg-kod" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000"></label><button class="btn sec" type="submit"' + (L.busy ? ' disabled' : '') + '>' + (L.busy ? 'Tekshirilmoqda\u2026' : 'Kod bilan kirish') + '</button></form><p class="xs">Kodni rahbar yoki Ish boshqaruvchi beradi: \u00abXodimlar kirishi\u00bb \u2192 \u00abBir martalik kod\u00bb.</p>' :
           '<div class="wait"><span class="spin" aria-hidden="true"></span>Tasdiqlash kutilmoqda\u2026</div>' + (L.can ? '<button class="lnk2" data-act="lgKod">Telegram yonimda emas</button>' : '')) +
         '<button class="lnk2" data-act="lgCancel">Bekor qilish</button>';
@@ -1290,6 +1305,7 @@ accTayyor(function () {
         (L.err ? '<div class="err" role="alert">' + esc(L.err) + '</div>' : '') +
         '<form data-form="pw" autocomplete="on"><label class="kv"><span>Login</span><input class="inp" name="username" id="lg-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32" value="' + esc(L.user || '') + '"></label>' +
         '<label class="kv"><span>Parol</span><input class="inp" type="password" name="password" id="lg-pass" autocomplete="current-password" maxlength="64"></label>' +
+        '<label class="ck"><input type="checkbox" data-lgu' + (L.umum ? ' checked' : '') + '><span>Bu umumiy kompyuter: oyna yopilganda chiqib ketilsin</span></label>' +
         '<button class="btn p" type="submit"' + (L.busy ? ' disabled' : '') + '>' + (L.busy === 'pw' ? 'Tekshirilmoqda\u2026' : 'Kirish') + '</button></form>' +
         '<div class="or">yoki</div>' +
         '<button class="btn sec" data-act="lgStart"' + (L.busy ? ' disabled' : '') + '>' + (L.busy === 'tg' ? 'Kuting\u2026' : 'Telegram orqali kirish') + '</button>' +
@@ -1299,16 +1315,16 @@ accTayyor(function () {
   }
   // Tasdiqlangan qurilma kalitlari (bitta kompyuterda bir necha hodim bo'lishi mumkin)
   function devKeys() { try { var l = JSON.parse(localStorage.getItem('acc_dev') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
-  function devSave(k) { if (!k) return; try { localStorage.setItem('acc_dev', JSON.stringify([k].concat(devKeys().filter(function (x) { return x !== k; })).slice(0, 5))); } catch (e) {} }
+  function devSave(k) { if (!k || UMUM) return; try { localStorage.setItem('acc_dev', JSON.stringify([k].concat(devKeys().filter(function (x) { return x !== k; })).slice(0, 5))); } catch (e) {} }
   function loginStart() {
-    var nonce = cabNonce();
-    S.login = { stage: 'start', busy: 'tg' }; render();
-    call('login_init', { nonce: nonce, ua: navigator.userAgent }).then(function (res) {
-      if (!res || !res.ok) { S.login = { stage: 'start', err: (res && res.msg) || 'Kirib bo\u2018lmadi' }; render(); return; }
+    var nonce = cabNonce(), um = !!(S.login && S.login.umum);
+    S.login = { stage: 'start', busy: 'tg', umum: um }; render();
+    call('login_init', um ? { nonce: nonce, ua: navigator.userAgent, umum: 1 } : { nonce: nonce, ua: navigator.userAgent }).then(function (res) {
+      if (!res || !res.ok) { S.login = { stage: 'start', umum: um, err: (res && res.msg) || 'Kirib bo\u2018lmadi' }; render(); return; }
       lgSeq++;
-      S.login = { stage: 'wait', nonce: nonce, m: res.m, bot: res.bot || BOT, t0: Date.now(), seq: lgSeq };
+      S.login = { stage: 'wait', nonce: nonce, m: res.m, bot: res.bot || BOT, umum: um, t0: Date.now(), seq: lgSeq };
       render(); lgPoll(lgSeq, 3000);
-    }).catch(function (e) { S.login = { stage: 'start', err: xatoMatn(e) }; render(); });
+    }).catch(function (e) { S.login = { stage: 'start', umum: um, err: xatoMatn(e) }; render(); });
   }
   function lgPoll(seq, delay) { clearTimeout(lgTimer); lgTimer = setTimeout(function () { lgCheck(seq); }, delay); }
   function lgCheck(seq) {
@@ -1317,17 +1333,17 @@ accTayyor(function () {
     if (Date.now() - L.t0 > 9 * 60000) { S.login = { stage: 'start', err: 'Vaqt tugadi. Qaytadan urining.' }; render(); return; }
     if (lgBusy) { lgPoll(seq, 1500); return; }
     lgBusy = true;
-    call('login_check', { nonce: L.nonce, trust: L.trust !== false }).then(function (res) {
+    call('login_check', { nonce: L.nonce, trust: L.trust !== false && !L.umum }).then(function (res) {
       lgBusy = false;
       var L2 = S.login;
       if (!L2 || L2.seq !== seq) return;
       if (res && res.ok && res.token) {
-        SES = { t: res.token, u: res.uid }; devSave(res.dev);
-        try { localStorage.setItem('acc_ses', JSON.stringify(SES)); } catch (e) {}
+        umumQoy(L2.umum); SES = { t: res.token, u: res.uid }; devSave(res.dev);
+        try { LS().setItem('acc_ses', JSON.stringify(SES)); } catch (e) {}
         S.login = null; startApp(); return;
       }
       if (res && res.error === 'wait') { lgPoll(seq, 2500); return; }
-      S.login = { stage: 'start', user: L2.user || '', err: (res && res.msg) || 'Kirib bo\u2018lmadi' }; render();
+      S.login = { stage: 'start', user: L2.user || '', umum: L2.umum, err: (res && res.msg) || 'Kirib bo\u2018lmadi' }; render();
     }).catch(function () { lgBusy = false; lgPoll(seq, 4000); });
   }
   function tfaCode(f) {
@@ -1344,29 +1360,31 @@ accTayyor(function () {
     }).catch(function (e) { if (S.login !== L) return; L.busy = false; L.err = xatoMatn(e); render(); });
   }
   function pwLoginDo(f) {
-    var u = (f.querySelector('#lg-user') || {}).value || '', pw = (f.querySelector('#lg-pass') || {}).value || '';
+    var um = !!(f.querySelector('[data-lgu]') || {}).checked, u = (f.querySelector('#lg-user') || {}).value || '', pw = (f.querySelector('#lg-pass') || {}).value || '';
     u = u.trim();
-    if (!u || !pw) { S.login = { stage: 'start', user: u, err: 'Login va parolni kiriting' }; render(); var fe = app.querySelector(u ? '#lg-pass' : '#lg-user'); if (fe) fe.focus(); return; }
+    if (!u || !pw) { S.login = { stage: 'start', user: u, umum: um, err: 'Login va parolni kiriting' }; render(); var fe = app.querySelector(u ? '#lg-pass' : '#lg-user'); if (fe) fe.focus(); return; }
     if (S.login && S.login.busy) return;
-    S.login = { stage: 'start', user: u, busy: 'pw' }; render();
-    var nonce = cabNonce();
-    call('pw_login', { login: u, password: pw, ua: navigator.userAgent, nonce: nonce, dev: devKeys() }).then(function (res) {
+    S.login = { stage: 'start', user: u, umum: um, busy: 'pw' }; render();
+    var nonce = cabNonce(), so = { login: u, password: pw, ua: navigator.userAgent, nonce: nonce, dev: devKeys() };
+    if (um) so.umum = 1;
+    call('pw_login', so).then(function (res) {
       if (res && res.error === 'tfa' && res.m) {
-        lgSeq++; S.login = { stage: 'wait', tfa: true, user: u, nonce: nonce, m: res.m, bot: res.bot || BOT, sent: !!res.sent, can: !!res.code, trust: true, t0: Date.now(), seq: lgSeq };
+        lgSeq++; S.login = { stage: 'wait', tfa: true, user: u, nonce: nonce, m: res.m, bot: res.bot || BOT, sent: !!res.sent, can: !!res.code, trust: !um, umum: um, t0: Date.now(), seq: lgSeq };
         render(); window.scrollTo(0, 0); lgPoll(lgSeq, 3000); return;
       }
       if (res && res.ok && res.cab && res.token) {
-        try { localStorage.setItem('acc_cab', JSON.stringify({ t: res.token })); localStorage.removeItem('acc_cab_boot'); localStorage.removeItem('acc_ses'); } catch (e) {}
+        umumQoy(um);
+        try { LS().setItem('acc_cab', JSON.stringify({ t: res.token })); LS().removeItem('acc_cab_boot'); LS().removeItem('acc_ses'); } catch (e) {}
         location.replace(location.pathname); return;
       }
       if (res && res.ok && res.token) {
-        SES = { t: res.token, u: res.uid };
-        try { localStorage.setItem('acc_ses', JSON.stringify(SES)); } catch (e) {}
+        umumQoy(um); SES = { t: res.token, u: res.uid };
+        try { LS().setItem('acc_ses', JSON.stringify(SES)); } catch (e) {}
         S.login = null; startApp(); return;
       }
-      S.login = { stage: 'start', user: u, err: (res && res.msg) || 'Kirib bo\u2018lmadi' }; render();
+      S.login = { stage: 'start', user: u, umum: um, err: (res && res.msg) || 'Kirib bo\u2018lmadi' }; render();
       var pe = app.querySelector('#lg-pass'); if (pe) pe.focus();
-    }).catch(function (e) { S.login = { stage: 'start', user: u, err: xatoMatn(e) }; render(); });
+    }).catch(function (e) { S.login = { stage: 'start', user: u, umum: um, err: xatoMatn(e) }; render(); });
   }
   document.addEventListener('submit', function (ev) {
     var f = ev.target;
@@ -1388,7 +1406,8 @@ accTayyor(function () {
     }).catch(function (e) { K.busy = false; toast(xatoMatn(e), true); render(); });
   }
   function localLogout(msg) {
-    try { var k = cacheKey(); if (k) localStorage.removeItem(k); localStorage.removeItem('acc_ses'); sessionStorage.removeItem(QOR); } catch (e) {}
+    try { var k = cacheKey(); if (k) LS().removeItem(k); LS().removeItem('acc_ses'); sessionStorage.removeItem(QOR); } catch (e) {}
+    umumQoy(false);
     qorX = {}; pnDrop(); SES = null; D = null; accSeq = reqSeq + 1; CARDS = {}; S.stack = []; S.sheet = null; S.viewer = null; S.form = null; S.tab = null; S.files = {}; S.report = {};
     S.login = { stage: 'start', err: msg || null };
     render();
@@ -1398,7 +1417,7 @@ accTayyor(function () {
     var cached = loadCache();
     if (cached && cached.ok) {
       try { accept(cached); D.now = Date.now(); loadedAt = Date.now(); lnkGo(false); render(); boot(true); return; }
-      catch (e) { try { localStorage.removeItem(cacheKey()); } catch (x) {} D = null; S.tab = null; S.stack = []; S.sheet = null; S.viewer = null; }   // saqlangani buzuq yoki eski: serverdan olinadi
+      catch (e) { try { LS().removeItem(cacheKey()); } catch (x) {} D = null; S.tab = null; S.stack = []; S.sheet = null; S.viewer = null; }   // saqlangani buzuq yoki eski: serverdan olinadi
     }
     boot(false);
   }
@@ -2606,7 +2625,7 @@ accTayyor(function () {
   }
   function uqForm(lid, r) {
     if (S.uqF && S.uqF.lid === lid) return S.uqF;
-    var tx = ''; try { tx = localStorage.getItem('acc_uq_' + lid) || ''; } catch (e) {}
+    var tx = ''; try { tx = LS().getItem('acc_uq_' + lid) || ''; } catch (e) {}
     return (S.uqF = { lid: lid, text: tx || (r && r.st === 'r' ? r.ans : ''), files: [] });
   }
   function uqLesView(tp) {
@@ -2726,7 +2745,7 @@ accTayyor(function () {
       '<div class="btns"><button class="btn h44" data-act="sheetClose">' + (end ? 'Yopish' : 'Bekor') + '</button>' + (end ? '' : '<button class="btn h44 p" data-act="uqSet">Saqlash</button>') + '</div>';
   }
   function uqInput(k, v) {
-    if (k === 'text' && S.uqF) { S.uqF.text = v; try { if (v) localStorage.setItem('acc_uq_' + S.uqF.lid, v); else localStorage.removeItem('acc_uq_' + S.uqF.lid); } catch (e) {} return; }
+    if (k === 'text' && S.uqF) { S.uqF.text = v; try { if (v) LS().setItem('acc_uq_' + S.uqF.lid, v); else LS().removeItem('acc_uq_' + S.uqF.lid); } catch (e) {} return; }
     if (k === 'note' && S.uqG) { S.uqG.note = v; return; }
     if (k === 'q' && S.uqQ) { S.uqQ.text = v; return; }
     if (k.indexOf('m_') === 0) { (S.uqM = S.uqM || {})[k.slice(2)] = +v; render(); return; }
@@ -2846,7 +2865,7 @@ accTayyor(function () {
     cabCall('cab_read', { ids: ids }).then(function (res) {
       if (!res || !res.ok) return;
       (co.msgs || []).forEach(function (m) { if (ids.indexOf(m.id) >= 0) m.unread = false; });
-      try { localStorage.setItem('acc_cab_boot', JSON.stringify(K.d)); } catch (e) {}
+      try { LS().setItem('acc_cab_boot', JSON.stringify(K.d)); } catch (e) {}
       render();
     }).catch(function () {});
   }
@@ -2920,7 +2939,7 @@ accTayyor(function () {
     }).join('') + '</div><div class="card xbc" style="gap:12px"><label class="kv"><span>Javob</span><textarea data-kc="text" maxlength="4000" placeholder="Javobingizni yozing">' + esc(f.text) + '</textarea></label>' + cabFileBtns(f) +
       '<div class="btns"><button class="btn h44 p" data-act="cabSend"' + (K.busy ? ' disabled' : '') + '>' + (K.busy ? 'Yuborilmoqda\u2026' : 'Javob yuborish') + '</button></div></div></main>';
   }
-  function cabAccept(res) { accSeq = ++reqSeq; K.d = res; K.err = null; try { localStorage.setItem('acc_cab_boot', JSON.stringify(res)); } catch (e) {} }
+  function cabAccept(res) { accSeq = ++reqSeq; K.d = res; K.err = null; try { LS().setItem('acc_cab_boot', JSON.stringify(res)); } catch (e) {} }
   function cabPwCard() {
     var me = K.d.me || {}, f = K.pw;
     if (!me.login) return '';
@@ -3051,7 +3070,8 @@ accTayyor(function () {
       .then(function (res) { if (res && res.error === 'session') cabDrop(res.msg); return res; });
   }
   function cabDrop(msg, out) {
-    try { localStorage.removeItem('acc_cab'); localStorage.removeItem('acc_cab_boot'); } catch (e) {}
+    try { LS().removeItem('acc_cab'); LS().removeItem('acc_cab_boot'); } catch (e) {}
+    umumQoy(false);
     pnDrop(); CAB = null; accSeq = reqSeq + 1; K.d = null; K.err = msg || null; K.out = !!out; K.busy = false; render();
   }
   function cabBoot(silent) {
@@ -3064,7 +3084,7 @@ accTayyor(function () {
       if (res && res.ok) {
         K.d = res; K.err = null; K.at = Date.now();
         if (!res.list.some(function (c) { return c.cid === K.cid; })) K.cid = res.list[0] ? res.list[0].cid : null;
-        try { localStorage.setItem('acc_cab_boot', JSON.stringify(res)); } catch (e) {}
+        try { LS().setItem('acc_cab_boot', JSON.stringify(res)); } catch (e) {}
         lnkGo(true); pnSync();
       } else if (res && res.error !== 'session') { if (K.d) { if (!silent) toast(res.msg || 'Yangilab bo\u2018lmadi', true); } else K.err = res.msg || 'Yuklab bo\u2018lmadi'; }
       render();
@@ -3076,16 +3096,16 @@ accTayyor(function () {
       render();
       post({ action: 'cab_login', code: CABCODE, ua: navigator.userAgent })
         .then(function (res) {
-          if (res && res.ok) { CAB = { t: res.token }; try { localStorage.setItem('acc_cab', JSON.stringify(CAB)); localStorage.removeItem('acc_cab_boot'); } catch (e) {} K.d = null; cabBoot(); }
+          if (res && res.ok) { CAB = { t: res.token }; try { LS().setItem('acc_cab', JSON.stringify(CAB)); LS().removeItem('acc_cab_boot'); } catch (e) {} K.d = null; cabBoot(); }
           else if (CAB && CAB.t) { toast((res && res.msg) || 'Havola ishlamadi', true); cabBoot(); }
           else { K.err = (res && res.msg) || 'Havola ishlamadi'; render(); }
         }).catch(function (e) { K.err = xatoMatn(e) + '. Sahifani yangilang.'; render(); });
       return;
     }
     try {
-      K.d = JSON.parse(localStorage.getItem('acc_cab_boot') || 'null');
+      K.d = JSON.parse(LS().getItem('acc_cab_boot') || 'null');
       if (K.d && K.d.list && K.d.list[0]) { K.cid = K.d.list[0].cid; lnkGo(false); render(); }
-    } catch (e) { K.d = null; K.view = null; try { localStorage.removeItem('acc_cab_boot'); } catch (x) {} }
+    } catch (e) { K.d = null; K.view = null; try { LS().removeItem('acc_cab_boot'); } catch (x) {} }
     cabBoot();
   }
   // ---------- rahbar: mijoz kabinetini boshqarish ----------
@@ -5043,7 +5063,7 @@ accTayyor(function () {
       var f = S.uqF, tp = top(); if (!f || !tp) return;
       var q = uqGet('uq_lesson', { lid: tp.lid }).data, keep = !!(q && q.res && q.res.files.length && !f.files.length);
       if (String(f.text || '').trim().length < 3 && !f.files.length) { toast('Javobingizni yozing yoki fayl qo\u2018shing', true); return render(); }
-      run('uq_submit', { lid: f.lid, text: f.text, files: f.files, keep: keep, min: f.min || 0 }, function () { try { localStorage.removeItem('acc_uq_' + f.lid); } catch (e) {} S.uqF = null; uqStale(); S.stack = S.stack.filter(function (z) { return z.type !== 'uqles'; }); if (!S.stack.length && uqLearn()) S.tab = 'uq'; window.scrollTo(0, 0); });
+      run('uq_submit', { lid: f.lid, text: f.text, files: f.files, keep: keep, min: f.min || 0 }, function () { try { LS().removeItem('acc_uq_' + f.lid); } catch (e) {} S.uqF = null; uqStale(); S.stack = S.stack.filter(function (z) { return z.type !== 'uqles'; }); if (!S.stack.length && uqLearn()) S.tab = 'uq'; window.scrollTo(0, 0); });
     },
     uqTest: function (el) { var lid = attr(el, 'lid'); if (top() && top().type === 'uqtest') { uqTestStart(lid); window.scrollTo(0, 0); return; } S.uqT = null; push({ type: 'uqtest', lid: lid }); },
     uqAns: function (el) { var t = S.uqT; if (!t) return; t.ans[+attr(el, 'i')] = +attr(el, 'j'); render(); },
@@ -5300,7 +5320,7 @@ accTayyor(function () {
         render();
       }).catch(function (e) { K.busy = false; toast(xatoMatn(e), true); render(); });
     },
-    cabToLogin: function () { try { localStorage.removeItem('acc_cab'); localStorage.removeItem('acc_cab_boot'); } catch (e) {} location.replace(location.pathname); },
+    cabToLogin: function () { try { LS().removeItem('acc_cab'); LS().removeItem('acc_cab_boot'); } catch (e) {} location.replace(location.pathname); },
     cabPwOpen: function () { K.pw = { old: '', pass: '', pass2: '' }; render(); var i = app.querySelector('[data-kp=old]'); if (i) i.focus(); },
     cabPwClose: function () { K.pw = null; render(); },
     cabMsgFile: function (el) {
@@ -5363,7 +5383,7 @@ accTayyor(function () {
     cabRep: function (el) {
       var id = attr(el, 'id'), co = cabCo(), r = ((co && co.oh) || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
       K.view = 'rep'; K.rep = id; K.dec = null; render(); window.scrollTo(0, 0);
-      if (r.unread) cabCall('cab_rep_read', { id: id }).then(function (res) { if (!res || !res.ok) return; r.unread = false; try { localStorage.setItem('acc_cab_boot', JSON.stringify(K.d)); } catch (e) {} render(); }).catch(function () {});
+      if (r.unread) cabCall('cab_rep_read', { id: id }).then(function (res) { if (!res || !res.ok) return; r.unread = false; try { LS().setItem('acc_cab_boot', JSON.stringify(K.d)); } catch (e) {} render(); }).catch(function () {});
     },
     cabRepPdf: function (el) {
       if (K.busy) return;
@@ -5915,6 +5935,7 @@ accTayyor(function () {
   document.addEventListener('input', function (ev) { if (ev.target.getAttribute && D && !CABMODE) { yzBelgi(ev.target); qorSaqla(); } });
   document.addEventListener('change', function (ev) {
     if (ev.target.hasAttribute && ev.target.hasAttribute('data-rw') && S.oqRe) { S.oqRe.wait = ev.target.checked; return; }
+    if (ev.target.hasAttribute && ev.target.hasAttribute('data-lgu')) { S.login = S.login || { stage: 'start' }; S.login.umum = ev.target.checked; return; }
     if (ev.target.hasAttribute && ev.target.hasAttribute('data-lgt') && S.login) { S.login.trust = ev.target.checked; return; }
     var sf = ev.target.getAttribute && ev.target.getAttribute('data-sec');
     if (sf && S.sec) { S.sec[sf] = ev.target.value; secLoad(true); return; }
@@ -5985,6 +6006,14 @@ accTayyor(function () {
   if (CABMODE) cabStart();
   else if (!tg && !SES) { S.login = { stage: 'start' }; render(); }
   else startApp();
+  // Umumiy kompyuterda uzoq harakatsizlikdan keyin o'zi chiqadi
+  ['pointerdown', 'keydown'].forEach(function (x) { document.addEventListener(x, function () { tegdi = Date.now(); }, true); });
+  setInterval(function () {
+    if (!UMUM || Date.now() - tegdi < UMUM_DAQ * 60000) return;
+    var m = 'Umumiy kompyuter: ' + UMUM_DAQ + ' daqiqa harakatsizlikdan keyin chiqildi';
+    if (CABMODE && CAB && CAB.t) { cabCall('logout').catch(function () {}); cabDrop(m, true); }
+    else if (SES) { call('logout').catch(function () {}); localLogout(m); }
+  }, 30000);
   setInterval(function () { var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.nodeName)) return; if (D && !S.busy && !S.sheet && !S.viewer && !top() && document.visibilityState === 'visible') render(); }, 60000);
 });
 </script>
